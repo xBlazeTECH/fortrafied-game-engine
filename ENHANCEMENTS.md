@@ -1,0 +1,177 @@
+# Fortrafied Game Engine — Enhancements Task List
+
+**Goal:** everything that turns a working prototype into a booth-grade product.
+**Companion docs:** [SPEC.md](SPEC.md) (design authority) · [MVP.md](MVP.md) (prerequisite)
+
+### How to read this
+
+- Sections mirror [MVP.md](MVP.md) component-for-component, so `E4` extends `M4`.
+- Task IDs (`E4.7`) are stable and never renumber.
+- **Priority** — 🥇 do next (materially improves the booth experience) · 🥈 valuable, not urgent · 🥉 nice to have.
+- Nothing here blocks a first booth outing. If time is short, **E7 content volume beats everything else** — the engine is done long before the content is.
+
+---
+
+## Components
+
+| # | Component | Extends | Theme |
+|---|---|---|---|
+| [E0](#e0--platform--tooling) | Platform & tooling | M0 | CI depth, versioning, developer speed |
+| [E1](#e1--content-pack-layer) | Content pack layer | M1 | Schema v2, authoring ergonomics, the Studio |
+| [E2](#e2--engine-core) | Engine core | M2 | Richer modes, adaptive difficulty, analytics-free insight |
+| [E3](#e3--interaction-layer) | Interaction layer | M3 | New interactions, hints, richer bonus behavior |
+| [E4](#e4--artifact-layer) | Artifact layer | M4 | The remaining ~10 renderers, chrome fidelity, QR |
+| [E5](#e5--app-shell--screens) | App shell & screens | M5 | Attract loop, polish, motion, sound |
+| [E6](#e6--leaderboard--data) | Leaderboard & data | M6 | Full staff panel, exports, retention discipline |
+| [E7](#e7--content-depth) | Content depth | M7 | Full pools, review process, seasonal packs |
+| [E8](#e8--booth-operations) | Booth operations | M8 | Kiosk hardening, multi-machine, event kit |
+| [E9](#e9--quality--accessibility) | Quality & accessibility | M9 | Full WCAG AA, soak testing, localization |
+| [E10](#e10--new-game-modes) | New game modes | — | Gauntlet, head-to-head, and the fourth game |
+
+---
+
+## E0 — Platform & tooling
+
+- [ ] 🥈 **E0.1** — Preview deploys per PR so content changes can be reviewed in a browser, not a diff.
+- [ ] 🥈 **E0.2** — CI check that fails when a pack's `version` didn't bump alongside a content change.
+- [ ] 🥉 **E0.3** — Bundle-size budget in CI — this app must stay small enough to run from a USB stick.
+- [ ] 🥉 **E0.4** — `npm run new:pack` and `npm run new:artifact` scaffolding generators.
+- [x] 🥈 **E0.5** — *Partly delivered during MVP.* `npm run smoke -- --shots` captures every feedback, summary, and leaderboard screen. Still needs baseline comparison to be true regression testing.
+- [ ] 🥉 **E0.6** — Dependency-free CSS lint for the token system, to stop hardcoded hex creeping into components.
+
+## E1 — Content pack layer
+
+- [ ] 🥇 **E1.1** — **Studio (`#/studio`)** — paste or drop a pack, live validation with path-prefixed errors ([SPEC §10](SPEC.md)).
+- [ ] 🥇 **E1.2** — Studio: sideload and play immediately, at highest precedence, never persisted.
+- [ ] 🥇 **E1.3** — Studio: round-by-round preview in feedback state, to proof every explanation before commit.
+- [ ] 🥈 **E1.4** — Studio: **download normalized pack** — consistent key order, defaults filled, ready to commit.
+- [ ] 🥈 **E1.5** — Pack diagnostics view: what loaded, from where, at what version, with warnings.
+- [ ] 🥈 **E1.6** — Schema v2 with a migration path, once a real second version is needed. Version the migration, don't mutate v1.
+- [ ] 🥈 **E1.7** — Round-level `weight` for draw probability, so strong rounds appear more often.
+- [ ] 🥉 **E1.8** — Pack-level `locale` field and per-locale round text.
+- [ ] 🥉 **E1.9** — Shared vocabulary packs importable across games, so `PII` is defined once.
+- [ ] 🥉 **E1.10** — Authoring guide in `docs/` with a worked example per interaction.
+
+## E2 — Engine core
+
+- [ ] 🥈 **E2.1** — `time-attack` mode — one session clock, unlimited rounds, score until it runs out.
+- [ ] 🥈 **E2.2** — `livesAllowed` fail-out mode for a sudden-death leaderboard.
+- [ ] 🥈 **E2.3** — Adaptive difficulty: draw harder rounds after a streak, easier after misses. Keeps both novices and experts engaged at the same machine.
+- [ ] 🥈 **E2.4** — Session replay data retained in memory so the summary can show *why* each round scored what it did.
+- [ ] 🥉 **E2.5** — Per-round `hint` support with its scoring penalty wired through.
+- [ ] 🥉 **E2.6** — Deterministic seeded shuffle, so a specific run can be reproduced for debugging.
+- [ ] 🥉 **E2.7** — Pause/resume for when a rep needs to interrupt a player mid-round.
+- [ ] 🥈 **E2.8** — Aggregate local stats (no PII): most-missed rounds, most-missed indicators. **Real product insight** into where practitioners actually struggle.
+
+## E3 — Interaction layer
+
+- [ ] 🥈 **E3.1** — `multi-select` interaction with partial credit, for "select all that apply" rounds.
+- [ ] 🥈 **E3.2** — `hotspot` interaction — click the suspicious region directly on a rendered artifact. The most visceral option for Gone Phishing.
+- [ ] 🥉 **E3.3** — `ordering` interaction — sequence incident-response steps. **Click-to-place, no drag** ([SPEC §12.1](SPEC.md)).
+- [ ] 🥉 **E3.4** — `slider` interaction with banded scoring — "how much data is exposed?"
+- [ ] 🥈 **E3.5** — Drift two-step variant: select the line, then confirm *why*, for a longer-form mode.
+- [ ] 🥈 **E3.6** — Bonus phase: per-chip feedback animation showing hits, misses, and false positives distinctly.
+- [ ] 🥉 **E3.7** — Confidence weighting — let a player stake points on a call.
+- [ ] 🥉 **E3.8** — Multi-risky-line Drift rounds with `requireAll` and partial credit.
+
+## E4 — Artifact layer
+
+> The MVP ships 9 renderers. These are the remaining ~10, plus fidelity work. **Each is additive and touches no engine code** — that's the whole point of the two-axis split.
+
+- [ ] 🥇 **E4.1** — `comms/ChatView` — Teams and Slack chrome.
+- [ ] 🥇 **E4.2** — `comms/SocialView` — LinkedIn InMail / connection-request chrome.
+- [ ] 🥇 **E4.3** — `comms/QrPromptView` — **real, scannable codes to inert payloads only** ([SPEC §16.2](SPEC.md) — resolve the generator decision first).
+- [ ] 🥈 **E4.4** — `comms/VoicemailView` — transcript card, fake waveform, duration. Transcript-only.
+- [ ] 🥇 **E4.5** — `docs/PdfView` — viewer chrome, page count, zoom affordance.
+- [ ] 🥇 **E4.6** — `docs/RecordView` — `hr` and `ehr` flavors (HRIS record, PCR-style healthcare record).
+- [ ] 🥈 **E4.7** — `docs/CsvView` — raw export view, distinct from `SheetView`.
+- [ ] 🥈 **E4.8** — `docs/DbTableView` — query-result chrome, column types, row count.
+- [ ] 🥈 **E4.9** — `docs/ContractView` — clause numbering, signature block.
+- [ ] 🥈 **E4.10** — `docs/SlidesView` — deck chrome, slide sorter, footer markings.
+- [ ] 🥈 **E4.11** — `docs/CadView` — CAD/design chrome with a title block (the natural home for ITAR content).
+- [ ] 🥇 **E4.12** — `code-pane` flavors: `json`, `registry`, `nginx`, `iam-policy`, `kubernetes`.
+- [ ] 🥈 **E4.13** — Google chrome variants across all document renderers.
+- [ ] 🥈 **E4.14** — MetadataPanel: Purview / DCS / Google Drive label styling that looks like the real label chips.
+- [ ] 🥉 **E4.15** — Artifact gallery route for visual QA of every renderer × chrome × flavor combination.
+
+## E5 — App shell & screens
+
+- [ ] 🥇 **E5.1** — **Attract loop** — full-screen idle cycle: title, top scores, "Can you beat 1,240?" Any input dismisses. The single biggest driver of booth foot traffic.
+- [ ] 🥇 **E5.2** — Summary screen QR to fortrafied.com for follow-up ([SPEC §16.2](SPEC.md)).
+- [ ] 🥈 **E5.3** — Score roll-up animation and streak-multiplier flourish, honoring `prefers-reduced-motion`.
+- [ ] 🥈 **E5.4** — **Sound** — correct/incorrect stings, muted by default, staff toggle, inline base64 ([SPEC §16.4](SPEC.md)).
+- [ ] 🥈 **E5.5** — Summary: "tells you missed" recap driven by bonus vocabulary — the actual teaching moment.
+- [ ] 🥈 **E5.6** — Per-game visual identity beyond accent color: background treatment, iconography.
+- [ ] 🥉 **E5.7** — Share card image generated client-side from the summary.
+- [ ] 🥉 **E5.8** — Hub sorting/filtering once more than ~6 games exist.
+- [ ] 🥉 **E5.9** — Transition polish between rounds so the artifact swap doesn't flash.
+
+## E6 — Leaderboard & data
+
+- [ ] 🥇 **E6.1** — **Full staff panel (`#/staff`)**, PIN-gated ([SPEC §11.3](SPEC.md)).
+- [ ] 🥇 **E6.2** — **Export leaderboard → CSV.**
+- [ ] 🥇 **E6.3** — **Export captured leads → CSV.** Pairs with the MVP purge control; the documented procedure is *export, then purge*.
+- [ ] 🥇 **E6.4** — Per-game leaderboard reset, for clean shifts between demo slots.
+- [ ] 🥈 **E6.5** — Staff toggles: attract loop on/off, idle timeout, sound.
+- [ ] 🥈 **E6.6** — **Retention guard** — warn (or auto-purge) when captured leads are older than N days. If PII is going to sit on a laptop, it should not sit there indefinitely.
+- [ ] 🥈 **E6.7** — All-time vs. today filter, so a fresh day starts with a beatable board.
+- [ ] 🥉 **E6.8** — Merge leaderboards exported from multiple booth machines.
+- [ ] 🥉 **E6.9** — Cross-game combined leaderboard.
+
+## E7 — Content depth
+
+> **The highest-leverage section in this document.** The engine will be finished long before the content is, and content is what a security-literate crowd actually judges.
+
+- [ ] 🥇 **E7.1** — Gone Phishing to a ~20-round pool, ~55/45 suspicious-to-legitimate.
+- [ ] 🥇 **E7.2** — Sensitive Situation to a ~18-round pool spanning every renderer, ≥5 with `suspect` metadata.
+- [ ] 🥇 **E7.3** — Drift Happens to a ~16-round pool spanning all three renderers and ≥8 flavors.
+- [ ] 🥇 **E7.4** — Practitioner review pass on every explanation ([SPEC §16.7](SPEC.md)). One wrong SPF explanation costs more credibility than the game earns.
+- [ ] 🥈 **E7.5** — Difficulty calibration from real play data — retire rounds nobody misses and rounds everybody misses.
+- [ ] 🥈 **E7.6** — Legitimate-but-alarming items expanded; this is what stops the game teaching tone-matching.
+- [ ] 🥈 **E7.7** — Theme packs: healthcare, financial services, manufacturing/ITAR — retarget the booth by swapping a JSON file.
+- [ ] 🥉 **E7.8** — Event-specific packs (RSA, Black Hat) with topical content.
+- [ ] 🥉 **E7.9** — A fourth game authored **entirely in JSON** using existing interactions and renderers — the real proof the architecture worked.
+
+## E8 — Booth operations
+
+- [ ] 🥇 **E8.1** — True kiosk mode: fullscreen lock, suppressed navigation, no way out without the staff PIN.
+- [ ] 🥈 **E8.2** — Signed/notarized launchers so macOS Gatekeeper doesn't block `start-booth.command` in front of an attendee.
+- [ ] 🥈 **E8.3** — Config file for per-event settings: enabled games, idle timeouts, PIN, branding.
+- [ ] 🥈 **E8.4** — Booth setup checklist and a 1-page staff card (how to reset, how to export, how to answer "where does my email go?").
+- [ ] 🥈 **E8.5** — Screen-size profiles: 1080p laptop, 4K booth monitor, tablet kiosk.
+- [ ] 🥉 **E8.6** — Multi-machine sync via exported JSON on a USB stick, for a shared board across several stations.
+- [ ] 🥉 **E8.7** — Service worker so the hosted version also works offline once loaded.
+- [ ] 🥉 **E8.8** — Optional printed-receipt style score slip.
+
+## E9 — Quality & accessibility
+
+- [ ] 🥇 **E9.1** — Full WCAG AA audit: contrast, focus order, live regions, screen-reader pass on a complete game.
+- [ ] 🥇 **E9.2** — Live-region announcements for timer warnings, results, and bonus outcomes.
+- [ ] 🥈 **E9.3** — `prefers-reduced-motion` honored across every animation added in E5.
+- [ ] 🥇 **E9.4** — Soak test — 30 min minimum (MVP M9.8, never run), then 4+ hours with memory profiling. `scripts/smoke.mjs` is the harness to extend.
+- [ ] 🥇 **E9.5** — Cross-browser matrix: Safari, Chrome, Edge, Firefox, on macOS and Windows. **Raised to 🥇** — `scripts/smoke.mjs` covers Chrome/macOS today, and Windows is the last unverified part of the primary delivery path.
+- [ ] 🥈 **E9.6** — Touchscreen field test on the actual booth hardware, not a simulation.
+- [ ] 🥉 **E9.7** — High-contrast and larger-text modes for expo-hall lighting.
+- [ ] 🥉 **E9.8** — Localization scaffolding (pairs with E1.8).
+- [ ] 🥉 **E9.9** — Timing analysis — are 15/20/25s round budgets actually right? Instrument locally and find out.
+
+## E10 — New game modes
+
+- [ ] 🥈 **E10.1** — **Gauntlet** — all three games back to back, cumulative score, its own board ([SPEC §16.5](SPEC.md)). The session model already supports an ordered list of games.
+- [ ] 🥈 **E10.2** — Head-to-head: two players, split screen or alternating turns. Draws a crowd better than anything else on this list.
+- [ ] 🥉 **E10.3** — Team mode for booth-hosted tournaments at set times.
+- [ ] 🥉 **E10.4** — Daily challenge — a fixed seeded round set, so scores are comparable across machines and across the day.
+- [ ] 🥉 **E10.5** — Practice mode: untimed, explanation-first, for attendees who want to learn rather than compete.
+- [ ] 🥉 **E10.6** — Speedrun mode: fixed round set, ranked purely on total time.
+
+---
+
+## Suggested order after MVP
+
+1. **E7.1–E7.4** — content volume and accuracy. Nothing else matters as much.
+2. **E5.1** — attract loop. The cheapest large gain in booth traffic.
+3. **E6.1–E6.4** — staff panel and exports, closing the loop opened by MVP's lead capture.
+4. **E1.1–E1.3** — Studio, which makes all further content work faster.
+5. **E4.1–E4.6, E4.12** — the renderers that unlock the most new content.
+6. **E9.1–E9.2** — accessibility audit before wide public use.
+7. **E10.1–E10.2** — new modes, once the core is proven at a real event.

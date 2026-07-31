@@ -1,0 +1,424 @@
+#!/usr/bin/env node
+/**
+ * Booth smoke test. MVP.md M9.2–M9.5.
+ *
+ * Launches headless Chrome against the OFFLINE build loaded over file://,
+ * plays each game to the summary screen, and reports what it saw. This is the
+ * failure mode that matters most (SPEC §14) and it should never be verified
+ * by hand alone.
+ *
+ * Drives Chrome over the DevTools Protocol using Node's built-in WebSocket —
+ * no puppeteer, no dependency. Keeps the zero-dependency line.
+ *
+ *   node scripts/smoke.mjs [--headful] [--shots]
+ */
+
+import { spawn } from 'node:child_process';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import os from 'node:os';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const INDEX = path.join(ROOT, 'out', 'index.html');
+const SHOT_DIR = path.join(ROOT, 'dist', 'smoke');
+
+const HEADFUL = process.argv.includes('--headful');
+const SHOTS = process.argv.includes('--shots');
+const PORT = 9333;
+
+const CHROME_CANDIDATES = [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+  process.env.CHROME_PATH,
+].filter(Boolean);
+
+const C = { red: '\x1b[31m', green: '\x1b[32m', dim: '\x1b[2m', bold: '\x1b[1m', reset: '\x1b[0m' };
+
+let failures = 0;
+const check = (ok, label, detail = '') => {
+  if (ok) {
+    console.log(`  ${C.green}✓${C.reset} ${label}`);
+  } else {
+    failures += 1;
+    console.log(`  ${C.red}✗${C.reset} ${label}${detail ? `\n      ${C.dim}${detail}${C.reset}` : ''}`);
+  }
+  return ok;
+};
+
+/* ===== CDP ============================================================== */
+
+class Session {
+  constructor(ws) {
+    this.ws = ws;
+    this.id = 0;
+    this.pending = new Map();
+    ws.addEventListener('message', (e) => {
+      const msg = JSON.parse(e.data);
+      const resolver = this.pending.get(msg.id);
+      if (resolver) {
+        this.pending.delete(msg.id);
+        msg.error ? resolver.reject(new Error(msg.error.message)) : resolver.resolve(msg.result);
+      }
+    });
+  }
+
+  send(method, params = {}) {
+    const id = ++this.id;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      this.ws.send(JSON.stringify({ id, method, params }));
+      setTimeout(() => {
+        if (this.pending.delete(id)) reject(new Error(`${method} timed out`));
+      }, 15000);
+    });
+  }
+
+  async eval(expression) {
+    const r = await this.send('Runtime.evaluate', {
+      expression,
+      returnByValue: true,
+      awaitPromise: true,
+    });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.text);
+    return r.result.value;
+  }
+
+  async shot(name) {
+    if (!SHOTS) return;
+    const { data } = await this.send('Page.captureScreenshot', { format: 'png' });
+    await writeFile(path.join(SHOT_DIR, `${name}.png`), Buffer.from(data, 'base64'));
+  }
+}
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function connect() {
+  for (let i = 0; i < 60; i++) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${PORT}/json/list`);
+      const targets = await res.json();
+      const page = targets.find((t) => t.type === 'page');
+      if (page) {
+        const ws = new WebSocket(page.webSocketDebuggerUrl);
+        await new Promise((resolve, reject) => {
+          ws.addEventListener('open', resolve, { once: true });
+          ws.addEventListener('error', reject, { once: true });
+        });
+        return new Session(ws);
+      }
+    } catch {
+      /* chrome not up yet */
+    }
+    await wait(250);
+  }
+  throw new Error('could not attach to Chrome');
+}
+
+/* ===== Page helpers ===================================================== */
+
+/** Clicks the first element whose text matches. Returns false if not found. */
+const clickByText = (session, selector, text) =>
+  session.eval(`(() => {
+    const els = [...document.querySelectorAll(${JSON.stringify(selector)})];
+    const el = els.find(e => (e.innerText || '').trim().toLowerCase().includes(${JSON.stringify(
+      text.toLowerCase(),
+    )}));
+    if (!el) return false;
+    el.click();
+    return true;
+  })()`);
+
+const clickFirst = (session, selector) =>
+  session.eval(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) return false;
+    el.click();
+    return true;
+  })()`);
+
+const clickNth = (session, selector, n) =>
+  session.eval(`(() => {
+    const el = document.querySelectorAll(${JSON.stringify(selector)})[${n}];
+    if (!el) return false;
+    el.click();
+    return true;
+  })()`);
+
+const clickLast = (session, selector) =>
+  session.eval(`(() => {
+    const els = document.querySelectorAll(${JSON.stringify(selector)});
+    if (!els.length) return false;
+    els[els.length - 1].click();
+    return true;
+  })()`);
+
+const exists = (session, selector) =>
+  session.eval(`!!document.querySelector(${JSON.stringify(selector)})`);
+
+const text = (session, selector) =>
+  session.eval(`(document.querySelector(${JSON.stringify(selector)})||{}).innerText || ''`);
+
+const countOf = (session, selector) =>
+  session.eval(`document.querySelectorAll(${JSON.stringify(selector)}).length`);
+
+/** Waits for a selector, polling. */
+async function waitFor(session, selector, timeoutMs = 8000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await exists(session, selector)) return true;
+    await wait(120);
+  }
+  return false;
+}
+
+/* ===== The run ========================================================== */
+
+async function playGame(session, gameId, title) {
+  console.log(`\n${C.bold}${title}${C.reset}`);
+
+  await session.eval(`location.hash = '#/play/${gameId}'`);
+  check(await waitFor(session, '.briefing'), 'briefing screen renders');
+
+  const isDrift = gameId === 'drift-happens';
+  if (isDrift) {
+    check(await exists(session, '.mode-picker'), 'Normal/Expert toggle offered');
+  }
+
+  await clickByText(session, 'button', 'Start');
+  check(await waitFor(session, '.hud', 6000), 'HUD appears');
+
+  // Clear the 3-2-1 countdown.
+  check(await waitFor(session, '.round-stage', 9000), 'first round renders');
+
+  let rounds = 0;
+  let sawBonus = false;
+  let sawFeedback = false;
+
+  for (let i = 0; i < 12; i++) {
+    if (await exists(session, '.summary')) break;
+
+    if (await exists(session, '.round-stage')) {
+      // Expert mode gates the answer behind the baseline reveal.
+      if (await clickByText(session, 'button', 'Show current config')) {
+        await wait(200);
+      }
+
+      // The correct answer is deliberately not in the DOM while playing, so
+      // the smoke test can't know it. Instead it picks the option most likely
+      // to be right for the current packs — "Suspicious", "Restricted" — so
+      // that the post-answer paths (bonus phase, streak, partial credit) get
+      // exercised rather than always short-circuiting on a wrong answer.
+      const answered =
+        (await clickNth(session, '.verdict-btn:not(:disabled)', 1)) ||
+        (await clickLast(session, '.classify-btn:not(:disabled)')) ||
+        (await clickFirst(session, '.code-line.is-selectable')) ||
+        (await clickFirst(session, '.table-row.is-selectable')) ||
+        (await clickFirst(session, '.hash-row.is-selectable')) ||
+        (await clickFirst(session, '.mc-btn:not(:disabled)'));
+
+      if (answered) {
+        rounds += 1;
+        await wait(350);
+      }
+    }
+
+    if (await exists(session, '.bonus')) {
+      sawBonus = true;
+      await clickFirst(session, '.chip');
+      await wait(120);
+      await clickByText(session, '.bonus-actions button', 'Lock in');
+      await wait(300);
+    }
+
+    if (await exists(session, '.feedback')) {
+      sawFeedback = true;
+      await session.shot(`${gameId}-feedback-${rounds}`);
+      await clickFirst(session, '.feedback-next');
+      await wait(350);
+    }
+  }
+
+  check(rounds >= 3, `played ${rounds} rounds`);
+  check(sawFeedback, 'feedback shown after answering');
+  check(sawBonus, 'bonus phase ran at least once');
+
+  const reachedSummary = await waitFor(session, '.summary', 6000);
+  check(reachedSummary, 'reached the summary screen');
+
+  if (reachedSummary) {
+    await session.shot(`${gameId}-summary`);
+    const score = await text(session, '.summary-score');
+    check(/\d/.test(score), `final score rendered (${score.trim()})`);
+    check((await countOf(session, '.recap-dot')) >= 3, 'per-round recap rendered');
+
+    // Save a score so the leaderboard has something to show.
+    await session.eval(`(() => {
+      const input = document.querySelector('.initials-input');
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      setter.call(input, 'QA1');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    })()`);
+    await wait(150);
+    await clickByText(session, '.summary-actions button', 'Save score');
+    check(await waitFor(session, '.leaderboard', 6000), 'score saved and leaderboard shown');
+    await session.shot(`${gameId}-leaderboard`);
+  }
+}
+
+/** Dispatches a real key event through the CDP input domain — not a synthetic
+ *  DOM event, so this exercises the same path a booth keyboard would. */
+async function pressKey(session, key) {
+  const codes = {
+    '1': { code: 'Digit1', keyCode: 49, text: '1' },
+    '2': { code: 'Digit2', keyCode: 50, text: '2' },
+    '4': { code: 'Digit4', keyCode: 52, text: '4' },
+    Enter: { code: 'Enter', keyCode: 13, text: '\r' },
+    ArrowDown: { code: 'ArrowDown', keyCode: 40 },
+    Escape: { code: 'Escape', keyCode: 27 },
+  };
+  const spec = codes[key];
+  for (const type of ['keyDown', 'keyUp']) {
+    await session.send('Input.dispatchKeyEvent', {
+      type: type === 'keyDown' && spec.text ? 'keyDown' : type,
+      key,
+      code: spec.code,
+      windowsVirtualKeyCode: spec.keyCode,
+      nativeVirtualKeyCode: spec.keyCode,
+      ...(type === 'keyDown' && spec.text ? { text: spec.text } : {}),
+    });
+  }
+  await wait(140);
+}
+
+/**
+ * M9.5 — a full game played without a pointer. Every interaction must be
+ * reachable from the keyboard; this proves it rather than asserting it.
+ */
+async function keyboardOnlyRun(session) {
+  console.log(`\n${C.bold}Keyboard-only playthrough${C.reset} ${C.dim}(Gone Phishing)${C.reset}`);
+
+  await session.eval(`location.hash = '#/'`);
+  await wait(300);
+  await session.eval(`location.hash = '#/play/gone-phishing'`);
+  check(await waitFor(session, '.briefing'), 'briefing reached');
+
+  // START is autofocused, so Enter alone should begin the game.
+  await pressKey(session, 'Enter');
+  check(await waitFor(session, '.round-stage', 9000), 'started with Enter — no pointer used');
+
+  let answered = 0;
+  for (let i = 0; i < 14; i++) {
+    if (await exists(session, '.summary')) break;
+
+    if ((await exists(session, '.round-stage')) && !(await exists(session, '.feedback'))) {
+      if (!(await exists(session, '.bonus'))) {
+        await pressKey(session, '2'); // "Suspicious"
+        answered += 1;
+      }
+    }
+    if (await exists(session, '.bonus')) {
+      await pressKey(session, '1'); // toggle first chip
+      await pressKey(session, 'Enter'); // lock in
+    }
+    if (await exists(session, '.feedback')) {
+      await pressKey(session, 'Enter'); // next round (button is autofocused)
+    }
+    await wait(200);
+  }
+
+  check(answered >= 3, `answered ${answered} rounds by keyboard`);
+  check(await waitFor(session, '.summary', 6000), 'reached summary without a pointer');
+}
+
+async function main() {
+  if (!existsSync(INDEX)) {
+    console.error(`${C.red}out/index.html not found — run: npm run build:offline${C.reset}`);
+    process.exit(1);
+  }
+
+  const chrome = CHROME_CANDIDATES.find((p) => existsSync(p));
+  if (!chrome) {
+    console.error(`${C.red}No Chrome found. Set CHROME_PATH.${C.reset}`);
+    process.exit(1);
+  }
+
+  if (SHOTS) {
+    await rm(SHOT_DIR, { recursive: true, force: true });
+    await mkdir(SHOT_DIR, { recursive: true });
+  }
+
+  const profile = await mkdir(path.join(os.tmpdir(), `fge-smoke-${Date.now()}`), {
+    recursive: true,
+  });
+
+  const proc = spawn(
+    chrome,
+    [
+      `--remote-debugging-port=${PORT}`,
+      `--user-data-dir=${profile}`,
+      ...(HEADFUL ? [] : ['--headless=new']),
+      '--window-size=1440,1000',
+      '--disable-gpu',
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--disable-features=Translate',
+      `file://${INDEX}`,
+    ],
+    { stdio: 'ignore' },
+  );
+
+  console.log(`${C.bold}Booth smoke test${C.reset} ${C.dim}(file://, offline build)${C.reset}`);
+
+  let session;
+  try {
+    session = await connect();
+    await session.send('Page.enable');
+    await session.send('Runtime.enable');
+
+    // Collect console errors — a booth machine must not be throwing.
+    const consoleErrors = [];
+    session.ws.addEventListener('message', (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
+        consoleErrors.push(msg.params.args.map((a) => a.value ?? a.description).join(' '));
+      }
+    });
+
+    console.log(`\n${C.bold}Offline load${C.reset}`);
+    check(await waitFor(session, '.hub'), 'hub renders from file://');
+    check((await countOf(session, '.game-card')) === 3, 'all three games loaded');
+    check(
+      (await text(session, '.hub-privacy')).includes('Offline'),
+      'runtime fetch correctly unavailable on file://',
+    );
+    await session.shot('hub');
+
+    await playGame(session, 'gone-phishing', 'Gone Phishing');
+    await playGame(session, 'sensitive-situation', 'Sensitive Situation');
+    await playGame(session, 'drift-happens', 'Drift Happens');
+
+    await keyboardOnlyRun(session);
+
+    console.log(`\n${C.bold}Hygiene${C.reset}`);
+    check(consoleErrors.length === 0, 'no console errors', consoleErrors.slice(0, 3).join(' | '));
+  } catch (e) {
+    failures += 1;
+    console.error(`\n${C.red}${e.stack}${C.reset}`);
+  } finally {
+    proc.kill();
+  }
+
+  console.log('');
+  if (failures > 0) {
+    console.log(`${C.red}${C.bold}${failures} check(s) failed${C.reset}`);
+    process.exit(1);
+  }
+  console.log(`${C.green}${C.bold}All checks passed${C.reset}`);
+  if (SHOTS) console.log(`${C.dim}Screenshots in dist/smoke/${C.reset}`);
+}
+
+await main();

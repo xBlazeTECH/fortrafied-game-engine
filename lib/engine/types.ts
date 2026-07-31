@@ -1,0 +1,217 @@
+/**
+ * Content pack contract. SPEC.md §6.2–6.6.
+ *
+ * The engine is deliberately ignorant of what a round *means*. It knows how to
+ * hand a round to an interaction (which grades it) and an artifact renderer
+ * (which draws it), and nothing else. Every game-specific concept lives in
+ * these types as data, never as engine logic.
+ */
+
+/* ===== Pack ============================================================== */
+
+export interface ContentPack {
+  schemaVersion: 1;
+  pack: PackMeta;
+  game: GameDef;
+}
+
+export interface PackMeta {
+  id: string;
+  name: string;
+  version: string;
+  author?: string;
+  updated?: string;
+  description?: string;
+}
+
+/* ===== Game ============================================================== */
+
+export interface GameDef {
+  id: string;
+  title: string;
+  tagline: string;
+  howToPlay: string[];
+  icon: string;
+  accent: string;
+  rules: GameRules;
+  timing: TimingConfig;
+  scoring: ScoringConfig;
+  bonus: BonusConfig;
+  feedback: FeedbackConfig;
+  vocabulary: Vocabulary;
+  rounds: Round[];
+}
+
+export interface GameRules {
+  mode: 'fixed-rounds' | 'time-attack';
+  roundCount?: number;
+  shuffleRounds: boolean;
+  shuffleOptions: boolean;
+  difficultyRamp: boolean;
+  livesAllowed?: number;
+  /** Drift Happens: offers the Normal/Expert toggle on the briefing screen. */
+  offersExpertMode?: boolean;
+}
+
+export interface TimingConfig {
+  perRoundSeconds: number;
+  sessionSeconds?: number;
+  warnAtSeconds: number;
+  countdownBeforeStart: number;
+}
+
+export interface ScoringConfig {
+  basePoints: number;
+  difficultyMultiplier: Record<Difficulty, number>;
+  speedBonus: { maxBonus: number };
+  streak: { enabled: boolean; bonusPerStep: number; maxMultiplier: number };
+  penalty: { wrong: number; timeout: number; hint: number };
+  /** Upward-only classification credit. SPEC §11.1. Default 0.4. */
+  overCreditFactor?: number;
+  /** Applied to every round when presentation is 'sequential'. Default 1.5. */
+  expertMultiplier?: number;
+  floorAtZero: boolean;
+}
+
+/**
+ * The optional second dimension. One implementation serves indicators,
+ * data types, and severity. SPEC §6.4.
+ *
+ * `enabled: false` must remove the phase with zero effect on anything else.
+ */
+export interface BonusConfig {
+  enabled: boolean;
+  kind: BonusKind;
+  windowSeconds: number;
+  pointsPerCorrect: number;
+  penaltyPerFalsePositive: number;
+  requireAll: boolean;
+  skippable: boolean;
+  floorAtZero: boolean;
+}
+
+export type BonusKind = 'indicators' | 'data-types' | 'severity';
+
+export interface FeedbackConfig {
+  revealMs: number;
+  showExplanation: boolean;
+  showCorrectAnswer: boolean;
+}
+
+/* ===== Vocabulary ======================================================== */
+
+export interface Vocabulary {
+  indicators?: VocabItem[];
+  dataTypes?: VocabItem[];
+  severities?: VocabItem[];
+  classifications?: ClassificationLevel[];
+}
+
+export interface VocabItem {
+  id: string;
+  label: string;
+  description?: string;
+}
+
+export interface ClassificationLevel extends VocabItem {
+  /** 0 = least sensitive. Ordering drives upward-only partial credit. */
+  rank: number;
+}
+
+/* ===== Round ============================================================= */
+
+export type Difficulty = 'easy' | 'medium' | 'hard';
+
+export type InteractionId = 'verdict' | 'classify' | 'spot-diff' | 'multiple-choice';
+
+export interface Round {
+  id: string;
+  interaction: InteractionId;
+  artifact: ArtifactRef;
+  difficulty: Difficulty;
+  tags?: string[];
+  prompt: RoundPrompt;
+  answer: RoundAnswer;
+  /** Vocabulary ids offered as bonus chips. MUST include distractors. */
+  bonusOptions?: string[];
+  explanation: Explanation;
+  hint?: string;
+  points?: number;
+  timeLimitSeconds?: number;
+}
+
+/** Presentational only. Never graded, never inspected by the engine. */
+export interface ArtifactRef<TPayload = unknown> {
+  renderer: string;
+  chrome?: string;
+  flavor?: string;
+  payload: TPayload;
+  metadata?: ArtifactMetadata;
+}
+
+/** Cross-cutting. Rendered identically for every artifact type. SPEC §6.6. */
+export interface ArtifactMetadata {
+  properties?: MetadataItem[];
+  labels?: Array<MetadataItem & { source: string }>;
+  markings?: { header?: string; footer?: string; watermark?: string; suspect?: boolean };
+}
+
+export interface MetadataItem {
+  label: string;
+  value: string;
+  /** Marks misleading or contradicted metadata. Highlighted in feedback. */
+  suspect?: boolean;
+}
+
+export interface RoundPrompt {
+  instruction: string;
+  subject?: string;
+  bonusInstruction?: string;
+}
+
+export interface RoundAnswer {
+  primary: unknown;
+  /** Vocabulary ids. Empty array is meaningful: "nothing to find here". */
+  bonus?: string[];
+}
+
+export interface Explanation {
+  headline: string;
+  detail: string;
+  indicators?: string[];
+  reference?: { label: string; url: string };
+}
+
+/* ===== Interaction-specific answer shapes ================================ */
+
+export type VerdictValue = 'legitimate' | 'suspicious';
+
+export interface SpotDiffAnswer {
+  lineIds: string[];
+}
+
+/* ===== Artifact payloads used by spot-diff =============================== */
+
+export interface DiffLine {
+  id: string;
+  text: string;
+  /** Optional indent level for tree-shaped configs. */
+  depth?: number;
+}
+
+export interface DiffMarker {
+  lineId: string;
+  kind: 'added' | 'removed' | 'changed';
+  risky: boolean;
+  severity?: string;
+  why: string;
+}
+
+export interface DiffPayload {
+  title: string;
+  leftLabel?: string;
+  rightLabel?: string;
+  left: DiffLine[];
+  right: DiffLine[];
+  diffs: DiffMarker[];
+}

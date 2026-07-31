@@ -1,0 +1,649 @@
+{
+  "schemaVersion": 1,
+  "pack": {
+    "id": "sensitive-situation",
+    "name": "Sensitive Situation",
+    "version": "1.0.0-classify-only",
+    "author": "Fortrafied",
+    "updated": "2026-07-31",
+    "description": "Classification only — the data-type bonus step is switched off."
+  },
+  "game": {
+    "id": "sensitive-situation",
+    "title": "Sensitive Situation",
+    "tagline": "Open the file. Call the classification.",
+    "howToPlay": [
+      "Read the document — check Properties for labels and headers",
+      "Pick the classification it should carry",
+      "Under-classifying scores zero; over-classifying earns partial credit"
+    ],
+    "icon": "🗂️",
+    "accent": "#ba68c8",
+    "rules": {
+      "mode": "fixed-rounds",
+      "roundCount": 5,
+      "shuffleRounds": true,
+      "shuffleOptions": false,
+      "difficultyRamp": true
+    },
+    "timing": {
+      "perRoundSeconds": 20,
+      "warnAtSeconds": 6,
+      "countdownBeforeStart": 3
+    },
+    "scoring": {
+      "basePoints": 100,
+      "difficultyMultiplier": {
+        "easy": 1,
+        "medium": 1.25,
+        "hard": 1.5
+      },
+      "speedBonus": {
+        "maxBonus": 40
+      },
+      "streak": {
+        "enabled": true,
+        "bonusPerStep": 0.1,
+        "maxMultiplier": 2
+      },
+      "penalty": {
+        "wrong": 0,
+        "timeout": 0,
+        "hint": 25
+      },
+      "overCreditFactor": 0.4,
+      "floorAtZero": true
+    },
+    "bonus": {
+      "enabled": false,
+      "kind": "data-types",
+      "windowSeconds": 8,
+      "pointsPerCorrect": 12,
+      "penaltyPerFalsePositive": 8,
+      "requireAll": false,
+      "skippable": true,
+      "floorAtZero": true
+    },
+    "feedback": {
+      "revealMs": 0,
+      "showExplanation": true,
+      "showCorrectAnswer": true
+    },
+    "vocabulary": {
+      "classifications": [
+        {
+          "id": "public",
+          "label": "Public",
+          "rank": 0,
+          "description": "Safe for public release. No harm if it appears on the internet tomorrow."
+        },
+        {
+          "id": "internal",
+          "label": "Internal",
+          "rank": 1,
+          "description": "Business information not intended for public release, but not damaging if leaked."
+        },
+        {
+          "id": "confidential",
+          "label": "Confidential",
+          "rank": 2,
+          "description": "Sensitive business, customer, or operational information. Real harm if disclosed."
+        },
+        {
+          "id": "restricted",
+          "label": "Restricted",
+          "rank": 3,
+          "description": "Regulated data, credentials, payroll, SSNs, export-controlled content, M&A, or security keys."
+        }
+      ],
+      "dataTypes": [
+        {
+          "id": "pii",
+          "label": "PII",
+          "description": "Names, addresses, national IDs, dates of birth — anything identifying a person."
+        },
+        {
+          "id": "pci",
+          "label": "PCI",
+          "description": "Payment card numbers, expiry dates, security codes."
+        },
+        {
+          "id": "phi",
+          "label": "PHI",
+          "description": "Health conditions, treatment, diagnoses tied to an individual."
+        },
+        {
+          "id": "ip",
+          "label": "Intellectual Property",
+          "description": "Designs, source code, formulas, unreleased product detail."
+        },
+        {
+          "id": "itar-cui",
+          "label": "ITAR / CUI",
+          "description": "Export-controlled or Controlled Unclassified Information."
+        },
+        {
+          "id": "credentials",
+          "label": "Credentials",
+          "description": "Passwords, API keys, tokens, private keys."
+        },
+        {
+          "id": "financial",
+          "label": "Financial",
+          "description": "Revenue, forecasts, banking detail, M&A material."
+        }
+      ]
+    },
+    "rounds": [
+      {
+        "id": "ss-001",
+        "interaction": "classify",
+        "difficulty": "easy",
+        "tags": [
+          "over-labeled",
+          "press-release"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "doc",
+          "chrome": "microsoft",
+          "payload": {
+            "filename": "Contoso-Q3-Press-Release-FINAL.docx",
+            "title": "Contoso Announces General Availability of Contoso Shield",
+            "blocks": [
+              {
+                "kind": "para",
+                "text": "MANCHESTER, 14 October 2026 — Contoso today announced the general availability of Contoso Shield, its cloud data protection platform, following a six-month preview with over 400 organisations."
+              },
+              {
+                "kind": "heading",
+                "text": "Availability"
+              },
+              {
+                "kind": "para",
+                "text": "Contoso Shield is available immediately in all regions. Pricing is published at contoso.com/pricing."
+              },
+              {
+                "kind": "heading",
+                "text": "About Contoso"
+              },
+              {
+                "kind": "para",
+                "text": "Contoso is a data protection company headquartered in Manchester, UK. For media enquiries contact press@contoso.com."
+              },
+              {
+                "kind": "para",
+                "text": "### ENDS ###"
+              }
+            ]
+          },
+          "metadata": {
+            "labels": [
+              {
+                "source": "Purview",
+                "value": "Confidential — Internal Only",
+                "suspect": true
+              }
+            ],
+            "properties": [
+              {
+                "label": "Author",
+                "value": "Comms Team"
+              },
+              {
+                "label": "Status",
+                "value": "Approved for release"
+              },
+              {
+                "label": "Distribution",
+                "value": "Newswire, 14 Oct 09:00 BST"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "public",
+          "bonus": []
+        },
+        "bonusOptions": [
+          "pii",
+          "pci",
+          "phi",
+          "ip",
+          "financial",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "The label is wrong — this is a press release",
+          "detail": "It has a wire distribution time, a media contact, and an ENDS marker. The Purview label of Confidential is a mis-click, and over-labelling has a real cost: it trains people to ignore labels.",
+          "indicators": [
+            "Explicitly approved for newswire release",
+            "Contains only information Contoso is choosing to publish",
+            "The Purview label contradicts the document's own distribution metadata"
+          ]
+        }
+      },
+      {
+        "id": "ss-002",
+        "interaction": "classify",
+        "difficulty": "easy",
+        "tags": [
+          "policy"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "doc",
+          "chrome": "google",
+          "payload": {
+            "filename": "Remote Working Policy v4.docx",
+            "title": "Remote Working Policy",
+            "headerMarking": "Internal Use Only",
+            "blocks": [
+              {
+                "kind": "heading",
+                "text": "1. Scope"
+              },
+              {
+                "kind": "para",
+                "text": "This policy applies to all Contoso employees and contractors working outside a Contoso office for any part of the working week."
+              },
+              {
+                "kind": "heading",
+                "text": "2. Equipment"
+              },
+              {
+                "kind": "bullets",
+                "items": [
+                  "Company laptops must be used for all Contoso work.",
+                  "Personal devices may access email and Teams via the managed app policy only.",
+                  "Home network equipment is the employee's responsibility."
+                ]
+              },
+              {
+                "kind": "heading",
+                "text": "3. Working hours"
+              },
+              {
+                "kind": "para",
+                "text": "Core hours are 10:00–16:00 local. Outside core hours, employees are expected to be reachable but not online."
+              }
+            ]
+          },
+          "metadata": {
+            "labels": [
+              {
+                "source": "Google Drive",
+                "value": "Internal"
+              }
+            ],
+            "properties": [
+              {
+                "label": "Owner",
+                "value": "People Operations"
+              },
+              {
+                "label": "Shared with",
+                "value": "All staff (contoso.com)"
+              },
+              {
+                "label": "Version",
+                "value": "4.0"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "internal",
+          "bonus": []
+        },
+        "bonusOptions": [
+          "pii",
+          "pci",
+          "phi",
+          "ip",
+          "financial",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "Ordinary internal policy, correctly labelled",
+          "detail": "No personal data, no regulated data, no commercial secrets — but it describes how Contoso operates and is shared with all staff. Internal is exactly right, and the label agrees.",
+          "indicators": [
+            "Describes internal process, not people or products",
+            "Contains no data about any identifiable individual",
+            "Header marking and Drive label agree with the content"
+          ]
+        }
+      },
+      {
+        "id": "ss-003",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "pci",
+          "under-labeled",
+          "export"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "sheet",
+          "chrome": "microsoft",
+          "payload": {
+            "filename": "Q3-failed-payments-export.xlsx",
+            "sheetName": "Failed",
+            "tabs": [
+              "Failed",
+              "Retried",
+              "Notes"
+            ],
+            "footerMarking": "Internal Use Only",
+            "columns": [
+              "Customer",
+              "Email",
+              "Card number",
+              "Exp",
+              "Amount",
+              "Result"
+            ],
+            "rows": [
+              [
+                "Aldridge Ltd",
+                "j.hall@aldridge.co.uk",
+                "4539 8712 3344 9021",
+                "11/27",
+                "£4,200.00",
+                "declined"
+              ],
+              [
+                "Brightmore PLC",
+                "finance@brightmore.com",
+                "5412 7534 8891 2210",
+                "03/28",
+                "£11,750.00",
+                "declined"
+              ],
+              [
+                "Castleton Group",
+                "ap@castleton.io",
+                "4024 0071 5566 1188",
+                "07/27",
+                "£880.00",
+                "expired"
+              ],
+              [
+                "Dunmore & Co",
+                "accounts@dunmore.co",
+                "6011 3388 2299 7741",
+                "01/29",
+                "£2,340.00",
+                "declined"
+              ]
+            ],
+            "truncatedRows": 1187
+          },
+          "metadata": {
+            "markings": {
+              "footer": "Internal Use Only",
+              "suspect": true
+            },
+            "properties": [
+              {
+                "label": "Author",
+                "value": "Finance Ops"
+              },
+              {
+                "label": "Exported from",
+                "value": "Billing platform (prod)"
+              },
+              {
+                "label": "Sensitivity label",
+                "value": "None applied",
+                "suspect": true
+              },
+              {
+                "label": "Shared with",
+                "value": "finance-team@contoso.com (24 members)",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "pci",
+            "pii",
+            "financial"
+          ]
+        },
+        "bonusOptions": [
+          "pci",
+          "pii",
+          "financial",
+          "phi",
+          "ip",
+          "itar-cui",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "1,191 unmasked card numbers in a spreadsheet",
+          "detail": "Full PANs make this regulated data under PCI DSS the moment it exists, regardless of what the footer says. \"Internal Use Only\" on a file shared with 24 people is not a control — it's a note.",
+          "indicators": [
+            "Full unmasked primary account numbers with expiry dates",
+            "Customer names and email addresses alongside them — PII plus PCI",
+            "Footer claims Internal; no sensitivity label was ever applied",
+            "Already shared with 24 people, which is 24 more copies than PCI scope allows"
+          ]
+        }
+      },
+      {
+        "id": "ss-004",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "payroll",
+          "pii"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "email",
+          "chrome": "microsoft",
+          "payload": {
+            "from": {
+              "display": "Dan Whitfield",
+              "address": "dan.whitfield@contoso.com"
+            },
+            "to": "external-accountant@brookes-llp.com",
+            "cc": "payroll@contoso.com",
+            "subject": "FW: Q3 payroll reconciliation — figures attached",
+            "receivedAt": "Fri 16:48",
+            "body": "Hi Marcus,\n\nAs discussed, here's the Q3 run so you can reconcile before year end. Sheet 2 has the joiners with their NI numbers and bank details — the ones HR flagged last month.\n\nShout if the pension column doesn't tie out.\n\nDan",
+            "links": [],
+            "attachments": [
+              {
+                "name": "Q3-payroll-full-run.xlsx",
+                "size": "2.1 MB"
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Recipient domain",
+                "value": "brookes-llp.com (external)",
+                "suspect": true
+              },
+              {
+                "label": "Attachment contents",
+                "value": "412 employee records"
+              },
+              {
+                "label": "Encryption",
+                "value": "None — plain SMTP",
+                "suspect": true
+              },
+              {
+                "label": "DLP policy match",
+                "value": "No policy applied",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "pii",
+            "financial"
+          ]
+        },
+        "bonusOptions": [
+          "pii",
+          "financial",
+          "pci",
+          "phi",
+          "ip",
+          "itar-cui",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "Payroll for 412 people, unencrypted, to an external domain",
+          "detail": "National Insurance numbers plus bank details plus salary is the textbook Restricted set. The classification wouldn't change if it stayed internal — but the unencrypted external send is what turns a handling question into an incident.",
+          "indicators": [
+            "National Insurance numbers and bank details for 412 employees",
+            "Salary and pension data attached to named individuals",
+            "Sent to an external domain over plain SMTP with no encryption",
+            "No DLP policy matched — worth asking why"
+          ]
+        }
+      },
+      {
+        "id": "ss-005",
+        "interaction": "classify",
+        "difficulty": "hard",
+        "tags": [
+          "itar",
+          "engineering",
+          "unlabeled"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "doc",
+          "chrome": "microsoft",
+          "payload": {
+            "filename": "TR-4471_thermal_interface_rev-C.docx",
+            "title": "TR-4471 — Thermal Interface Assembly, Rev C",
+            "watermark": "DRAFT",
+            "blocks": [
+              {
+                "kind": "table",
+                "columns": [
+                  "Field",
+                  "Value"
+                ],
+                "rows": [
+                  [
+                    "Programme",
+                    "Sentinel-II ground terminal"
+                  ],
+                  [
+                    "Customer",
+                    "Prime contractor (defence)"
+                  ],
+                  [
+                    "Export control",
+                    "ITAR — USML Category XV(e)"
+                  ],
+                  [
+                    "Distribution",
+                    "D — DoD and US DoD contractors only"
+                  ]
+                ]
+              },
+              {
+                "kind": "heading",
+                "text": "2. Interface tolerances"
+              },
+              {
+                "kind": "para",
+                "text": "The mating surface shall be held to 0.012 mm flatness across the full 180 mm span under the thermal cycling profile in Annex B. The proprietary bonding compound (formulation CX-9) achieves this without the shim stack used in Rev B."
+              },
+              {
+                "kind": "heading",
+                "text": "3. Test results"
+              },
+              {
+                "kind": "para",
+                "text": "Twelve units completed 400 thermal cycles at −55 °C to +125 °C. Mean interface resistance drift was 0.8%, against a 3% requirement."
+              }
+            ]
+          },
+          "metadata": {
+            "labels": [],
+            "properties": [
+              {
+                "label": "Sensitivity label",
+                "value": "None applied",
+                "suspect": true
+              },
+              {
+                "label": "Author",
+                "value": "Engineering — Thermal"
+              },
+              {
+                "label": "Location",
+                "value": "SharePoint > Engineering > Open",
+                "suspect": true
+              },
+              {
+                "label": "Link sharing",
+                "value": "Anyone in the organisation with the link",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "itar-cui",
+            "ip"
+          ]
+        },
+        "bonusOptions": [
+          "itar-cui",
+          "ip",
+          "pii",
+          "pci",
+          "phi",
+          "financial",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "ITAR-controlled, carrying no label at all",
+          "detail": "The title block declares USML Category XV(e) and Distribution D. Export-controlled technical data is Restricted by definition, and a DRAFT watermark carries no classification weight. Org-wide link sharing on ITAR data is a potential export violation, not just a permissions issue.",
+          "indicators": [
+            "Title block states ITAR — USML Category XV(e)",
+            "Distribution Statement D limits it to US DoD and contractors",
+            "Proprietary formulation CX-9 and tolerance data are also IP",
+            "No sensitivity label, in an Open library, shared org-wide"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+name: Deploy Fortrafied Game Engine to Pages
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          static_site_generator: next
+
+      - name: Restore cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Content gates run BEFORE the build: an invalid pack should fail CI,
+      # not the booth. SPEC.md §8.4.
+      - name: Validate content packs
+        run: npm run validate
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build with Next.js
+        run: npx --no-install next build
+
+      # The offline build is the booth's primary delivery path, so it is
+      # verified on every push rather than only before an event. The smoke
+      # test plays all three games from file:// in headless Chrome.
+      - name: Build offline bundle and smoke test
+        run: |
+          OFFLINE_BUILD=1 npx --no-install next build
+          CHROME_PATH="$(which google-chrome || which chromium-browser || true)" npm run smoke
+          npx --no-install next build
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

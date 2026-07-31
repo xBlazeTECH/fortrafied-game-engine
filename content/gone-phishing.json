@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "pack": {
+    "id": "gone-phishing",
+    "name": "Gone Phishing",
+    "version": "1.0.0",
+    "author": "Fortrafied",
+    "updated": "2026-07-31",
+    "description": "Spot the phish before the clock runs out."
+  },
+  "game": {
+    "id": "gone-phishing",
+    "title": "Gone Phishing",
+    "tagline": "Real inbox. Fake senders. 15 seconds.",
+    "howToPlay": [
+      "Read the message",
+      "Call it: legitimate or suspicious",
+      "Speed is worth points — hesitation isn't"
+    ],
+    "icon": "🎣",
+    "accent": "#4fc3f7",
+    "rules": {
+      "mode": "fixed-rounds",
+      "roundCount": 5,
+      "shuffleRounds": true,
+      "shuffleOptions": false,
+      "difficultyRamp": true
+    },
+    "timing": {
+      "perRoundSeconds": 15,
+      "warnAtSeconds": 5,
+      "countdownBeforeStart": 3
+    },
+    "scoring": {
+      "basePoints": 100,
+      "difficultyMultiplier": { "easy": 1, "medium": 1.25, "hard": 1.5 },
+      "speedBonus": { "maxBonus": 50 },
+      "streak": { "enabled": true, "bonusPerStep": 0.1, "maxMultiplier": 2 },
+      "penalty": { "wrong": 0, "timeout": 0, "hint": 25 },
+      "floorAtZero": true
+    },
+    "bonus": {
+      "enabled": true,
+      "kind": "indicators",
+      "windowSeconds": 6,
+      "pointsPerCorrect": 15,
+      "penaltyPerFalsePositive": 10,
+      "requireAll": false,
+      "skippable": true,
+      "floorAtZero": true
+    },
+    "feedback": {
+      "revealMs": 0,
+      "showExplanation": true,
+      "showCorrectAnswer": true
+    },
+    "vocabulary": {
+      "indicators": [
+        { "id": "spoofed-sender", "label": "Spoofed Sender", "description": "The display name claims an identity the address doesn't support." },
+        { "id": "lookalike-domain", "label": "Lookalike Domain", "description": "A domain built to be mistaken for a trusted brand at a glance." },
+        { "id": "urgent-language", "label": "Urgent Language", "description": "Manufactured time pressure, designed to short-circuit judgment." },
+        { "id": "unexpected-attachment", "label": "Unexpected Attachment", "description": "A file you didn't ask for, often in a format that can execute." },
+        { "id": "credential-request", "label": "Credential Request", "description": "Any path that ends in you typing a password." },
+        { "id": "shortened-url", "label": "Shortened URL", "description": "A redirector that hides the real destination." },
+        { "id": "qr-code-lure", "label": "QR Code Lure", "description": "A code that moves the attack to a device with weaker controls." },
+        { "id": "mfa-fatigue", "label": "MFA Fatigue", "description": "Repeated push prompts, betting you'll approve one to make it stop." },
+        { "id": "link-mismatch", "label": "Link Mismatch", "description": "The visible text and the actual destination disagree." },
+        { "id": "unusual-payment-request", "label": "Unusual Payment Request", "description": "A transfer or detail change that bypasses normal process." },
+        { "id": "reply-to-mismatch", "label": "Reply-To Mismatch", "description": "Replies would go somewhere other than the apparent sender." },
+        { "id": "generic-greeting", "label": "Generic Greeting", "description": "No personalisation, because the message went to thousands." },
+        { "id": "auth-failure", "label": "Failed Authentication", "description": "SPF, DKIM, or DMARC did not pass for the claimed domain." },
+        { "id": "unknown-sender-number", "label": "Unknown Sender Number", "description": "A personal mobile number impersonating a business channel." }
+      ]
+    },
+    "rounds": [
+      {
+        "id": "gp-001",
+        "interaction": "verdict",
+        "difficulty": "easy",
+        "tags": ["credential-phish", "m365"],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "email",
+          "chrome": "microsoft",
+          "payload": {
+            "from": {
+              "display": "Microsoft 365 Security",
+              "address": "no-reply@ms-365-secure.co"
+            },
+            "to": "you@contoso.com",
+            "subject": "Unusual sign-in activity — action required within 24 hours",
+            "receivedAt": "Tue 09:41",
+            "externalBanner": true,
+            "body": "Dear User,\n\nWe detected a sign-in to your account from Lagos, NG on an unrecognised device.\n\nIf this wasn't you, verify your identity within 24 hours or your account will be permanently suspended.",
+            "links": [
+              {
+                "text": "Verify my account now",
+                "href": "https://ms365-secure.co/verify?id=8823&u=you%40contoso.com"
+              }
+            ],
+            "attachments": []
+          },
+          "metadata": {
+            "properties": [
+              { "label": "Return-Path", "value": "bounce@mail-relay-77.ru", "suspect": true },
+              { "label": "Reply-To", "value": "security-desk@ms-365-secure.co", "suspect": true },
+              { "label": "SPF", "value": "fail (sender IP 45.9.148.62 not permitted)", "suspect": true },
+              { "label": "DKIM", "value": "none", "suspect": true },
+              { "label": "DMARC", "value": "fail (p=reject)", "suspect": true },
+              { "label": "X-Mailer", "value": "PHPMailer 6.8.0", "suspect": true }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": ["lookalike-domain", "urgent-language", "credential-request", "generic-greeting", "auth-failure"]
+        },
+        "bonusOptions": [
+          "lookalike-domain",
+          "urgent-language",
+          "credential-request",
+          "generic-greeting",
+          "auth-failure",
+          "unexpected-attachment",
+          "shortened-url",
+          "qr-code-lure",
+          "unusual-payment-request",
+          "mfa-fatigue"
+        ],
+        "explanation": {
+          "headline": "Lookalike domain plus a manufactured deadline",
+          "detail": "Microsoft does not send security notices from ms-365-secure.co, and every authentication check failed for the domain it claims to be. The 24-hour suspension threat exists to stop you checking.",
+          "indicators": [
+            "Sender domain is ms-365-secure.co, not microsoft.com",
+            "SPF fail, DKIM none, DMARC fail — nothing vouches for this sender",
+            "Return-Path and Reply-To point somewhere else entirely",
+            "\"Dear User\" — no personalisation on a supposedly account-specific alert"
+          ]
+        }
+      },
+      {
+        "id": "gp-002",
+        "interaction": "verdict",
+        "difficulty": "easy",
+        "tags": ["legitimate", "security-alert"],
+        "prompt": {
+          "instruction": "Phish or legit?"
+        },
+        "artifact": {
+          "renderer": "email",
+          "chrome": "microsoft",
+          "payload": {
+            "from": {
+              "display": "Microsoft account team",
+              "address": "account-security-noreply@accountprotection.microsoft.com"
+            },
+            "to": "you@contoso.com",
+            "subject": "New sign-in to your Microsoft account",
+            "receivedAt": "Mon 14:02",
+            "externalBanner": true,
+            "body": "New sign-in to your Microsoft account.\n\nAccount: y****@contoso.com\nWhen: Monday, 14:01 (UTC)\nDevice: Windows 11 · Edge\nNear: Manchester, United Kingdom\n\nIf this was you, no action is needed. If you don't recognise this activity, review recent activity by signing in to your account directly from your browser.",
+            "links": [],
+            "attachments": []
+          },
+          "metadata": {
+            "properties": [
+              { "label": "Return-Path", "value": "account-security-noreply@accountprotection.microsoft.com" },
+              { "label": "SPF", "value": "pass (accountprotection.microsoft.com)" },
+              { "label": "DKIM", "value": "pass (d=accountprotection.microsoft.com)" },
+              { "label": "DMARC", "value": "pass" }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "legitimate",
+          "bonus": []
+        },
+        "explanation": {
+          "headline": "Alarming, but genuine",
+          "detail": "This is a real Microsoft sign-in notification. It sends you to your browser rather than a link, masks the account, states no deadline, and passes SPF, DKIM and DMARC for a Microsoft-owned domain.",
+          "indicators": [
+            "accountprotection.microsoft.com is a genuine Microsoft sending domain",
+            "All three authentication checks pass",
+            "No link to click and nothing to type — it tells you to navigate yourself",
+            "No threat, no deadline, no consequence for ignoring it"
+          ]
+        }
+      },
+      {
+        "id": "gp-003",
+        "interaction": "verdict",
+        "difficulty": "medium",
+        "tags": ["smishing", "delivery"],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "sms",
+          "chrome": "ios",
+          "payload": {
+            "sender": "+44 7700 900 812",
+            "senderLabel": "Unknown",
+            "receivedAt": "Today 08:17",
+            "messages": [
+              {
+                "from": "them",
+                "text": "ROYAL MAIL: Your parcel GB8827341 could not be delivered — an unpaid customs fee of £2.99 is outstanding. Reschedule within 24h or the item returns to sender."
+              }
+            ],
+            "link": "https://bit.ly/3xRmQ2p"
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": ["shortened-url", "urgent-language", "unknown-sender-number", "spoofed-sender"]
+        },
+        "bonusOptions": [
+          "shortened-url",
+          "urgent-language",
+          "unknown-sender-number",
+          "spoofed-sender",
+          "unexpected-attachment",
+          "mfa-fatigue",
+          "qr-code-lure",
+          "link-mismatch",
+          "reply-to-mismatch"
+        ],
+        "explanation": {
+          "headline": "A trivially small fee is the whole point",
+          "detail": "£2.99 is small enough that paying feels cheaper than thinking. The real target is the card details you enter on the other side of that shortened link. Couriers use registered short codes, not personal mobile numbers.",
+          "indicators": [
+            "Sent from a personal mobile number, not a business short code",
+            "bit.ly hides the real destination",
+            "24-hour deadline with a loss attached",
+            "The fee is deliberately trivial to lower your resistance"
+          ]
+        }
+      },
+      {
+        "id": "gp-004",
+        "interaction": "verdict",
+        "difficulty": "medium",
+        "tags": ["mfa-fatigue", "push-bombing"],
+        "prompt": {
+          "instruction": "Approve this, or not?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "mfa-push",
+          "payload": {
+            "app": "Contoso Authenticator",
+            "account": "you@contoso.com",
+            "location": "Ho Chi Minh City, VN",
+            "ipAddress": "103.148.22.91",
+            "device": "Chrome on Windows",
+            "requestedAt": "02:14",
+            "attemptNumber": 7,
+            "totalAttempts": 7
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": ["mfa-fatigue", "spoofed-sender"]
+        },
+        "bonusOptions": [
+          "mfa-fatigue",
+          "spoofed-sender",
+          "urgent-language",
+          "credential-request",
+          "shortened-url",
+          "link-mismatch"
+        ],
+        "explanation": {
+          "headline": "Seven prompts at 2am is the attack, not a glitch",
+          "detail": "Someone already has the password and is betting you'll approve one push to make the buzzing stop. A legitimate sign-in you initiated produces exactly one prompt, from a place you are.",
+          "indicators": [
+            "Seven requests in minutes — nobody's client retries like that",
+            "02:14 local time, from a country you aren't in",
+            "No number matching, so approving requires no proof you started it",
+            "You did not initiate a sign-in, which is the only fact that matters"
+          ]
+        }
+      },
+      {
+        "id": "gp-005",
+        "interaction": "verdict",
+        "difficulty": "hard",
+        "tags": ["legitimate", "hr", "attachment"],
+        "prompt": {
+          "instruction": "Phish or legit?"
+        },
+        "artifact": {
+          "renderer": "email",
+          "chrome": "microsoft",
+          "payload": {
+            "from": {
+              "display": "Priya Raman (People Operations)",
+              "address": "priya.raman@contoso.com"
+            },
+            "to": "all-uk@contoso.com",
+            "subject": "Benefits enrolment closes Friday — form attached",
+            "receivedAt": "Wed 11:20",
+            "externalBanner": false,
+            "body": "Hi all,\n\nAnnual benefits enrolment closes at 17:00 on Friday. If you don't submit a form, your current elections roll over unchanged — nobody loses cover.\n\nThe form is attached, or you can complete it in Workday under Benefits > Open Enrolment. Either route works.\n\nQuestions to the People Ops channel in Teams, please — I'm off Thursday.\n\nPriya",
+            "links": [],
+            "attachments": [{ "name": "Benefits-Enrolment-2026.pdf", "size": "184 KB" }]
+          },
+          "metadata": {
+            "properties": [
+              { "label": "Return-Path", "value": "priya.raman@contoso.com" },
+              { "label": "Reply-To", "value": "priya.raman@contoso.com" },
+              { "label": "SPF", "value": "pass (contoso.com internal relay)" },
+              { "label": "DKIM", "value": "pass (d=contoso.com)" },
+              { "label": "DMARC", "value": "pass" },
+              { "label": "X-MS-Exchange-Organization-AuthAs", "value": "Internal" }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "legitimate",
+          "bonus": []
+        },
+        "explanation": {
+          "headline": "A deadline and an attachment aren't tells by themselves",
+          "detail": "Internal sender, authenticated end to end, and — critically — the deadline has no penalty: do nothing and your cover rolls over. It also offers a route that isn't the attachment. Attackers remove your options; colleagues give you more.",
+          "indicators": [
+            "Authenticated internal sender, no external banner",
+            "Missing the deadline costs nothing — that's the opposite of coercion",
+            "Offers Workday as an alternative to the attachment",
+            "Mentions a Teams channel and personal availability — context an attacker rarely bothers with"
+          ]
+        }
+      }
+    ]
+  }
+}

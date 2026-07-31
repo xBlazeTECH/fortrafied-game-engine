@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "pack": {
+    "id": "drift-happens",
+    "name": "Drift Happens",
+    "version": "1.0.0",
+    "author": "Fortrafied",
+    "updated": "2026-07-31",
+    "description": "Two configs. Several changes. One of them will get you owned."
+  },
+  "game": {
+    "id": "drift-happens",
+    "title": "Drift Happens",
+    "tagline": "Several changes. One gets you owned.",
+    "howToPlay": [
+      "Compare the known-good baseline against what's running now",
+      "Tap the line that introduces risk — most changes are harmless",
+      "Then rate how bad it is"
+    ],
+    "icon": "🔍",
+    "accent": "#ffb74d",
+    "rules": {
+      "mode": "fixed-rounds",
+      "roundCount": 5,
+      "shuffleRounds": true,
+      "shuffleOptions": false,
+      "difficultyRamp": true,
+      "offersExpertMode": true
+    },
+    "timing": {
+      "perRoundSeconds": 25,
+      "warnAtSeconds": 8,
+      "countdownBeforeStart": 3
+    },
+    "scoring": {
+      "basePoints": 120,
+      "difficultyMultiplier": { "easy": 1, "medium": 1.25, "hard": 1.5 },
+      "speedBonus": { "maxBonus": 60 },
+      "streak": { "enabled": true, "bonusPerStep": 0.1, "maxMultiplier": 2 },
+      "penalty": { "wrong": 0, "timeout": 0, "hint": 25 },
+      "expertMultiplier": 1.5,
+      "floorAtZero": true
+    },
+    "bonus": {
+      "enabled": true,
+      "kind": "severity",
+      "windowSeconds": 6,
+      "pointsPerCorrect": 25,
+      "penaltyPerFalsePositive": 0,
+      "requireAll": true,
+      "skippable": true,
+      "floorAtZero": true
+    },
+    "feedback": {
+      "revealMs": 0,
+      "showExplanation": true,
+      "showCorrectAnswer": true
+    },
+    "vocabulary": {
+      "severities": [
+        { "id": "low", "label": "Low", "description": "Hygiene issue. Fix it in the next sprint." },
+        { "id": "medium", "label": "Medium", "description": "Meaningful weakening. Fix it this week." },
+        { "id": "high", "label": "High", "description": "Directly exploitable or a major control bypass. Fix it today." },
+        { "id": "critical", "label": "Critical", "description": "Active exposure of production or credentials. Fix it now, then investigate." }
+      ]
+    },
+    "rounds": [
+      {
+        "id": "dh-001",
+        "interaction": "spot-diff",
+        "difficulty": "easy",
+        "tags": ["firewall", "ssh"],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "How severe is it?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "firewall",
+          "payload": {
+            "title": "edge-fw-01 · /etc/nftables.d/inbound.rules",
+            "leftLabel": "Known good — 14 Oct",
+            "rightLabel": "Current — 31 Oct",
+            "left": [
+              { "id": "l1", "text": "# inbound policy — reviewed 2026-10-14" },
+              { "id": "l2", "text": "allow tcp 10.0.0.0/8    -> 443   # internal https" },
+              { "id": "l3", "text": "allow tcp 10.20.4.0/24  -> 22    # jump hosts only" },
+              { "id": "l4", "text": "deny  tcp 0.0.0.0/0     -> 22    # no public ssh" },
+              { "id": "l5", "text": "allow tcp 0.0.0.0/0     -> 443   # public https" },
+              { "id": "l6", "text": "log   drop enabled" }
+            ],
+            "right": [
+              { "id": "r1", "text": "# inbound policy — reviewed 2026-10-29" },
+              { "id": "r2", "text": "allow tcp 10.0.0.0/8    -> 443   # internal https" },
+              { "id": "r3", "text": "allow tcp 10.20.4.0/24  -> 22    # jump hosts only" },
+              { "id": "r4", "text": "allow tcp 0.0.0.0/0     -> 22    # temp for vendor - REMOVE" },
+              { "id": "r5", "text": "allow tcp 0.0.0.0/0     -> 443   # public https" },
+              { "id": "r6", "text": "log   drop enabled" }
+            ],
+            "diffs": [
+              { "lineId": "r1", "kind": "changed", "risky": false, "why": "Review date updated. Documentation only." },
+              { "lineId": "r4", "kind": "changed", "risky": true, "severity": "critical", "why": "SSH is now reachable from the entire internet. The comment admits it was meant to be temporary." }
+            ]
+          }
+        },
+        "answer": { "primary": { "lineIds": ["r4"] }, "bonus": ["critical"] },
+        "bonusOptions": ["low", "medium", "high", "critical"],
+        "explanation": {
+          "headline": "Public SSH, with a note saying someone knew better",
+          "detail": "The deny rule became an allow from 0.0.0.0/0. Port 22 is now exposed to every scanner on the internet, and \"REMOVE\" in the comment means this was a temporary change nobody came back for. That is the most common way drift becomes an incident.",
+          "indicators": [
+            "deny → allow on port 22 from any source",
+            "The jump-host rule above it is now redundant — the restriction it enforced is gone",
+            "A self-documenting TODO that was never actioned"
+          ]
+        }
+      },
+      {
+        "id": "dh-002",
+        "interaction": "spot-diff",
+        "difficulty": "medium",
+        "tags": ["active-directory", "privilege"],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "How severe is it?"
+        },
+        "artifact": {
+          "renderer": "table-pane",
+          "payload": {
+            "title": "CONTOSO\\Domain Admins — group membership",
+            "leftLabel": "Baseline — approved",
+            "rightLabel": "Current",
+            "columns": ["Member", "Type", "Added"],
+            "left": [
+              { "id": "l1", "text": "adm-jhalliday | User | 2024-03-11" },
+              { "id": "l2", "text": "adm-rkeane | User | 2024-03-11" },
+              { "id": "l3", "text": "adm-breakglass | User | 2024-03-11" },
+              { "id": "l4", "text": "Tier0-Admins | Group | 2024-03-11" }
+            ],
+            "right": [
+              { "id": "r1", "text": "adm-jhalliday | User | 2024-03-11" },
+              { "id": "r2", "text": "adm-rkeane | User | 2024-03-11" },
+              { "id": "r3", "text": "adm-breakglass | User | 2024-03-11" },
+              { "id": "r4", "text": "Tier0-Admins | Group | 2024-03-11" },
+              { "id": "r5", "text": "adm-tnowak | User | 2026-10-28" },
+              { "id": "r6", "text": "svc-backup-veeam | Service | 2026-10-30" }
+            ],
+            "diffs": [
+              { "lineId": "r5", "kind": "added", "risky": false, "why": "A new named admin account, following the existing adm- convention. Normal onboarding — verify the ticket, but not drift." },
+              { "lineId": "r6", "kind": "added", "risky": true, "severity": "high", "why": "A service account in Domain Admins. Its credentials sit in a backup product's config and are used non-interactively, so nothing about this can be attributed to a person." }
+            ]
+          }
+        },
+        "answer": { "primary": { "lineIds": ["r6"] }, "bonus": ["high"] },
+        "bonusOptions": ["low", "medium", "high", "critical"],
+        "explanation": {
+          "headline": "A service account joined Domain Admins",
+          "detail": "Backup software rarely needs domain-wide administrative rights, and its credentials are stored where the product can read them. Compromise the backup server and you inherit the domain, with no human identity attached to the actions.",
+          "indicators": [
+            "Service account, not a named admin, in Tier 0",
+            "Credentials live in an application config, not a person's head or a vault",
+            "The other addition follows the adm- naming convention — this one doesn't",
+            "Added two days after the human account, suggesting an unrelated change"
+          ]
+        }
+      },
+      {
+        "id": "dh-003",
+        "interaction": "spot-diff",
+        "difficulty": "medium",
+        "tags": ["kubernetes", "container-escape"],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "How severe is it?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "yaml",
+          "payload": {
+            "title": "payments-api · deployment.yaml",
+            "leftLabel": "Known good — v2.4.1",
+            "rightLabel": "Current — v2.4.3",
+            "left": [
+              { "id": "l1", "text": "spec:" },
+              { "id": "l2", "text": "replicas: 3", "depth": 1 },
+              { "id": "l3", "text": "containers:", "depth": 1 },
+              { "id": "l4", "text": "- name: payments-api", "depth": 2 },
+              { "id": "l5", "text": "image: contoso/payments:2.4.1", "depth": 3 },
+              { "id": "l6", "text": "securityContext:", "depth": 3 },
+              { "id": "l7", "text": "privileged: false", "depth": 4 },
+              { "id": "l8", "text": "runAsNonRoot: true", "depth": 4 },
+              { "id": "l9", "text": "readOnlyRootFilesystem: true", "depth": 4 }
+            ],
+            "right": [
+              { "id": "r1", "text": "spec:" },
+              { "id": "r2", "text": "replicas: 6", "depth": 1 },
+              { "id": "r3", "text": "containers:", "depth": 1 },
+              { "id": "r4", "text": "- name: payments-api", "depth": 2 },
+              { "id": "r5", "text": "image: contoso/payments:2.4.3", "depth": 3 },
+              { "id": "r6", "text": "securityContext:", "depth": 3 },
+              { "id": "r7", "text": "privileged: true", "depth": 4 },
+              { "id": "r8", "text": "runAsNonRoot: true", "depth": 4 },
+              { "id": "r9", "text": "readOnlyRootFilesystem: false", "depth": 4 }
+            ],
+            "diffs": [
+              { "lineId": "r2", "kind": "changed", "risky": false, "why": "Scaled from 3 to 6 replicas. Capacity change." },
+              { "lineId": "r5", "kind": "changed", "risky": false, "why": "Image bumped 2.4.1 → 2.4.3. Normal release." },
+              { "lineId": "r7", "kind": "changed", "risky": true, "severity": "high", "why": "privileged: true gives the container full access to host devices and effectively removes the boundary between it and the node." },
+              { "lineId": "r9", "kind": "changed", "risky": false, "why": "Writable root filesystem weakens hardening, but on its own is a hygiene issue rather than an escape path." }
+            ]
+          }
+        },
+        "answer": { "primary": { "lineIds": ["r7"] }, "bonus": ["high"] },
+        "bonusOptions": ["low", "medium", "high", "critical"],
+        "explanation": {
+          "headline": "privileged: true removes the container boundary",
+          "detail": "A privileged container can access host devices, load kernel modules, and in practice reach the node and everything else scheduled on it. On a payments workload that turns one application compromise into a cluster compromise.",
+          "indicators": [
+            "privileged: false → true is the single highest-impact line here",
+            "readOnlyRootFilesystem also flipped, but that's hardening, not an escape",
+            "Replica count and image tag are ordinary release changes",
+            "runAsNonRoot: true offers far less protection once privileged is set"
+          ]
+        }
+      },
+      {
+        "id": "dh-004",
+        "interaction": "spot-diff",
+        "difficulty": "medium",
+        "tags": ["aws", "s3", "public-bucket"],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "How severe is it?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "iam-policy",
+          "payload": {
+            "title": "s3://contoso-customer-exports · bucket policy",
+            "leftLabel": "Known good",
+            "rightLabel": "Current",
+            "left": [
+              { "id": "l1", "text": "{" },
+              { "id": "l2", "text": "\"Sid\": \"AllowFinanceRead\",", "depth": 1 },
+              { "id": "l3", "text": "\"Effect\": \"Allow\",", "depth": 1 },
+              { "id": "l4", "text": "\"Principal\": {\"AWS\": \"arn:aws:iam::4471:role/finance-reader\"},", "depth": 1 },
+              { "id": "l5", "text": "\"Action\": [\"s3:GetObject\"],", "depth": 1 },
+              { "id": "l6", "text": "\"Resource\": \"arn:aws:s3:::contoso-customer-exports/*\",", "depth": 1 },
+              { "id": "l7", "text": "\"Condition\": {\"IpAddress\": {\"aws:SourceIp\": \"52.14.0.0/16\"}}", "depth": 1 },
+              { "id": "l8", "text": "}" }
+            ],
+            "right": [
+              { "id": "r1", "text": "{" },
+              { "id": "r2", "text": "\"Sid\": \"AllowFinanceRead\",", "depth": 1 },
+              { "id": "r3", "text": "\"Effect\": \"Allow\",", "depth": 1 },
+              { "id": "r4", "text": "\"Principal\": \"*\",", "depth": 1 },
+              { "id": "r5", "text": "\"Action\": [\"s3:GetObject\", \"s3:ListBucket\"],", "depth": 1 },
+              { "id": "r6", "text": "\"Resource\": \"arn:aws:s3:::contoso-customer-exports/*\",", "depth": 1 },
+              { "id": "r7", "text": "\"Condition\": {\"IpAddress\": {\"aws:SourceIp\": \"52.14.0.0/16\"}}", "depth": 1 },
+              { "id": "r8", "text": "}" }
+            ],
+            "diffs": [
+              { "lineId": "r4", "kind": "changed", "risky": true, "severity": "critical", "why": "Principal \"*\" makes the policy apply to everyone on the internet, not just the finance role." },
+              { "lineId": "r5", "kind": "changed", "risky": false, "why": "ListBucket added alongside GetObject. Broader, but meaningless without a principal that shouldn't be there." }
+            ]
+          }
+        },
+        "answer": { "primary": { "lineIds": ["r4"] }, "bonus": ["critical"] },
+        "bonusOptions": ["low", "medium", "high", "critical"],
+        "explanation": {
+          "headline": "Principal \"*\" on a bucket of customer exports",
+          "detail": "The IP condition still applies, so this isn't quite world-readable — but the identity boundary is gone, and anyone who can route from that range now reads customer data. Adding ListBucket alongside it means they can enumerate rather than guess.",
+          "indicators": [
+            "A specific role ARN became \"*\"",
+            "ListBucket turns a lucky guess into a directory listing",
+            "The IP condition is the only remaining control, and network conditions are weak identity",
+            "The Sid still says AllowFinanceRead, so alerts and reviews still read as finance-scoped"
+          ]
+        }
+      },
+      {
+        "id": "dh-005",
+        "interaction": "spot-diff",
+        "difficulty": "hard",
+        "tags": ["fim", "integrity", "persistence"],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "How severe is it?"
+        },
+        "artifact": {
+          "renderer": "hash-pane",
+          "payload": {
+            "title": "web-prod-04 · file integrity baseline (SHA-256)",
+            "leftLabel": "Baseline — 01 Oct",
+            "rightLabel": "Scan — 31 Oct",
+            "left": [
+              { "id": "l1", "text": "/usr/sbin/sshd | 9f2a41c7b8e03d5a6c19f47b2e8d0a3c5871be94f26ad0c3e7159b428da6f0c1" },
+              { "id": "l2", "text": "/etc/nginx/nginx.conf | 3b7e19d0af52c6841e93b70d5fa2c8e60419bd73ae06f8f2c60d94ba17e35c1d2" },
+              { "id": "l3", "text": "/var/log/nginx/access.log | 71c93ea4d08b527f6139ae820cd4b7f0a53e9106da2c47b85f01e9d3ba6c7f42" },
+              { "id": "l4", "text": "/usr/lib/systemd/system/nginx.service | c40f81b25e6d9a37fb018c72d5e94a601b3f8ad72c095e64b18da37f0c92e5b8" },
+              { "id": "l5", "text": "/etc/ssl/certs/contoso.crt | 5d8b02fa7c3e9146b07d25ea9f31c840b76e5d0a293fc817b45e0da62c39f7a1" }
+            ],
+            "right": [
+              { "id": "r1", "text": "/usr/sbin/sshd | 2c74e0a91fb385d6027ac4913e5b8f2064d17ae90c3b256f81da4079e2c8b613" },
+              { "id": "r2", "text": "/etc/nginx/nginx.conf | 8a41c05e7b29d3f6014ae8c25db307f9e26b41ad570c9832fb6e04da19c7b5e3" },
+              { "id": "r3", "text": "/var/log/nginx/access.log | e04a71bd32c895f61748ae0d29b3c5f7016dae82b40c9137e5d206ba81c4f39e" },
+              { "id": "r4", "text": "/usr/lib/systemd/system/nginx.service | c40f81b25e6d9a37fb018c72d5e94a601b3f8ad72c095e64b18da37f0c92e5b8" },
+              { "id": "r5", "text": "/etc/ssl/certs/contoso.crt | 5d8b02fa7c3e9146b07d25ea9f31c840b76e5d0a293fc817b45e0da62c39f7a1" }
+            ],
+            "diffs": [
+              { "lineId": "r1", "kind": "changed", "risky": true, "severity": "critical", "why": "The SSH daemon binary itself changed with no package update in the change record. A modified sshd is a classic credential-harvesting backdoor." },
+              { "lineId": "r2", "kind": "changed", "risky": false, "why": "nginx.conf changed — expected, there was an approved vhost change on 22 Oct." },
+              { "lineId": "r3", "kind": "changed", "risky": false, "why": "An access log changing hash is the log doing its job." }
+            ]
+          }
+        },
+        "answer": { "primary": { "lineIds": ["r1"] }, "bonus": ["critical"] },
+        "bonusOptions": ["low", "medium", "high", "critical"],
+        "explanation": {
+          "headline": "The sshd binary changed and nothing explains why",
+          "detail": "A log file's hash changing is normal. A config changing against an approved ticket is normal. A system binary changing with no corresponding package update is how a trojanised sshd that logs every password looks in a FIM report.",
+          "indicators": [
+            "/usr/sbin/sshd is a binary, not a config or a log — it changes only on patching",
+            "No package update in the change record for that window",
+            "The nginx config change maps to an approved ticket",
+            "The access log is expected to change on every request"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+# Fortrafied Game Engine
+
+Timed cybersecurity mini-games for conference booths. Static, offline-capable, no backend, no database, no login, no external API.
+
+Three starter games — **Gone Phishing**, **Sensitive Situation**, and **Drift Happens** — all driven by JSON content packs, so new content ships without touching application code.
+
+## Docs
+
+| Doc | What it's for |
+|---|---|
+| [SPEC.md](SPEC.md) | Design authority — architecture, schema, scoring, game specs |
+| [MVP.md](MVP.md) | Task list for a working prototype |
+| [ENHANCEMENTS.md](ENHANCEMENTS.md) | Post-MVP task list |
+
+## Commands
+
+```bash
+npm install
+npm run dev             # dev server at localhost:3000
+npm test                # engine unit tests (151)
+npm run validate        # validate every content pack
+npm run build           # static export to out/  (GitHub Pages target)
+npm run build:offline   # static export with relative asset paths (file:// target)
+npm run smoke           # play all three games from file:// in headless Chrome
+npm run package         # zip the booth bundle into dist/
+```
+
+`npm run smoke` is the check that matters most: it loads the offline build over
+`file://`, plays every game to the summary screen, saves a score, runs one game
+with the keyboard only, and fails on any console error. Add `-- --shots` to
+capture screenshots into `dist/smoke/`, or `-- --headful` to watch it.
+
+## Two deployment targets
+
+**GitHub Pages** — `npm run build`. `basePath` is injected by the Actions workflow. Content packs are fetched at runtime from `public/content/`, so adding a game is a JSON file plus a manifest line.
+
+**Booth laptop, fully offline** — `npm run build:offline`, then double-click `out/index.html`. No server, no toolchain, no network. Asset paths are relative and routing is hash-based specifically to make this work; see [SPEC.md §9.1](SPEC.md).
+
+## Architecture in one paragraph
+
+A round is the join of two registries. **Interactions** (`app/interactions/`) decide how the player answers and own all grading — there are four. **Artifacts** (`app/artifacts/`) decide what the thing looks like and know nothing about answers, so the same `EmailView` serves both Gone Phishing and Sensitive Situation. Adding a communication format, document type, or config syntax is one file plus one registry line, and it works with every existing interaction immediately. The session itself is a pure `useReducer` in `lib/engine/session.ts` with no DOM dependency, which is why the whole game loop is unit-testable.
+
+```
+lib/engine/     types · schema · loader · session · scoring · grading · storage
+app/interactions/   verdict · classify · spot-diff · multiple-choice
+app/artifacts/      comms/ · docs/ · config/
+content/            the JSON packs
+```
+
+## Tech
+
+Next.js 15 (`output: 'export'`) · React 19 · TypeScript · pure CSS. **Zero runtime dependencies** beyond React and Next; four dev dependencies. Tests, pack validation, and the browser smoke test all run on Node's built-ins.
+
+Nothing leaves the browser. There are no network requests at runtime and no analytics.
