@@ -11,6 +11,7 @@ import {
   type SessionState,
 } from './session';
 import { validPack } from './fixtures';
+import { validatePack } from './schema';
 import type { GameDef, Round } from './types';
 
 /* ===== harness =========================================================== */
@@ -511,5 +512,84 @@ describe('drawRounds', () => {
     const ids = new Set<string>();
     for (let seed = 0; seed < 40; seed++) drawRounds(g, seed).forEach((r) => ids.add(r.id));
     assert.ok(ids.size > 2, `expected the draw to reach beyond the easiest rounds, saw ${[...ids]}`);
+  });
+});
+
+describe('round weighting (E1.7)', () => {
+  const weighted = (weights: Array<number | undefined>): GameDef =>
+    game((g) => {
+      g.rounds = weights.map((w, i) => ({
+        id: `w${i}`,
+        interaction: 'verdict',
+        difficulty: 'easy',
+        artifact: { renderer: 'email', payload: {} },
+        prompt: { instruction: 'x' },
+        answer: { primary: 'suspicious' },
+        explanation: { headline: 'x', detail: 'y' },
+        ...(w === undefined ? {} : { weight: w }),
+      }));
+      g.rules.roundCount = weights.filter((w) => w !== 0).length;
+      g.rules.shuffleRounds = true;
+      g.rules.difficultyRamp = false;
+    });
+
+  test('an unweighted pool behaves exactly as before', () => {
+    const g = weighted([undefined, undefined, undefined]);
+    assert.equal(drawRounds(g, 7).length, 3);
+    assert.deepEqual(drawRounds(g, 7).map((r) => r.id), drawRounds(g, 7).map((r) => r.id));
+  });
+
+  /** Weight 0 retires a round without deleting the authoring work. */
+  test('weight 0 benches a round entirely', () => {
+    const g = weighted([1, 0, 1]);
+    const ids = new Set<string>();
+    for (let seed = 0; seed < 60; seed++) drawRounds(g, seed).forEach((r) => ids.add(r.id));
+    assert.equal(ids.has('w1'), false, 'a benched round must never be drawn');
+    assert.equal(ids.size, 2);
+  });
+
+  test('a heavier round is drawn first far more often', () => {
+    const g = weighted([1, 10, 1]);
+    g.rules.roundCount = 1;
+    let heavyFirst = 0;
+    const trials = 400;
+    for (let seed = 0; seed < trials; seed++) {
+      if (drawRounds(g, seed)[0].id === 'w1') heavyFirst += 1;
+    }
+    // Fair sampling would be ~33%; weight 10 of 12 should be far above that.
+    assert.ok(heavyFirst / trials > 0.6, `heavy round led ${heavyFirst}/${trials} draws`);
+  });
+
+  test('every round still appears exactly once in a full draw', () => {
+    const g = weighted([1, 5, 2, 8]);
+    const drawn = drawRounds(g, 3);
+    assert.equal(drawn.length, 4);
+    assert.equal(new Set(drawn.map((r) => r.id)).size, 4);
+  });
+
+  test('weighted draws stay deterministic for a given seed', () => {
+    const g = weighted([1, 5, 2, 8]);
+    assert.deepEqual(drawRounds(g, 11).map((r) => r.id), drawRounds(g, 11).map((r) => r.id));
+  });
+
+  test('validation rejects a negative weight', () => {
+    const g = weighted([1, 1]);
+    g.rounds[0].weight = -1;
+    const { errors } = validatePack({
+      schemaVersion: 1,
+      pack: { id: 'test-game', name: 'x', version: '1.0.0' },
+      game: g,
+    });
+    assert.ok(errors.some((e) => e.includes('.weight:')));
+  });
+
+  test('validation rejects a pool where everything is benched', () => {
+    const g = weighted([0, 0]);
+    const { errors } = validatePack({
+      schemaVersion: 1,
+      pack: { id: 'test-game', name: 'x', version: '1.0.0' },
+      game: g,
+    });
+    assert.ok(errors.some((e) => e.includes('every round has weight 0')));
   });
 });

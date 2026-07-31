@@ -378,12 +378,15 @@ function advance(state: SessionState, now: number): SessionState {
  * Draws the playable set: shuffle, slice to roundCount, then optionally order
  * easy → hard. The ramp is applied *after* the slice so a run still samples
  * the whole pool rather than always drawing the easiest rounds.
+ *
+ * Rounds may carry a `weight` (E1.7). Weight 0 benches a round entirely —
+ * useful for retiring a round that reviews badly without deleting the work.
  */
 export function drawRounds(game: GameDef, seed: number): Round[] {
-  const pool = [...game.rounds];
+  const pool = game.rounds.filter((r) => (r.weight ?? 1) > 0);
   const rng = mulberry32(seed);
 
-  const ordered = game.rules.shuffleRounds ? shuffle(pool, rng) : pool;
+  const ordered = game.rules.shuffleRounds ? weightedShuffle(pool, rng) : pool;
 
   const count =
     game.rules.mode === 'fixed-rounds' && game.rules.roundCount
@@ -407,6 +410,28 @@ function shuffle<T>(items: T[], rng: () => number): T[] {
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
+}
+
+/**
+ * Weighted sampling without replacement, via the exponential-key method:
+ * order by `-ln(u) / weight`. A round with weight 3 is three times as likely
+ * to land near the front as one with weight 1, and every round still appears
+ * exactly once, so `roundCount` semantics are unchanged.
+ *
+ * Falls back to a plain shuffle when nothing is weighted, so the common case
+ * stays identical to before.
+ */
+function weightedShuffle(items: Round[], rng: () => number): Round[] {
+  if (!items.some((r) => (r.weight ?? 1) !== 1)) return shuffle(items, rng);
+
+  return items
+    .map((round) => {
+      const weight = round.weight ?? 1;
+      const u = Math.max(rng(), Number.EPSILON);
+      return { round, key: -Math.log(u) / weight };
+    })
+    .sort((a, b) => a.key - b.key)
+    .map((entry) => entry.round);
 }
 
 /** Small deterministic PRNG — a seeded draw can be reproduced in a test. */

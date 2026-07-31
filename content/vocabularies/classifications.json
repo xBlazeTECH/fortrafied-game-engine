@@ -1,0 +1,13 @@
+{
+  "id": "classifications",
+  "version": "1.0.0",
+  "description": "The four-level sensitivity scale. Ranks drive upward-only partial credit (SPEC 11.1), so the order matters as much as the labels.",
+  "sets": {
+    "classifications": [
+      { "id": "public", "label": "Public", "rank": 0, "description": "Safe for public release. No harm if it appears on the internet tomorrow." },
+      { "id": "internal", "label": "Internal", "rank": 1, "description": "Business information not intended for public release, but not damaging if leaked." },
+      { "id": "confidential", "label": "Confidential", "rank": 2, "description": "Sensitive business, customer, or operational information. Real harm if disclosed." },
+      { "id": "restricted", "label": "Restricted", "rank": 3, "description": "Regulated data, credentials, payroll, SSNs, export-controlled content, M&A, or security keys." }
+    ]
+  }
+}

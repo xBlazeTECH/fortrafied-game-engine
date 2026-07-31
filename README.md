@@ -11,6 +11,7 @@ Three starter games — **Gone Phishing**, **Sensitive Situation**, and **Drift 
 | [SPEC.md](SPEC.md) | Design authority — architecture, schema, scoring, game specs |
 | [MVP.md](MVP.md) | Task list for a working prototype |
 | [ENHANCEMENTS.md](ENHANCEMENTS.md) | Post-MVP task list |
+| [docs/AUTHORING.md](docs/AUTHORING.md) | How to write content — a worked example per interaction |
 
 ## Commands
 
@@ -36,7 +37,8 @@ npm run build:offline   # static export with relative asset paths (file:// targe
 npm run smoke           # play all three games from file:// in headless Chrome
 npm run package         # zip the booth bundle into dist/
 
-npm run check           # everything CI runs: validate + token lint + tests + typecheck
+npm run check           # everything CI runs: validate + docs + token lint + tests + typecheck
+npm run check:docs      # validate every JSON example in the authoring guide
 npm run check:versions  # fail if a pack changed without a version bump
 npm run lint:tokens     # flag components re-typing a design token as raw hex
 npm run new:pack -- <id> "<Title>"              # scaffold a content pack

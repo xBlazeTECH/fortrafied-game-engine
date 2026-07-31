@@ -46,11 +46,11 @@
 - [x] 🥇 **E1.3** — Round-by-round editor with the full round list, add/duplicate/delete/reorder, and per-interaction answer controls.
 - [x] 🥈 **E1.4** — **Download JSON** emits the edited pack ready to commit.
 - [x] 🥈 **E1.5** — **Admin → Diagnostics** — what loaded, from where, at what version, with load errors and warnings separated.
-- [ ] 🥈 **E1.6** — Schema v2 with a migration path, once a real second version is needed. Version the migration, don't mutate v1.
-- [ ] 🥈 **E1.7** — Round-level `weight` for draw probability, so strong rounds appear more often.
+- [x] 🥈 **E1.6** — **Migration framework** (`lib/engine/migrations.ts`) — packs are upgraded to the current schema before validation, so a booth laptop holding an older pack keeps working. A pack from a *newer* schema is rejected with an explanation rather than guessed at. **Still on v1 deliberately:** every field added since release is optional and additive, and inventing a breaking change to justify a bump would make every existing pack need a migration for no benefit. The machinery is tested and the header documents how to add v2.
+- [x] 🥈 **E1.7** — **`round.weight`** — relative draw probability via weighted sampling without replacement (exponential-key method), so `roundCount` semantics are unchanged and draws stay deterministic per seed. `weight: 0` benches a round without deleting the authoring work; validation errors if the whole pool is benched.
 - [ ] 🥉 **E1.8** — Pack-level `locale` field and per-locale round text.
-- [ ] 🥉 **E1.9** — Shared vocabulary packs importable across games, so `PII` is defined once.
-- [ ] 🥉 **E1.10** — Authoring guide in `docs/` with a worked example per interaction.
+- [x] 🥉 **E1.9** — **Shared vocabularies** in `content/vocabularies/` — a pack writes `"vocabulary": { "imports": ["data-types"] }` instead of restating PII. Imports merge in order and a pack's own term wins, so a game can reword one term without forking the file. Sensitive Situation now imports both shared sets: its vocabulary block went from **1,453 bytes to 46**.
+- [x] 🥉 **E1.10** — **[docs/AUTHORING.md](docs/AUTHORING.md)** — a worked, copy-pasteable example per interaction plus renderer selection, metadata mismatch guidance, and the rules that save a rewrite. `npm run check:docs` extracts every JSON example and validates it, so the guide cannot rot.
 
 ## E2 — Engine core
 

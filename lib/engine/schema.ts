@@ -14,7 +14,9 @@
  *     game.rounds[4].answer.bonus[1]: unknown indicator 'lookalike-domian'
  */
 
+import { migratePack } from './migrations';
 import { isKnownInteraction, isKnownRenderer } from './registry-ids';
+import { resolveVocabulary } from './vocabularies';
 import type {
   ClassificationLevel,
   ContentPack,
@@ -27,6 +29,8 @@ export interface ValidationResult {
   pack?: ContentPack;
   errors: string[];
   warnings: string[];
+  /** Migration steps applied before validation, for admin diagnostics. */
+  migrated?: string[];
 }
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
@@ -37,19 +41,27 @@ const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
  *  bug, not a nit, so they are warnings rather than silence. */
 const LIMITS = { tagline: 60, instruction: 70, headline: 80 };
 
-export function validatePack(input: unknown): ValidationResult {
+export function validatePack(raw: unknown): ValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
   const err = (m: string) => errors.push(m);
   const warn = (m: string) => warnings.push(m);
 
-  if (!isRecord(input)) {
+  if (!isRecord(raw)) {
     return { errors: ['root: expected an object'], warnings };
   }
 
+  // Bring an older pack up to the current schema first, so a booth machine
+  // holding a pack from an earlier deploy keeps working. E1.6.
+  const migration = migratePack(raw);
+  if (migration.error) {
+    return { errors: [`schemaVersion: ${migration.error}`], warnings };
+  }
+  const input = migration.pack as Record<string, unknown>;
+
   if (input.schemaVersion !== 1) {
     err(`schemaVersion: expected 1, got ${JSON.stringify(input.schemaVersion)}`);
-    return { errors, warnings };
+    return { errors, warnings, migrated: migration.applied };
   }
 
   /* ---- pack meta -------------------------------------------------------- */
@@ -101,8 +113,18 @@ export function validatePack(input: unknown): ValidationResult {
 
   /* ---- vocabulary ------------------------------------------------------- */
 
-  const vocab = isRecord(game.vocabulary) ? game.vocabulary : {};
   if (!isRecord(game.vocabulary)) err('game.vocabulary: expected an object');
+
+  // Expand shared vocabulary imports so every rule below sees full lists. E1.9.
+  const resolvedVocab = resolveVocabulary(game.vocabulary);
+  for (const id of resolvedVocab.missing) {
+    err(`game.vocabulary.imports: unknown shared vocabulary '${id}'`);
+  }
+  // The engine reads game.vocabulary directly, so write the expansion back.
+  if (resolvedVocab.resolved.length > 0) {
+    game.vocabulary = resolvedVocab.vocabulary as unknown as Record<string, unknown>;
+  }
+  const vocab = isRecord(game.vocabulary) ? game.vocabulary : {};
 
   const indicatorIds = collectVocabIds(vocab.indicators, 'game.vocabulary.indicators', err);
   const dataTypeIds = collectVocabIds(vocab.dataTypes, 'game.vocabulary.dataTypes', err);
@@ -150,10 +172,23 @@ export function validatePack(input: unknown): ValidationResult {
     );
   }
 
+  // A pool where every round is benched would draw nothing.
+  const playable = game.rounds.filter(
+    (r) => !isRecord(r) || typeof r.weight !== 'number' || r.weight > 0,
+  );
+  if (playable.length === 0) {
+    err('game.rounds: every round has weight 0, so no round can ever be drawn');
+  } else if (typeof rules.roundCount === 'number' && rules.roundCount > playable.length) {
+    warn(
+      `game.rules.roundCount: ${rules.roundCount} exceeds the ${playable.length} round(s) with weight above 0`,
+    );
+  }
+
   return {
     pack: errors.length === 0 ? (input as unknown as ContentPack) : undefined,
     errors,
     warnings,
+    migrated: migration.applied,
   };
 }
 
@@ -252,6 +287,12 @@ function validateRound(round: unknown, path: string, ctx: RoundCtx): void {
   }
   if (round.answer.primary === undefined || round.answer.primary === null) {
     err(`${path}.answer.primary: required`);
+  }
+
+  if (round.weight !== undefined) {
+    if (typeof round.weight !== 'number' || !Number.isFinite(round.weight) || round.weight < 0) {
+      err(`${path}.weight: must be a non-negative number (0 benches the round)`);
+    }
   }
 
   validatePrimaryAnswer(round as unknown as Round, path, ctx);

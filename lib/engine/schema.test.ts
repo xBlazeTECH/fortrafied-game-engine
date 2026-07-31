@@ -38,8 +38,14 @@ describe('validatePack — structural', () => {
     assertMessage(validatePack('nope').errors, 'root: expected an object');
   });
 
-  test('rejects an unsupported schemaVersion', () => {
-    assertMessage(validatePack({ schemaVersion: 2 }).errors, 'schemaVersion: expected 1');
+  /** Migrations now intercept an out-of-range version, and say what to do
+   *  about it rather than just naming the expected number. */
+  test('rejects a pack from a newer schema and explains why', () => {
+    assertMessage(validatePack({ schemaVersion: 2 }).errors, 'Update the app');
+  });
+
+  test('rejects a pack from an older schema with no migration path', () => {
+    assertMessage(validatePack({ schemaVersion: 0 }).errors, 'no migration from schemaVersion 0');
   });
 
   test('requires pack.id to be kebab-case', () => {

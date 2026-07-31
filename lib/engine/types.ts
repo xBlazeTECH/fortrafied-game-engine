@@ -115,6 +115,12 @@ export interface FeedbackConfig {
 /* ===== Vocabulary ======================================================== */
 
 export interface Vocabulary {
+  /**
+   * Shared vocabulary ids to pull in before the inline lists below. E1.9.
+   * Resolved at load time, so the validator and the engine only ever see
+   * fully-expanded term lists. A pack's own list wins over an import.
+   */
+  imports?: string[];
   indicators?: VocabItem[];
   dataTypes?: VocabItem[];
   severities?: VocabItem[];
@@ -152,6 +158,12 @@ export interface Round {
   hint?: string;
   points?: number;
   timeLimitSeconds?: number;
+  /**
+   * Relative draw probability. E1.7. Default 1; 0 benches a round without
+   * deleting it. A strong round can be weighted up so booth staff and
+   * returning attendees see it more often than filler.
+   */
+  weight?: number;
 }
 
 /** Presentational only. Never graded, never inspected by the engine. */

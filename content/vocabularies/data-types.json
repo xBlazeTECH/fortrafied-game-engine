@@ -1,0 +1,16 @@
+{
+  "id": "data-types",
+  "version": "1.0.0",
+  "description": "Protected-data categories, mirroring fortrafied.com's builtin classifier set. Import this rather than redefining PII in every pack.",
+  "sets": {
+    "dataTypes": [
+      { "id": "pii", "label": "Personal data (PII)", "description": "Names, addresses, national IDs, dates of birth." },
+      { "id": "pci", "label": "Payment cards (PCI)", "description": "Card numbers, expiry dates, security codes." },
+      { "id": "phi", "label": "Health data (PHI)", "description": "Diagnoses, treatment, allergies tied to a person." },
+      { "id": "financial", "label": "Financial records", "description": "Salary, revenue, forecasts, bank details, M&A." },
+      { "id": "credentials", "label": "Credentials & keys", "description": "Passwords, API keys, tokens, private keys." },
+      { "id": "ip", "label": "Intellectual property", "description": "Designs, source code, formulas, unreleased detail." },
+      { "id": "itar-cui", "label": "Export-controlled (ITAR/CUI)", "description": "Defence or dual-use technical data." }
+    ]
+  }
+}
