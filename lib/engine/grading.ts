@@ -9,7 +9,15 @@
  */
 
 import { classificationCredit, DEFAULT_OVER_CREDIT } from './scoring';
-import type { ClassificationLevel, GameDef, InteractionId, Round, SpotDiffAnswer } from './types';
+import type {
+  ClassificationLevel,
+  DiffPayload,
+  GameDef,
+  InteractionId,
+  Round,
+  SpotDiffAnswer,
+  VocabItem,
+} from './types';
 
 export interface Grade {
   correct: boolean;
@@ -85,8 +93,9 @@ function gradeSpotDiff(response: unknown, round: Round): Grade {
   return { correct: partial >= 1, partial };
 }
 
-/** Which vocabulary list backs the bonus phase for this game. */
-export function bonusVocabulary(game: GameDef) {
+/** Which game-level vocabulary list backs the bonus phase. Empty for
+ *  `diff-lines`, whose terms are per-round — see bonusTermsFor(). */
+export function bonusVocabulary(game: GameDef): VocabItem[] {
   switch (game.bonus.kind) {
     case 'indicators':
       return game.vocabulary.indicators ?? [];
@@ -100,13 +109,55 @@ export function bonusVocabulary(game: GameDef) {
 }
 
 /**
+ * The terms this round offers, labelled for display.
+ *
+ * Every kind but one reads a shared game vocabulary. `diff-lines` instead
+ * derives its terms from the round's own diff payload: the "remaining
+ * differences" are lines on screen, not a taxonomy, so there is nothing
+ * sensible to share between rounds.
+ *
+ * The already-answered risky line is excluded — the player has been credited
+ * for it, and leaving it selectable would make re-picking it a false positive
+ * for spotting something that genuinely did change.
+ */
+export function bonusTermsFor(round: Round, game: GameDef): VocabItem[] {
+  if (game.bonus.kind !== 'diff-lines') return bonusVocabulary(game);
+
+  const payload = round.artifact.payload as DiffPayload | undefined;
+  if (!payload) return [];
+
+  const answered = new Set((round.answer.primary as SpotDiffAnswer | undefined)?.lineIds ?? []);
+  const byId = new Map(
+    [...(payload.left ?? []), ...(payload.right ?? [])].map((l) => [l.id, l.text]),
+  );
+
+  return (payload.diffs ?? [])
+    .filter((d) => !answered.has(d.lineId))
+    .map((d) => ({ id: d.lineId, label: byId.get(d.lineId) ?? d.lineId, description: d.why }));
+}
+
+/**
  * The chips a round offers. Falls back to the whole vocabulary when the round
  * curates none — validation warns about this, because uncurated chip sets have
  * no distractors and make the bonus trivial.
  */
 export function bonusOptionsFor(round: Round, game: GameDef): string[] {
+  // diff-lines never uses a curated option list — the whole current pane is
+  // selectable, so a line that did not change is the distractor.
+  if (game.bonus.kind === 'diff-lines') {
+    return selectableDiffLineIds(round);
+  }
   if (round.bonusOptions && round.bonusOptions.length > 0) return round.bonusOptions;
   return bonusVocabulary(game).map((v) => v.id);
+}
+
+/** Every line the player may tap during a diff-lines bonus: the whole current
+ *  pane, minus the line they already answered with. */
+export function selectableDiffLineIds(round: Round): string[] {
+  const payload = round.artifact.payload as DiffPayload | undefined;
+  if (!payload) return [];
+  const answered = new Set((round.answer.primary as SpotDiffAnswer | undefined)?.lineIds ?? []);
+  return (payload.right ?? []).map((l) => l.id).filter((id) => !answered.has(id));
 }
 
 /**

@@ -90,7 +90,12 @@ export interface BonusConfig {
   floorAtZero: boolean;
 }
 
-export type BonusKind = 'indicators' | 'data-types' | 'severity';
+/**
+ * `diff-lines` is the one kind whose terms come from the round rather than a
+ * game-level vocabulary: the choices are the config lines in front of the
+ * player. See bonusTermsFor() in grading.ts.
+ */
+export type BonusKind = 'indicators' | 'data-types' | 'severity' | 'diff-lines';
 
 export interface FeedbackConfig {
   revealMs: number;

@@ -57,7 +57,7 @@ All three games are the same shape: **one graded primary answer, plus an optiona
 |---|---|---|
 | Gone Phishing | Legitimate / Suspicious | Which suspicious indicators |
 | Sensitive Situation | Classification level | Which data types |
-| Drift Happens | Which line drifted | Severity of the change |
+| Drift Happens | Which line drifted | Which other lines changed |
 
 This is why the engine has **one** bonus phase, **one** bonus scoring path, and **one** vocabulary mechanism rather than three per-game implementations. Any fourth game that fits this shape needs no new engine code.
 
@@ -418,6 +418,12 @@ export interface ClassificationLevel extends VocabItem {
   rank: number;              // 0 = least sensitive; ordering drives partial credit
 }
 ```
+
+#### Per-round terms: `diff-lines`
+
+Three of the four bonus kinds read a shared, game-level vocabulary. **`diff-lines` is the exception** — its terms are the round's own config lines, so there is nothing to share between rounds and no `vocabulary` list backing it. `bonusTermsFor()` derives them from the diff payload, excluding the line the player already answered with.
+
+It is also the one kind with **no chips**: the diff panes stay live and the player taps lines directly. Rendering config lines as pills would be unreadable and would duplicate what is already on screen. Resolved lines render as found and are not re-selectable, so re-tapping the answer cannot score as a false positive.
 
 `round.bonusOptions` selects which terms appear as chips for that round. **It must include distractors** — plausible terms that don't apply — or "select everything" wins every time. Validation enforces a minimum ratio of distractors to correct terms.
 
@@ -1105,13 +1111,13 @@ pool:    ~18 rounds spanning every renderer, ≥5 with suspect metadata
 1. **Normal:** known-good on the left, current on the right, side by side.
    **Expert:** known-good alone, then *Continue* → current only. The comparison happens in the player's head.
 2. Player taps the risky line.
-3. Bonus window: rate its severity — **Low / Medium / High / Critical**.
+3. Bonus window: tap **every other line that changed**. The risky one is already marked and locked.
 4. Feedback: the risky line highlighted, benign changes dimmed and labeled as benign, and a sentence on what it exposes.
 
 #### Composition
 
 - **Interaction:** `spot-diff`, `answer.primary = { lineIds: string[] }`
-- **Bonus:** `kind: "severity"` (single-select, so `requireAll: true`)
+- **Bonus:** `kind: "diff-lines"` — the remaining differences
 - **Artifacts:** `code-pane` (ini · yaml · json · registry · nginx · iam-policy · firewall), `table-pane` (AD group membership, DB permissions, cloud storage ACLs), `hash-pane` (file integrity comparison)
 
 The 14 view types in the brief are **three renderers plus a `flavor` token**. Firewall rules, Linux config, Kubernetes YAML, Windows registry, GPO, IAM policy, and web server config are all "lines of monospace text with syntax coloring."
@@ -1162,6 +1168,6 @@ Both modes share identical round content — presentation is a session setting, 
 timing:  perRoundSeconds 25 · warnAtSeconds 8      (reading a diff is the whole task)
 rules:   fixed-rounds · roundCount 6 · shuffle · difficultyRamp
 scoring: base 120 · speedBonus 60 · expertMultiplier 1.5 · penalties 0
-bonus:   6s · single-select severity · requireAll · +25 correct
+bonus:   8s · tap the remaining diffs · +20 each · −15 per wrong flag
 pool:    ~16 rounds spanning all three renderers and ≥8 flavors
 ```

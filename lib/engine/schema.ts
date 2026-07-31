@@ -30,7 +30,7 @@ export interface ValidationResult {
 }
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
-const BONUS_KINDS = ['indicators', 'data-types', 'severity'];
+const BONUS_KINDS = ['indicators', 'data-types', 'severity', 'diff-lines'];
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** Layout budgets. Overlong strings break the booth layout at 4 feet — a real
@@ -117,7 +117,9 @@ export function validatePack(input: unknown): ValidationResult {
     : new Set<string>();
 
   const bonusEnabled = isRecord(game.bonus) && game.bonus.enabled === true;
-  if (bonusEnabled && bonusVocab.size === 0) {
+  // diff-lines is deliberately exempt: its terms are the round's own config
+  // lines, so there is no game-level vocabulary to check against.
+  if (bonusEnabled && bonusKind !== 'diff-lines' && bonusVocab.size === 0) {
     err(`game.vocabulary: bonus.kind is '${String(bonusKind)}' but the matching vocabulary list is empty`);
   }
 
@@ -134,6 +136,7 @@ export function validatePack(input: unknown): ValidationResult {
       seenIds,
       bonusVocab,
       bonusEnabled,
+      bonusKind: typeof bonusKind === 'string' ? bonusKind : '',
       classificationIds,
       err,
       warn,
@@ -160,6 +163,7 @@ interface RoundCtx {
   seenIds: Set<string>;
   bonusVocab: Set<string>;
   bonusEnabled: boolean;
+  bonusKind: string;
   classificationIds: Map<string, number>;
   err: (m: string) => void;
   warn: (m: string) => void;
@@ -375,6 +379,13 @@ function validateBonusAnswer(round: Record<string, unknown>, path: string, ctx: 
     return;
   }
 
+  // diff-lines: the bonus answer is the set of *benign* changed lines, so it
+  // is checked against the round's own diff payload rather than a vocabulary.
+  if (ctx.bonusKind === 'diff-lines') {
+    validateDiffLineBonus(round, path, bonus, ctx);
+    return;
+  }
+
   // Every referenced id must exist. This is the single most common authoring
   // mistake, and it silently makes a round unwinnable.
   bonus.forEach((id, i) => {
@@ -416,6 +427,68 @@ function validateBonusAnswer(round: Record<string, unknown>, path: string, ctx: 
     }
   } else if (ctx.bonusEnabled && (bonus as string[]).length > 0) {
     warn(`${path}.bonusOptions: omitted, so every vocabulary term is offered with no curated distractors`);
+  }
+}
+
+/**
+ * The bonus answer for a diff-lines round must name exactly the changes the
+ * player is asked to find afterwards: every benign diff, and nothing else.
+ * Listing the risky line here would ask them to re-find what they were just
+ * credited for; omitting a benign diff makes it an unavoidable miss.
+ */
+function validateDiffLineBonus(
+  round: Record<string, unknown>,
+  path: string,
+  bonus: unknown[],
+  ctx: RoundCtx,
+): void {
+  const { err, warn } = ctx;
+  const artifact = round.artifact;
+  const payload = isRecord(artifact) ? artifact.payload : undefined;
+
+  if (!isRecord(payload) || !Array.isArray(payload.diffs)) {
+    err(`${path}.answer.bonus: diff-lines requires a diff payload with a 'diffs' array`);
+    return;
+  }
+
+  const answer = round.answer as Record<string, unknown>;
+  const risky = new Set(
+    (payload.diffs as unknown[])
+      .filter((d) => isRecord(d) && d.risky === true)
+      .map((d) => String((d as Record<string, unknown>).lineId)),
+  );
+  const benign = (payload.diffs as unknown[])
+    .filter((d) => isRecord(d) && d.risky === false)
+    .map((d) => String((d as Record<string, unknown>).lineId));
+
+  const primaryLines = new Set(
+    isRecord(answer.primary) && Array.isArray((answer.primary as Record<string, unknown>).lineIds)
+      ? ((answer.primary as Record<string, unknown>).lineIds as unknown[]).map(String)
+      : [],
+  );
+
+  const benignSet = new Set(benign);
+  bonus.forEach((id, i) => {
+    const s = String(id);
+    if (primaryLines.has(s)) {
+      err(`${path}.answer.bonus[${i}]: '${s}' is the primary answer — it cannot also be a bonus line`);
+    } else if (risky.has(s)) {
+      err(`${path}.answer.bonus[${i}]: '${s}' is marked risky, so it is not a "remaining difference"`);
+    } else if (!benignSet.has(s)) {
+      err(`${path}.answer.bonus[${i}]: '${s}' is not a benign diff in this round's payload`);
+    }
+  });
+
+  const listed = new Set(bonus.map(String));
+  const missing = benign.filter((id) => !listed.has(id));
+  if (missing.length > 0) {
+    warn(
+      `${path}.answer.bonus: benign diff(s) ${missing.join(', ')} are not listed, so the player can never be credited for spotting them`,
+    );
+  }
+
+  if (round.bonusOptions !== undefined) {
+    warn(`${path}.bonusOptions: ignored for diff-lines — the whole current pane is selectable`);
   }
 }
 

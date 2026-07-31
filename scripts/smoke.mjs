@@ -249,9 +249,16 @@ async function playGame(session, gameId, title) {
 
     if (await exists(session, '.bonus')) {
       sawBonus = true;
-      await clickFirst(session, '.chip');
-      await wait(120);
-      await clickByText(session, '.bonus-actions button', 'Lock in');
+      // Two shapes: chips, or (Drift's diff-lines) the artifact panes
+      // themselves. Try a chip, else tap a still-selectable line.
+      const picked =
+        (await clickFirst(session, '.chip')) ||
+        (await clickFirst(session, '.code-line.is-selectable')) ||
+        (await clickFirst(session, '.table-row.is-selectable')) ||
+        (await clickFirst(session, '.hash-row.is-selectable'));
+      if (picked) await wait(150);
+      // The primary action is labelled "Lock in N" or "Nothing to flag".
+      await clickFirst(session, '.bonus-actions .btn-primary');
       await wait(300);
     }
 

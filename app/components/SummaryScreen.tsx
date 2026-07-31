@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { navigate } from '@/lib/router';
-import { bonusVocabulary } from '@/lib/engine/grading';
+import { bonusTermsFor, bonusVocabulary } from '@/lib/engine/grading';
 import {
   addEntry,
   addLead,
@@ -37,8 +37,12 @@ export default function SummaryScreen({ game, state, packVersion }: Props) {
   const bonusTotal = bonusPointsTotal(state);
   const correctCount = state.results.filter((r) => r.correct).length;
 
+  // "Most missed" only makes sense across a shared vocabulary. diff-lines
+  // terms are per-round line ids, so tallying them would produce a list of
+  // meaningless one-offs.
   const missedTells = useMemo(() => {
     const vocab = bonusVocabulary(game);
+    if (vocab.length === 0) return [];
     const counts = new Map<string, number>();
     for (const r of state.results) {
       for (const id of r.bonus?.misses ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);

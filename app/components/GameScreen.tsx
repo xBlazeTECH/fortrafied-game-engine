@@ -153,13 +153,16 @@ export default function GameScreen({ game, packVersion }: Props) {
               disabled={state.phase !== 'playing'}
               presentation={state.presentation}
               baselineRevealed={state.baselineRevealed}
+              bonusSelection={state.bonusSelection}
               onSubmit={(response) => dispatch({ type: 'ANSWER', response })}
               onRevealBaseline={() => dispatch({ type: 'REVEAL_BASELINE' })}
+              onToggleBonusLine={(id) => dispatch({ type: 'TOGGLE_BONUS_CHIP', id })}
             />
 
             {state.phase === 'bonus' && (
               <BonusPhase
                 game={game}
+                round={round}
                 optionIds={bonusChipIds(state)}
                 selected={state.bonusSelection}
                 msRemaining={state.msRemaining}

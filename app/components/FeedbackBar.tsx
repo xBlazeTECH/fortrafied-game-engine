@@ -1,6 +1,6 @@
 'use client';
 
-import { bonusVocabulary } from '@/lib/engine/grading';
+import { bonusTermsFor } from '@/lib/engine/grading';
 import { isOverClassified } from '@/lib/engine/scoring';
 import type { RoundResult } from '@/lib/engine/session';
 import type { GameDef, Round } from '@/lib/engine/types';
@@ -23,7 +23,7 @@ interface Props {
  */
 export default function FeedbackBar({ game, round, result, isLast, onNext }: Props) {
   const { verdict, icon, tone } = describe(game, round, result);
-  const vocab = bonusVocabulary(game);
+  const vocab = bonusTermsFor(round, game);
   const labelFor = (id: string) => vocab.find((v) => v.id === id)?.label ?? id;
 
   return (

@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import { bonusVocabulary } from '@/lib/engine/grading';
-import type { GameDef, VocabItem } from '@/lib/engine/types';
+import { bonusTermsFor } from '@/lib/engine/grading';
+import type { GameDef, Round, VocabItem } from '@/lib/engine/types';
 
 interface Props {
   game: GameDef;
+  round: Round;
   optionIds: string[];
   selected: string[];
   msRemaining: number;
@@ -20,6 +21,7 @@ const HEADINGS: Record<string, string> = {
   indicators: 'Which tells did you spot?',
   'data-types': 'What sensitive data did you find?',
   severity: 'How severe is this change?',
+  'diff-lines': 'What else changed?',
 };
 
 /**
@@ -31,6 +33,7 @@ const HEADINGS: Record<string, string> = {
  */
 export default function BonusPhase({
   game,
+  round,
   optionIds,
   selected,
   msRemaining,
@@ -40,11 +43,17 @@ export default function BonusPhase({
   onSubmit,
   onSkip,
 }: Props) {
-  const vocab = bonusVocabulary(game);
+  const vocab = bonusTermsFor(round, game);
   const byId = new Map<string, VocabItem>(vocab.map((v) => [v.id, v]));
 
   // Severity is one answer, not a set — the reducer enforces single-select.
   const singleSelect = game.bonus.kind === 'severity';
+
+  // diff-lines has no chips: the config panes above ARE the picker, so this
+  // renders only the header, clock, and actions. Putting long config lines
+  // into pills would be unreadable and would duplicate what's already on
+  // screen.
+  const chipless = game.bonus.kind === 'diff-lines';
   const heading = instruction ?? HEADINGS[game.bonus.kind] ?? 'Bonus round';
 
   const pct = msLimit > 0 ? Math.max(0, Math.min(1, msRemaining / msLimit)) : 1;
@@ -58,7 +67,7 @@ export default function BonusPhase({
       } else if (e.key === 'Escape') {
         e.preventDefault();
         onSkip();
-      } else {
+      } else if (!chipless) {
         const n = parseInt(e.key, 10);
         if (n >= 1 && n <= optionIds.length) {
           e.preventDefault();
@@ -68,7 +77,7 @@ export default function BonusPhase({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [optionIds, onToggle, onSubmit, onSkip]);
+  }, [optionIds, onToggle, onSubmit, onSkip, chipless]);
 
   return (
     <div className="bonus" role="group" aria-label={heading}>
@@ -88,6 +97,7 @@ export default function BonusPhase({
         </div>
       )}
 
+      {!chipless && (
       <div className="bonus-chips">
         {optionIds.map((id, i) => {
           const item = byId.get(id);
@@ -115,6 +125,15 @@ export default function BonusPhase({
           );
         })}
       </div>
+      )}
+
+      {chipless && (
+        <p className="bonus-chipless muted">
+          {selected.length === 0
+            ? 'Tap the other changed lines above.'
+            : `${selected.length} line${selected.length === 1 ? '' : 's'} selected.`}
+        </p>
+      )}
 
       <div className="bonus-actions">
         {game.bonus.skippable && (

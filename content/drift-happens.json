@@ -3,7 +3,7 @@
   "pack": {
     "id": "drift-happens",
     "name": "Drift Happens",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "author": "Fortrafied",
     "updated": "2026-07-31",
     "description": "Two configs. Several changes. One of them will get you owned."
@@ -13,9 +13,9 @@
     "title": "Drift Happens",
     "tagline": "Several changes. One gets you owned.",
     "howToPlay": [
-      "Compare the known-good baseline against what's running now",
+      "Compare the known-good baseline against what’s running now",
       "Tap the line that introduces risk — most changes are harmless",
-      "Then rate how bad it is"
+      "Then tap every other line that changed, for extra credit"
     ],
     "icon": "🔍",
     "accent": "#ffb74d",
@@ -57,11 +57,11 @@
     },
     "bonus": {
       "enabled": true,
-      "kind": "severity",
-      "windowSeconds": 6,
-      "pointsPerCorrect": 25,
-      "penaltyPerFalsePositive": 0,
-      "requireAll": true,
+      "kind": "diff-lines",
+      "windowSeconds": 8,
+      "pointsPerCorrect": 20,
+      "penaltyPerFalsePositive": 15,
+      "requireAll": false,
       "skippable": true,
       "floorAtZero": true
     },
@@ -70,30 +70,7 @@
       "showExplanation": true,
       "showCorrectAnswer": true
     },
-    "vocabulary": {
-      "severities": [
-        {
-          "id": "low",
-          "label": "Low",
-          "description": "Hygiene issue. Fix it in the next sprint."
-        },
-        {
-          "id": "medium",
-          "label": "Medium",
-          "description": "Meaningful weakening. Fix it this week."
-        },
-        {
-          "id": "high",
-          "label": "High",
-          "description": "Directly exploitable or a major control bypass. Fix it today."
-        },
-        {
-          "id": "critical",
-          "label": "Critical",
-          "description": "Active exposure of production or credentials. Fix it now, then investigate."
-        }
-      ]
-    },
+    "vocabulary": {},
     "rounds": [
       {
         "id": "dh-001",
@@ -105,7 +82,7 @@
         ],
         "prompt": {
           "instruction": "Which change introduces risk?",
-          "bonusInstruction": "How severe is it?"
+          "bonusInstruction": "What else changed?"
         },
         "artifact": {
           "renderer": "code-pane",
@@ -190,15 +167,9 @@
             ]
           },
           "bonus": [
-            "critical"
+            "r1"
           ]
         },
-        "bonusOptions": [
-          "low",
-          "medium",
-          "high",
-          "critical"
-        ],
         "explanation": {
           "headline": "Public SSH, with a note saying someone knew better",
           "detail": "The deny rule became an allow from 0.0.0.0/0. Port 22 is now exposed to every scanner on the internet, and \"REMOVE\" in the comment means this was a temporary change nobody came back for. That is the most common way drift becomes an incident.",
@@ -219,7 +190,7 @@
         ],
         "prompt": {
           "instruction": "Which change introduces risk?",
-          "bonusInstruction": "How severe is it?"
+          "bonusInstruction": "What else changed?"
         },
         "artifact": {
           "renderer": "table-pane",
@@ -300,15 +271,9 @@
             ]
           },
           "bonus": [
-            "high"
+            "r5"
           ]
         },
-        "bonusOptions": [
-          "low",
-          "medium",
-          "high",
-          "critical"
-        ],
         "explanation": {
           "headline": "A service account joined Domain Admins",
           "detail": "Backup software rarely needs domain-wide administrative rights, and its credentials are stored where the product can read them. Compromise the backup server and you inherit the domain, with no human identity attached to the actions.",
@@ -330,7 +295,7 @@
         ],
         "prompt": {
           "instruction": "Which change introduces risk?",
-          "bonusInstruction": "How severe is it?"
+          "bonusInstruction": "What else changed?"
         },
         "artifact": {
           "renderer": "code-pane",
@@ -467,15 +432,11 @@
             ]
           },
           "bonus": [
-            "high"
+            "r2",
+            "r5",
+            "r9"
           ]
         },
-        "bonusOptions": [
-          "low",
-          "medium",
-          "high",
-          "critical"
-        ],
         "explanation": {
           "headline": "privileged: true removes the container boundary",
           "detail": "A privileged container can access host devices, load kernel modules, and in practice reach the node and everything else scheduled on it. On a payments workload that turns one application compromise into a cluster compromise.",
@@ -498,7 +459,7 @@
         ],
         "prompt": {
           "instruction": "Which change introduces risk?",
-          "bonusInstruction": "How severe is it?"
+          "bonusInstruction": "What else changed?"
         },
         "artifact": {
           "renderer": "code-pane",
@@ -611,15 +572,9 @@
             ]
           },
           "bonus": [
-            "critical"
+            "r5"
           ]
         },
-        "bonusOptions": [
-          "low",
-          "medium",
-          "high",
-          "critical"
-        ],
         "explanation": {
           "headline": "Principal \"*\" on a bucket of customer exports",
           "detail": "The IP condition still applies, so this isn't quite world-readable — but the identity boundary is gone, and anyone who can route from that range now reads customer data. Adding ListBucket alongside it means they can enumerate rather than guess.",
@@ -642,7 +597,7 @@
         ],
         "prompt": {
           "instruction": "Which change introduces risk?",
-          "bonusInstruction": "How severe is it?"
+          "bonusInstruction": "What else changed?"
         },
         "artifact": {
           "renderer": "hash-pane",
@@ -724,15 +679,10 @@
             ]
           },
           "bonus": [
-            "critical"
+            "r2",
+            "r3"
           ]
         },
-        "bonusOptions": [
-          "low",
-          "medium",
-          "high",
-          "critical"
-        ],
         "explanation": {
           "headline": "The sshd binary changed and nothing explains why",
           "detail": "A log file's hash changing is normal. A config changing against an approved ticket is normal. A system binary changing with no corresponding package update is how a trojanised sshd that logs every password looks in a FIM report.",
@@ -754,7 +704,7 @@
         ],
         "prompt": {
           "instruction": "Which change introduces risk?",
-          "bonusInstruction": "How severe is it?"
+          "bonusInstruction": "What else changed?"
         },
         "artifact": {
           "renderer": "code-pane",
@@ -857,15 +807,9 @@
             ]
           },
           "bonus": [
-            "high"
+            "r6"
           ]
         },
-        "bonusOptions": [
-          "low",
-          "medium",
-          "high",
-          "critical"
-        ],
         "explanation": {
           "headline": "autoindex on turns the web root into a file browser",
           "detail": "With directory listing enabled, anyone can walk /srv/api/public and download whatever is there — backups, exports, stray .env files. The comment shows it was switched on to debug an upload issue and never switched back, which is how most drift happens.",
@@ -888,7 +832,7 @@
         ],
         "prompt": {
           "instruction": "Which change introduces risk?",
-          "bonusInstruction": "How severe is it?"
+          "bonusInstruction": "What else changed?"
         },
         "artifact": {
           "renderer": "code-pane",
@@ -973,15 +917,9 @@
             ]
           },
           "bonus": [
-            "critical"
+            "r6"
           ]
         },
-        "bonusOptions": [
-          "low",
-          "medium",
-          "high",
-          "critical"
-        ],
         "explanation": {
           "headline": "Defender switched off by policy",
           "detail": "DisableAntiSpyware flipping to 1 turns off endpoint protection at the policy level, which survives reboots and is not obvious to the user. Disabling AV is one of the first things an intruder does after landing, so this is either the cause of an incident or the evidence of one.",
@@ -1004,7 +942,7 @@
         ],
         "prompt": {
           "instruction": "Which change introduces risk?",
-          "bonusInstruction": "How severe is it?"
+          "bonusInstruction": "What else changed?"
         },
         "artifact": {
           "renderer": "code-pane",
@@ -1107,15 +1045,9 @@
             ]
           },
           "bonus": [
-            "critical"
+            "r6"
           ]
         },
-        "bonusOptions": [
-          "low",
-          "medium",
-          "high",
-          "critical"
-        ],
         "explanation": {
           "headline": "The service stopped checking who signed the token",
           "detail": "With ValidateIssuer off, a token signed by any issuer the service can resolve is accepted as if it came from Contoso. Audience and lifetime checks are still on, which is exactly what makes this hard to spot — the config looks mostly intact, and the one flag that matters is the one that moved.",

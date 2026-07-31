@@ -69,7 +69,7 @@
 - [ ] 🥈 **E3.2** — `hotspot` interaction — click the suspicious region directly on a rendered artifact. The most visceral option for Gone Phishing.
 - [ ] 🥉 **E3.3** — `ordering` interaction — sequence incident-response steps. **Click-to-place, no drag** ([SPEC §12.1](SPEC.md)).
 - [ ] 🥉 **E3.4** — `slider` interaction with banded scoring — "how much data is exposed?"
-- [ ] 🥈 **E3.5** — Drift two-step variant: select the line, then confirm *why*, for a longer-form mode.
+- [x] 🥈 **E3.5** — *Superseded.* Drift's second step is now **"tap the remaining differences"** rather than a severity pick or a why-confirm — it rewards reading the whole diff, reuses the tap gesture, and adds a new bonus kind (`diff-lines`) whose terms come from the round instead of a vocabulary.
 - [ ] 🥈 **E3.6** — Bonus phase: per-chip feedback animation showing hits, misses, and false positives distinctly.
 - [ ] 🥉 **E3.7** — Confidence weighting — let a player stake points on a call.
 - [ ] 🥉 **E3.8** — Multi-risky-line Drift rounds with `requireAll` and partial credit.

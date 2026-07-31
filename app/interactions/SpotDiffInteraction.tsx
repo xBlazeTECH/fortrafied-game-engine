@@ -9,6 +9,10 @@ interface Props extends InteractionProps {
   presentation?: 'side-by-side' | 'sequential';
   baselineRevealed?: boolean;
   onRevealBaseline?(): void;
+  /** Bonus phase: the panes stay live so the player can tap the *other*
+   *  lines that changed. Same gesture, second question. */
+  bonusSelection?: string[];
+  onToggleBonusLine?(lineId: string): void;
 }
 
 /**
@@ -31,6 +35,8 @@ export default function SpotDiffInteraction({
   presentation = 'side-by-side',
   baselineRevealed = true,
   onRevealBaseline,
+  bonusSelection = [],
+  onToggleBonusLine,
 }: Props) {
   const payload = round.artifact.payload as DiffPayload;
   const Pane = resolveArtifact(round.artifact.renderer);
@@ -40,17 +46,26 @@ export default function SpotDiffInteraction({
   const riskyIds = revealing ? diffs.filter((d) => d.risky).map((d) => d.lineId) : [];
   const benignIds = revealing ? diffs.filter((d) => !d.risky).map((d) => d.lineId) : [];
 
-  const selectedIds = typeof submitted === 'string' ? [submitted] : [];
+  const answeredIds = typeof submitted === 'string' ? [submitted] : [];
+  const bonusPhase = phase === 'bonus';
+
+  // During the bonus the answered line is shown as already-found and the
+  // selection shown is the player's running bonus picks.
+  const selectedIds = bonusPhase ? bonusSelection : answeredIds;
 
   const paneProps = {
     payload,
     chrome: round.artifact.chrome,
     flavor: round.artifact.flavor,
     phase,
-    revealLineIds: riskyIds,
-    benignLineIds: benignIds,
+    revealLineIds: bonusPhase ? answeredIds : riskyIds,
+    benignLineIds: bonusPhase ? [] : benignIds,
     selectedLineIds: selectedIds,
   };
+
+  const liveProps = bonusPhase
+    ? { selectable: true, onSelectLine: onToggleBonusLine }
+    : { selectable: !disabled && !revealing, onSelectLine: onSubmit };
 
   const expert = presentation === 'sequential';
 
@@ -86,13 +101,9 @@ export default function SpotDiffInteraction({
           <div className="diff-pane-label">
             {payload.rightLabel ?? 'Current'} <span className="diff-badge is-live">live</span>
           </div>
-          <Pane
-            {...paneProps}
-            lines={payload.right}
-            selectable={!disabled && !revealing}
-            onSelectLine={onSubmit}
-          />
+          <Pane {...paneProps} {...liveProps} lines={payload.right} />
         </div>
+        {bonusPhase && <BonusHint count={bonusSelection.length} />}
         {revealing && <DiffExplainer diffs={diffs} payload={payload} />}
       </div>
     );
@@ -111,23 +122,31 @@ export default function SpotDiffInteraction({
           <div className="diff-pane-label">
             {payload.rightLabel ?? 'Current'} <span className="diff-badge is-live">live</span>
           </div>
-          <Pane
-            {...paneProps}
-            lines={payload.right}
-            selectable={!disabled && !revealing}
-            onSelectLine={onSubmit}
-          />
+          <Pane {...paneProps} {...liveProps} lines={payload.right} />
         </div>
       </div>
 
-      {!revealing && (
-        <p className="diff-hint muted">
-          Tap the line in <strong>Current</strong> that introduces risk.
-        </p>
+      {bonusPhase ? (
+        <BonusHint count={bonusSelection.length} />
+      ) : (
+        !revealing && (
+          <p className="diff-hint muted">
+            Tap the line in <strong>Current</strong> that introduces risk.
+          </p>
+        )
       )}
 
       {revealing && <DiffExplainer diffs={diffs} payload={payload} />}
     </div>
+  );
+}
+
+function BonusHint({ count }: { count: number }) {
+  return (
+    <p className="diff-hint diff-hint-bonus">
+      Now tap <strong>every other line that changed</strong> — the risky one is already marked.
+      {count > 0 && <span className="diff-hint-count"> {count} selected</span>}
+    </p>
   );
 }
 

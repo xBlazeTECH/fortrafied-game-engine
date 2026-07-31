@@ -62,8 +62,14 @@ export default function CodePaneView({
       <div className="code-pane-body" ref={listRef} role={selectable ? 'listbox' : undefined}>
         {rows.map((line, i) => {
           const selected = selectedLineIds.includes(line.id);
-          const isRisky = revealing && revealLineIds.includes(line.id);
-          const isBenign = revealing && benignLineIds.includes(line.id);
+          // Driven by the ids the parent passes, not by the phase: during
+          // the bonus the answered line must show as found while the round
+          // is still live.
+          const isRisky = revealLineIds.includes(line.id);
+          const isBenign = benignLineIds.includes(line.id);
+          // A resolved line is not re-selectable — tapping it again would
+          // otherwise score as a false positive for a real change.
+          const locked = isRisky || isBenign;
 
           const classes = [
             'code-line',
@@ -89,7 +95,7 @@ export default function CodePaneView({
             </>
           );
 
-          if (!selectable || revealing) {
+          if (!selectable || revealing || locked) {
             return (
               <div key={line.id} className={classes} data-idx={i}>
                 {content}

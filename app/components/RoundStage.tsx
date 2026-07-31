@@ -14,8 +14,10 @@ interface Props {
   disabled: boolean;
   presentation: Presentation;
   baselineRevealed: boolean;
+  bonusSelection: string[];
   onSubmit(response: unknown): void;
   onRevealBaseline(): void;
+  onToggleBonusLine(lineId: string): void;
 }
 
 /**
@@ -34,8 +36,10 @@ export default function RoundStage({
   disabled,
   presentation,
   baselineRevealed,
+  bonusSelection,
   onSubmit,
   onRevealBaseline,
+  onToggleBonusLine,
 }: Props) {
   const interaction = resolveInteraction(round.interaction);
 
@@ -62,7 +66,9 @@ export default function RoundStage({
     submitted,
     disabled,
     onSubmit,
-    ...(interaction.ownsArtifact ? { presentation, baselineRevealed, onRevealBaseline } : {}),
+    ...(interaction.ownsArtifact
+      ? { presentation, baselineRevealed, onRevealBaseline, bonusSelection, onToggleBonusLine }
+      : {}),
   };
 
   return (
