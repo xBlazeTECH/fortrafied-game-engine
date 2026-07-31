@@ -67,20 +67,63 @@ jobs:
 
       - run: npm ci
 
-      # basePath is taken from configure-pages rather than left to the action's
-      # framework auto-patching, which does not understand next.config.ts.
-      # For a project page this is /<repo>; for a user/org page it is empty.
+      # Derive the base path from the repository name rather than from
+      # configure-pages' base_path output.
+      #
+      # That output came back empty on the first live deploy, which silently
+      # produced an export whose HTML asked for /_next/* while the files were
+      # served from /<repo>/_next/*. Every asset 404'd, React never hydrated,
+      # and the page sat on its pre-render text forever — a broken site from a
+      # completely green workflow.
+      #
+      # GitHub Pages' rule is simple and deterministic: a repo named
+      # <owner>.github.io is served at the domain root, anything else is served
+      # at /<repo>. Computing it here depends on nothing but the repo name.
+      - name: Determine base path
+        id: basepath
+        run: |
+          REPO="${{ github.event.repository.name }}"
+          OWNER="${{ github.repository_owner }}"
+          REPO_LC=$(echo "$REPO" | tr '[:upper:]' '[:lower:]')
+          OWNER_LC=$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')
+
+          if [ "$REPO_LC" = "$OWNER_LC.github.io" ]; then
+            echo "value=" >> "$GITHUB_OUTPUT"
+            echo "User/org site — serving from the domain root, no base path."
+          else
+            echo "value=/$REPO" >> "$GITHUB_OUTPUT"
+            echo "Project site — base path is /$REPO"
+          fi
+          echo "configure-pages reported base_path: '${{ steps.pages.outputs.base_path }}'"
+
       - name: Build with Next.js
         env:
-          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          PAGES_BASE_PATH: ${{ steps.basepath.outputs.value }}
         run: npx --no-install next build
 
-      - name: Confirm the export looks right
+      # Fail the build rather than deploy a site that 404s its own JavaScript.
+      # This is the check that would have caught the empty-base_path deploy.
+      - name: Assert the export matches where it will be served
         run: |
+          EXPECTED='${{ steps.basepath.outputs.value }}'
+
           test -f out/index.html || { echo "::error::no out/index.html"; exit 1; }
           test -f out/content/manifest.json || { echo "::error::content packs missing from export"; exit 1; }
-          echo "base_path: '${{ steps.pages.outputs.base_path }}'"
-          grep -o 'src="[^"]*_next[^"]*"' out/index.html | head -3
+
+          echo "Asset references in out/index.html:"
+          grep -o 'src="[^"]*_next[^"]*"' out/index.html | sort -u | head -5
+
+          if ! grep -q "src=\"$EXPECTED/_next/" out/index.html; then
+            echo "::error::index.html does not reference $EXPECTED/_next/ — every asset would 404 and the app would never start."
+            exit 1
+          fi
+
+          if [ -n "$EXPECTED" ] && grep -q 'src="/_next/' out/index.html; then
+            echo "::error::index.html references /_next/ without the $EXPECTED prefix."
+            exit 1
+          fi
+
+          echo "OK — assets resolve under '$EXPECTED'"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
