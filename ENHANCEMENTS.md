@@ -59,7 +59,7 @@
 - [ ] 🥈 **E2.3** — Adaptive difficulty: draw harder rounds after a streak, easier after misses. Keeps both novices and experts engaged at the same machine.
 - [ ] 🥈 **E2.4** — Session replay data retained in memory so the summary can show *why* each round scored what it did.
 - [ ] 🥉 **E2.5** — Per-round `hint` support with its scoring penalty wired through.
-- [ ] 🥉 **E2.6** — Deterministic seeded shuffle, so a specific run can be reproduced for debugging.
+- [x] 🥉 **E2.6** — **Deterministic seeded shuffle already implemented** — `drawRounds(game, seed)` uses `mulberry32`, and the reducer is pure so a seed replays an exact round order (asserted in `session.test.ts`). What is missing is only *surfacing* the seed so a specific booth run can be replayed; folded into E2.8's session record.
 - [ ] 🥉 **E2.7** — Pause/resume for when a rep needs to interrupt a player mid-round.
 - [ ] 🥈 **E2.8** — Aggregate local stats (no PII): most-missed rounds, most-missed indicators. **Real product insight** into where practitioners actually struggle.
 
@@ -91,7 +91,7 @@
 - [x] 🥈 **E4.10** — `docs/SlidesView` — deck chrome, slide sorter, footer markings, speaker notes.
 - [x] 🥈 **E4.11** — `docs/CadView` — vector drawing with a title block that carries export-control markings.
 - [x] 🥇 **E4.12** — `code-pane` flavors: `json`, `registry`, `nginx`, `iam-policy`, `kubernetes`, each with its own key detection.
-- [ ] 🥈 **E4.13** — Google chrome variants across all document renderers.
+- [ ] 🥈 **E4.13** — Google chrome variants across document renderers. **Partly done:** `doc`, `sheet`, and `slides` support `chrome: 'google'`; `pdf`, `csv`, `db-table`, `record`, `contract`, `cad` do not.
 - [ ] 🥈 **E4.14** — MetadataPanel: Purview / DCS / Google Drive label styling that looks like the real label chips.
 - [x] 🥉 **E4.15** — **Artifact gallery at `#/gallery`** — every renderer with a sample payload, a Playing/Feedback toggle, and a warning for any renderer lacking a sample. Doubles as payload-shape documentation for authors.
 
@@ -135,7 +135,7 @@
 
 ## E8 — Booth operations
 
-- [ ] 🥇 **E8.1** — True kiosk mode: fullscreen lock, suppressed navigation, no way out without the staff PIN.
+- [ ] 🥇 **E8.1** — True kiosk mode: fullscreen lock, suppressed navigation, no way out without the staff PIN. **Partly done:** `KioskControls` gives a fullscreen toggle and suppresses the context menu (MVP M8.7); the PIN-gated lockdown is not built, and a PIN in a static bundle can't actually enforce it (SPEC §10.1).
 - [ ] 🥈 **E8.2** — Signed/notarized launchers so macOS Gatekeeper doesn't block `start-booth.command` in front of an attendee.
 - [ ] 🥈 **E8.3** — Config file for per-event settings: enabled games, idle timeouts, PIN, branding.
 - [ ] 🥈 **E8.4** — Booth setup checklist and a 1-page staff card (how to reset, how to export, how to answer "where does my email go?").
@@ -147,8 +147,8 @@
 ## E9 — Quality & accessibility
 
 - [ ] 🥇 **E9.1** — Full WCAG AA audit: contrast, focus order, live regions, screen-reader pass on a complete game.
-- [ ] 🥇 **E9.2** — Live-region announcements for timer warnings, results, and bonus outcomes.
-- [ ] 🥈 **E9.3** — `prefers-reduced-motion` honored across every animation added in E5.
+- [ ] 🥇 **E9.2** — Live-region announcements. **Partly done:** timer warnings, feedback, and the modified banner use `role="status"`; bonus outcomes and score changes do not.
+- [x] 🥈 **E9.3** — `prefers-reduced-motion` is honoured globally in `globals.css` (animations and transitions reduced to 0.01ms). Re-check whenever new motion lands — E5.3 and E3.6 add some.
 - [ ] 🥇 **E9.4** — Soak test — 30 min minimum (MVP M9.8, never run), then 4+ hours with memory profiling. `scripts/smoke.mjs` is the harness to extend.
 - [ ] 🥇 **E9.5** — Cross-browser matrix: Safari, Chrome, Edge, Firefox, on macOS and Windows. **Raised to 🥇** — `scripts/smoke.mjs` covers Chrome/macOS today, and Windows is the last unverified part of the primary delivery path.
 - [ ] 🥈 **E9.6** — Touchscreen field test on the actual booth hardware, not a simulation.
