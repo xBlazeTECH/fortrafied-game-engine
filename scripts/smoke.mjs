@@ -29,10 +29,20 @@ const SHOTS = process.argv.includes('--shots');
 const PORT = 9333;
 
 const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
+  // macOS
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-  process.env.CHROME_PATH,
+  // Linux / CI runners
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium-browser',
+  '/usr/bin/chromium',
+  '/opt/google/chrome/chrome',
+  // Windows
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
 ].filter(Boolean);
 
 const C = { red: '\x1b[31m', green: '\x1b[32m', dim: '\x1b[2m', bold: '\x1b[1m', reset: '\x1b[0m' };
@@ -366,6 +376,9 @@ async function main() {
       '--no-first-run',
       '--no-default-browser-check',
       '--disable-features=Translate',
+      // Containerised CI runners cannot use the Chrome sandbox. Scoped to CI
+      // so a developer's local run keeps it.
+      ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
       `file://${INDEX}`,
     ],
     { stdio: 'ignore' },

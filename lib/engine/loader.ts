@@ -43,8 +43,17 @@ interface Manifest {
   packs?: unknown;
 }
 
-/** Relative on purpose: a leading slash breaks both basePath and file://. */
-const MANIFEST_PATH = 'content/manifest.json';
+/**
+ * Where runtime packs live.
+ *
+ * On the offline build this is relative ('content/…'), resolved against the
+ * index.html the booth laptop opened. On Pages it is prefixed with the
+ * project basePath, because relative resolution against a subpath URL served
+ * WITHOUT a trailing slash would climb to the domain root and 404.
+ */
+const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? '').replace(/\/+$/, '');
+const CONTENT_ROOT = BASE_PATH ? `${BASE_PATH}/content` : 'content';
+const MANIFEST_PATH = `${CONTENT_ROOT}/manifest.json`;
 
 /* ===== Public API ======================================================== */
 
@@ -163,7 +172,7 @@ async function fetchRuntimePacks(
 
   await Promise.all(
     files.map(async (file) => {
-      const origin = `content/${file}`;
+      const origin = `${CONTENT_ROOT}/${file}`;
       try {
         const res = await fetch(origin, { cache: 'no-cache' });
         if (!res.ok) {
