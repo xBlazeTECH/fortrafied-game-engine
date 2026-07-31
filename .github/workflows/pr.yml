@@ -1,0 +1,127 @@
+name: PR checks and preview build
+
+on:
+  pull_request:
+    branches: ['main', 'master']
+
+# The preview comment needs to write to the PR; nothing else does.
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # E0.1 — a reviewable preview.
+  #
+  # GitHub Pages serves exactly one site per repository, so there is no way to
+  # publish a per-PR URL without a second host or a third-party action. Rather
+  # than add either, the preview is the *offline bundle itself*: download the
+  # artifact, unzip, double-click out/index.html. For this app that is arguably
+  # better than a URL, because file:// is the primary booth delivery mode and a
+  # URL preview would never exercise it.
+  # ---------------------------------------------------------------------------
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history so the pack version check can diff against the base.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Validate content packs
+        run: npm run validate
+
+      - name: Pack version bump check
+        run: npm run check:versions -- origin/${{ github.base_ref }}
+
+      - name: CSS token lint
+        run: npm run lint:tokens
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Typecheck
+        run: npx --no-install tsc --noEmit
+
+      - name: Build offline preview
+        run: npm run build:offline
+
+      - name: Play all three games from file://
+        run: npm run smoke -- --shots
+
+      - name: Package the preview bundle
+        run: npm run package
+
+      - uses: actions/upload-artifact@v4
+        id: bundle
+        with:
+          name: preview-${{ github.event.pull_request.number }}
+          path: dist/*.zip
+          retention-days: 14
+
+      - name: Upload gameplay screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ github.event.pull_request.number }}
+          path: dist/smoke/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Summarise content changes
+        id: summary
+        run: |
+          {
+            echo 'text<<PREVIEW_EOF'
+            echo '### Preview build'
+            echo ''
+            echo 'Download **`preview-${{ github.event.pull_request.number }}`** from the'
+            echo '[run artifacts](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}),'
+            echo 'unzip it, and double-click `out/index.html`. No server needed.'
+            echo ''
+            echo 'Gameplay screenshots are in **`screenshots-${{ github.event.pull_request.number }}`**.'
+            echo ''
+            echo '#### Content'
+            echo ''
+            echo '| Pack | Rounds | Version |'
+            echo '|---|---|---|'
+            for f in content/*.json; do
+              node -e "
+                const p = require('node:fs').readFileSync('$f','utf8');
+                const d = JSON.parse(p);
+                console.log('| ' + d.pack.id + ' | ' + d.game.rounds.length + ' | ' + d.pack.version + ' |');
+              "
+            done
+            echo 'PREVIEW_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Comment the preview on the PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = ${{ toJSON(steps.summary.outputs.text) }};
+            const marker = '<!-- fge-preview -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+
+            const existing = (await github.rest.issues.listComments({ owner, repo, issue_number }))
+              .data.find((c) => c.body?.includes(marker));
+
+            // Update in place rather than stacking a comment per push.
+            const payload = { owner, repo, body: `${marker}\n${body}` };
+            if (existing) {
+              await github.rest.issues.updateComment({ ...payload, comment_id: existing.id });
+            } else {
+              await github.rest.issues.createComment({ ...payload, issue_number });
+            }

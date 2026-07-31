@@ -32,12 +32,12 @@
 
 ## E0 — Platform & tooling
 
-- [ ] 🥈 **E0.1** — Preview deploys per PR so content changes can be reviewed in a browser, not a diff.
-- [ ] 🥈 **E0.2** — CI check that fails when a pack's `version` didn't bump alongside a content change.
+- [x] 🥈 **E0.1** — **PR workflow** (`.github/workflows/pr.yml`) — runs every gate, then uploads the **offline bundle** and gameplay screenshots as downloadable artifacts and posts/updates a single PR comment with a content summary. *GitHub Pages serves one site per repo, so a per-PR URL would need a second host or a third-party action; for this app a runnable `file://` bundle is arguably a better preview anyway, since that is the primary booth delivery mode.*
+- [x] 🥈 **E0.2** — `npm run check:versions` — fails when a pack's content changed without a `pack.version` bump. Covers committed **and** working-tree edits, so it catches the mistake before you push, not after. Version drives loader merge order and the admin's staleness warning.
 - [ ] 🥉 **E0.3** — Bundle-size budget in CI — this app must stay small enough to run from a USB stick.
-- [ ] 🥉 **E0.4** — `npm run new:pack` and `npm run new:artifact` scaffolding generators.
+- [x] 🥉 **E0.4** — `npm run new:pack` and `npm run new:artifact` — scaffold a pack (valid on the first run, wired into both delivery targets and the manifest) or a renderer (registered in both registries, gallery sample and style block added).
 - [x] 🥈 **E0.5** — *Partly delivered during MVP.* `npm run smoke -- --shots` captures every feedback, summary, and leaderboard screen. Still needs baseline comparison to be true regression testing.
-- [ ] 🥉 **E0.6** — Dependency-free CSS lint for the token system, to stop hardcoded hex creeping into components.
+- [x] 🥉 **E0.6** — `npm run lint:tokens` — flags hex in **components** that duplicates an existing design token. Deliberately does not scan `globals.css` (hex belongs there) and does not flag brand colours in artifact chrome; five files are exempt with a stated reason each, and `token-lint-ignore` is the escape hatch.
 
 ## E1 — Content pack layer
 

@@ -13,7 +13,12 @@
     "validate": "node --import ./scripts/register-hooks.mjs scripts/validate-packs.mjs",
     "test": "node --import ./scripts/register-hooks.mjs --test \"lib/**/*.test.ts\"",
     "package": "node scripts/package-offline.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "check:versions": "node scripts/check-pack-versions.mjs",
+    "lint:tokens": "node scripts/lint-css-tokens.mjs",
+    "new:pack": "node scripts/new-pack.mjs",
+    "new:artifact": "node scripts/new-artifact.mjs",
+    "check": "npm run validate && npm run lint:tokens && npm test && npx tsc --noEmit"
   },
   "dependencies": {
     "next": "15.5.22",

@@ -35,6 +35,12 @@ npm run build           # static export to out/  (GitHub Pages target)
 npm run build:offline   # static export with relative asset paths (file:// target)
 npm run smoke           # play all three games from file:// in headless Chrome
 npm run package         # zip the booth bundle into dist/
+
+npm run check           # everything CI runs: validate + token lint + tests + typecheck
+npm run check:versions  # fail if a pack changed without a version bump
+npm run lint:tokens     # flag components re-typing a design token as raw hex
+npm run new:pack -- <id> "<Title>"              # scaffold a content pack
+npm run new:artifact -- <group> <id> "<caption>" # scaffold an artifact renderer
 ```
 
 `npm run smoke` is the check that matters most: it loads the offline build over
