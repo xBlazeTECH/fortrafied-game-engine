@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePacks } from './PackProvider';
 
 /**
  * Booth kiosk affordances. MVP.md M8.7.
@@ -13,9 +14,12 @@ import { useEffect, useState } from 'react';
  * skips artifact bodies so a practitioner can select and read header text.
  */
 export default function KioskControls() {
+  const { settings } = usePacks();
   const [fullscreen, setFullscreen] = useState(false);
 
   useEffect(() => {
+    if (!settings.kioskMode) return;
+
     const onChange = () => setFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onChange);
 
@@ -30,7 +34,7 @@ export default function KioskControls() {
       document.removeEventListener('fullscreenchange', onChange);
       document.removeEventListener('contextmenu', onContextMenu);
     };
-  }, []);
+  }, [settings.kioskMode]);
 
   async function toggle() {
     try {
@@ -40,6 +44,8 @@ export default function KioskControls() {
       // Denied by the browser or unsupported. Not worth surfacing at a booth.
     }
   }
+
+  if (!settings.kioskMode) return null;
 
   return (
     <button

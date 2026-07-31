@@ -11,6 +11,7 @@ import {
   normalizeInitials,
 } from '@/lib/engine/leaderboard';
 import { accuracy, bonusPointsTotal, durationMs, type SessionState } from '@/lib/engine/session';
+import { usePacks } from './PackProvider';
 import type { GameDef } from '@/lib/engine/types';
 
 interface Props {
@@ -26,6 +27,7 @@ interface Props {
  * can submit a score, or skip entirely, without touching it (SPEC §3.1).
  */
 export default function SummaryScreen({ game, state, packVersion }: Props) {
+  const { settings } = usePacks();
   const [initials, setInitials] = useState('');
   const [email, setEmail] = useState('');
   const [wantsEmail, setWantsEmail] = useState(false);
@@ -140,6 +142,7 @@ export default function SummaryScreen({ game, state, packVersion }: Props) {
           autoFocus
         />
 
+        {settings.leadCaptureEnabled && (
         <div className="summary-optin">
           <label className="checkbox">
             <input
@@ -167,6 +170,7 @@ export default function SummaryScreen({ game, state, packVersion }: Props) {
             </>
           )}
         </div>
+        )}
 
         <div className="summary-actions">
           <button className="btn btn-ghost" onClick={() => navigate({ name: 'hub' })}>

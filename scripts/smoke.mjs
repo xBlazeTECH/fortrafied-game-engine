@@ -344,6 +344,67 @@ async function keyboardOnlyRun(session) {
   check(await waitFor(session, '.summary', 6000), 'reached summary without a pointer');
 }
 
+/**
+ * The admin page can persist content edits, so a bug here doesn't just break
+ * one screen — it can leave a booth machine running content nobody intended.
+ * The revert path matters as much as the save path.
+ */
+async function adminChecks(session) {
+  console.log(`\n${C.bold}Admin${C.reset}`);
+
+  await session.eval(`location.hash = '#/admin'`);
+  check(await waitFor(session, '.admin'), 'admin page renders at #/admin');
+  check((await countOf(session, '.admin-tab')) === 4, 'all four tabs present');
+
+  // Aliases kept from the original two-screen design.
+  await session.eval(`location.hash = '#/studio'`);
+  await wait(400);
+  check(
+    (await text(session, '.admin-tab.is-on')).includes('Content'),
+    '#/studio alias opens the Content tab',
+  );
+
+  check(await exists(session, '.admin-savebar'), 'content editor loaded');
+
+  // Edit -> save -> verify it reaches the hub -> revert. The whole point.
+  await session.eval(`(() => {
+    const input = [...document.querySelectorAll('.afield-input')]
+      .find(e => e.value && e.value.includes('Real inbox'));
+    if (!input) return false;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setter.call(input, 'SMOKE TEST TAGLINE');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  })()`);
+  await wait(400);
+  check((await text(session, '.admin-status')).includes('Unsaved'), 'edit marks the pack dirty');
+
+  await clickByText(session, 'button', 'Save to this machine');
+  await wait(1200);
+  check(await exists(session, '.modbanner'), 'modified banner warns the machine has diverged');
+
+  await session.eval(`location.hash = '#/'`);
+  await wait(800);
+  check(
+    (await session.eval(
+      `[...document.querySelectorAll('.game-card-tagline')].map(e => e.innerText).join('|')`,
+    )).includes('SMOKE TEST TAGLINE'),
+    'edited content is live on the hub',
+  );
+
+  await clickByText(session, '.modbanner-link', 'Revert');
+  await wait(1200);
+  check(!(await exists(session, '.modbanner')), 'revert clears the banner');
+  check(
+    !(await session.eval(`!!localStorage.getItem('fge_content_overrides')`)),
+    'revert clears stored overrides',
+  );
+
+  await session.eval(`location.hash = '#/admin/diagnostics'`);
+  await wait(600);
+  check((await countOf(session, '.admin-src')) === 3, 'diagnostics accounts for all three packs');
+}
+
 async function main() {
   if (!existsSync(INDEX)) {
     console.error(`${C.red}out/index.html not found — run: npm run build:offline${C.reset}`);
@@ -415,6 +476,7 @@ async function main() {
     await playGame(session, 'drift-happens', 'Drift Happens');
 
     await keyboardOnlyRun(session);
+    await adminChecks(session);
 
     console.log(`\n${C.bold}Hygiene${C.reset}`);
     check(consoleErrors.length === 0, 'no console errors', consoleErrors.slice(0, 3).join(' | '));

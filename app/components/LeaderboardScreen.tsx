@@ -6,7 +6,6 @@ import { ranked, readLeaderboard, type LeaderboardEntry } from '@/lib/engine/lea
 import { useTimeout } from '@/lib/engine/timer';
 import { usePacks } from './PackProvider';
 
-const AUTO_RETURN_MS = 20000;
 const TOP_N = 10;
 
 /**
@@ -17,7 +16,7 @@ const TOP_N = 10;
  * attendees.
  */
 export default function LeaderboardScreen() {
-  const { games } = usePacks();
+  const { games, settings } = usePacks();
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [gameFilter, setGameFilter] = useState<string>('all');
   const [modeFilter, setModeFilter] = useState<string>('all');
@@ -27,7 +26,7 @@ export default function LeaderboardScreen() {
     setEntries(readLeaderboard());
   }, []);
 
-  useTimeout(AUTO_RETURN_MS, () => navigate({ name: 'hub' }), !paused);
+  useTimeout(settings.leaderboardReturnSeconds * 1000, () => navigate({ name: 'hub' }), !paused);
 
   const newestId = useMemo(
     () => [...entries].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.id,

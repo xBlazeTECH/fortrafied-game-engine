@@ -14,6 +14,7 @@ import {
 import { streakMultiplierFor } from '@/lib/engine/scoring';
 import { useGameClock, useTimeout } from '@/lib/engine/timer';
 import { useIdleWatchdog } from '@/lib/engine/useIdleWatchdog';
+import { usePacks } from './PackProvider';
 import type { GameDef } from '@/lib/engine/types';
 import BonusPhase from './BonusPhase';
 import BriefingScreen from './BriefingScreen';
@@ -27,9 +28,7 @@ interface Props {
   packVersion: string;
 }
 
-/** Long enough that a slow reader isn't kicked out mid-explanation, short
- *  enough that the next attendee doesn't find a stranded game. */
-const IDLE_ABANDON_MS = 90_000;
+
 
 /**
  * Owns one play session: reducer + clock + screen routing by phase.
@@ -39,6 +38,7 @@ const IDLE_ABANDON_MS = 90_000;
  */
 export default function GameScreen({ game, packVersion }: Props) {
   const [state, dispatch] = useReducer(sessionReducer, initialSession);
+  const { settings } = usePacks();
 
   // Seeding from Date.now() here, not inside the reducer, keeps the reducer
   // pure — a test can replay an exact round order.
@@ -82,7 +82,11 @@ export default function GameScreen({ game, packVersion }: Props) {
 
   // Booth watchdog: an abandoned session must not hold the machine. Excludes
   // the summary, where someone may genuinely be typing their initials.
-  useIdleWatchdog(state.phase !== 'idle' && state.phase !== 'summary', IDLE_ABANDON_MS, quit);
+  useIdleWatchdog(
+    state.phase !== 'idle' && state.phase !== 'summary',
+    settings.idleAbandonSeconds * 1000,
+    quit,
+  );
 
   const style = {
     '--game-accent': theme.accent,

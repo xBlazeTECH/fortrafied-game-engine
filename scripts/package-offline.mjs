@@ -136,18 +136,35 @@ If someone asks "where does my email go?", the honest answer is:
 at the end of the day, and we wipe the laptop."
 
 
+THE ADMIN PAGE
+--------------
+Add  #/admin  to the end of the address bar. There is no password.
+
+  Ops          See all scores. Export scores or captured emails to CSV.
+               Reset one game's scores. Purge everything.
+  Content      Edit any game: timers, scoring, and the rounds themselves.
+  Settings     Idle timeout, kiosk mode, which games appear on this machine,
+               and whether to offer the email box at all.
+  Diagnostics  Which content loaded and whether anything failed.
+
+
 TO RESET THE LEADERBOARD
 ------------------------
-Currently: clear the browser's site data for this page, or use a private /
-incognito window for a clean board.
-
-A one-click staff panel with export and purge is the next thing being built.
+Admin -> Ops -> "Reset <game>" for one game, or "Purge all data" for
+everything.
 
 
 AT THE END OF THE EVENT
 -----------------------
-Wipe the machine's stored scores and any captured emails before the laptop
-goes back in the case. Clearing the browser's site data for this page does it.
+Admin -> Ops. Export the scores CSV and the emails CSV if you want them,
+then "Purge all data" before the laptop goes back in the case.
+
+
+IF THE GAMES LOOK WRONG
+-----------------------
+If an orange bar says "Running locally edited content", someone changed the
+content on this laptop. Click Revert on that bar to put it back to what
+shipped.
 
 
 ADDING NEW GAME CONTENT

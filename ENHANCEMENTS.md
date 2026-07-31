@@ -41,11 +41,11 @@
 
 ## E1 — Content pack layer
 
-- [ ] 🥇 **E1.1** — **Studio (`#/studio`)** — paste or drop a pack, live validation with path-prefixed errors ([SPEC §10](SPEC.md)).
-- [ ] 🥇 **E1.2** — Studio: sideload and play immediately, at highest precedence, never persisted.
-- [ ] 🥇 **E1.3** — Studio: round-by-round preview in feedback state, to proof every explanation before commit.
-- [ ] 🥈 **E1.4** — Studio: **download normalized pack** — consistent key order, defaults filled, ready to commit.
-- [ ] 🥈 **E1.5** — Pack diagnostics view: what loaded, from where, at what version, with warnings.
+- [x] 🥇 **E1.1** — **Admin → Content tab.** Live validation with path-prefixed errors; an invalid pack cannot be saved.
+- [x] 🥇 **E1.2** — Edits apply immediately and are playable from the editor via **▶ Play this game**. Persisted to this browser rather than session-only — see the SPEC §10 note.
+- [x] 🥇 **E1.3** — Round-by-round editor with the full round list, add/duplicate/delete/reorder, and per-interaction answer controls.
+- [x] 🥈 **E1.4** — **Download JSON** emits the edited pack ready to commit.
+- [x] 🥈 **E1.5** — **Admin → Diagnostics** — what loaded, from where, at what version, with load errors and warnings separated.
 - [ ] 🥈 **E1.6** — Schema v2 with a migration path, once a real second version is needed. Version the migration, don't mutate v1.
 - [ ] 🥈 **E1.7** — Round-level `weight` for draw probability, so strong rounds appear more often.
 - [ ] 🥉 **E1.8** — Pack-level `locale` field and per-locale round text.
@@ -108,11 +108,11 @@
 
 ## E6 — Leaderboard & data
 
-- [ ] 🥇 **E6.1** — **Full staff panel (`#/staff`)**, PIN-gated ([SPEC §11.3](SPEC.md)).
-- [ ] 🥇 **E6.2** — **Export leaderboard → CSV.**
-- [ ] 🥇 **E6.3** — **Export captured leads → CSV.** Pairs with the MVP purge control; the documented procedure is *export, then purge*.
-- [ ] 🥇 **E6.4** — Per-game leaderboard reset, for clean shifts between demo slots.
-- [ ] 🥈 **E6.5** — Staff toggles: attract loop on/off, idle timeout, sound.
+- [x] 🥇 **E6.1** — **Admin page** at `#/admin` (aliases `#/studio`, `#/staff`). *No PIN* — a static bundle can't hide one, so it's unlisted and honest about it.
+- [x] 🥇 **E6.2** — **Export scores CSV.**
+- [x] 🥇 **E6.3** — **Export emails CSV**, alongside a delete control.
+- [x] 🥇 **E6.4** — **Per-game score reset**, with the row count named in the confirm step.
+- [x] 🥈 **E6.5** — **Admin → Settings** — idle timeout, leaderboard dwell, kiosk mode, lead capture on/off, per-game visibility.
 - [ ] 🥈 **E6.6** — **Retention guard** — warn (or auto-purge) when captured leads are older than N days. If PII is going to sit on a laptop, it should not sit there indefinitely.
 - [ ] 🥈 **E6.7** — All-time vs. today filter, so a fresh day starts with a beatable board.
 - [ ] 🥉 **E6.8** — Merge leaderboards exported from multiple booth machines.

@@ -12,8 +12,7 @@ export type Route =
   | { name: 'play'; gameId: string }
   | { name: 'summary' }
   | { name: 'leaderboard' }
-  | { name: 'studio' }
-  | { name: 'staff' };
+  | { name: 'admin'; tab?: string };
 
 export const HUB: Route = { name: 'hub' };
 
@@ -33,10 +32,17 @@ export function parseHash(hash: string): Route {
       return { name: 'summary' };
     case 'leaderboard':
       return { name: 'leaderboard' };
+    // #/studio and #/staff are the names SPEC §10 and §11.3 used before the
+    // two screens were merged into one tabbed page. Kept as aliases so older
+    // notes and printed booth cards still work.
+    case 'admin':
     case 'studio':
-      return { name: 'studio' };
-    case 'staff':
-      return { name: 'staff' };
+    case 'staff': {
+      const tab = rest[0] ? decodeURIComponent(rest[0]) : undefined;
+      if (head === 'studio') return { name: 'admin', tab: 'content' };
+      if (head === 'staff') return { name: 'admin', tab: 'ops' };
+      return { name: 'admin', tab };
+    }
     default:
       return HUB;
   }
@@ -48,6 +54,8 @@ export function routeToHash(route: Route): string {
       return '#/';
     case 'play':
       return `#/play/${encodeURIComponent(route.gameId)}`;
+    case 'admin':
+      return route.tab ? `#/admin/${route.tab}` : '#/admin';
     default:
       return `#/${route.name}`;
   }

@@ -38,6 +38,19 @@ capture screenshots into `dist/smoke/`, or `-- --headful` to watch it.
 
 **Booth laptop, fully offline** — `npm run build:offline`, then double-click `out/index.html`. No server, no toolchain, no network. Asset paths are relative and routing is hash-based specifically to make this work; see [SPEC.md §9.1](SPEC.md).
 
+## Admin
+
+`#/admin` (also reachable as `#/studio` and `#/staff`) — unlisted, and deliberately **not** password-protected: a PIN in a static bundle is readable by anyone, so implying protection would be worse than being clear there is none.
+
+| Tab | What it does |
+|---|---|
+| Ops | Score table, CSV exports, per-game reset, purge all |
+| Content | Edit game settings and rounds, with live validation and a raw-JSON editor |
+| Settings | Idle timeout, kiosk mode, per-game visibility, lead capture on/off |
+| Diagnostics | What loaded, from where, and anything that failed |
+
+Edits save to `localStorage` on that machine only — the deployed content can't be changed from the client. Whenever a machine is running edited content, an orange banner says so on every screen, with one-click **Revert**. **Download JSON** produces a committable pack so a good edit can become real for every booth.
+
 ## Architecture in one paragraph
 
 A round is the join of two registries. **Interactions** (`app/interactions/`) decide how the player answers and own all grading — there are four. **Artifacts** (`app/artifacts/`) decide what the thing looks like and know nothing about answers, so the same `EmailView` serves both Gone Phishing and Sensitive Situation. Adding a communication format, document type, or config syntax is one file plus one registry line, and it works with every existing interaction immediately. The session itself is a pure `useReducer` in `lib/engine/session.ts` with no DOM dependency, which is why the whole game loop is unit-testable.

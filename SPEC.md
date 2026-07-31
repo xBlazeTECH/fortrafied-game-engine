@@ -768,7 +768,38 @@ Unlisted authoring aid for building new packs at or before the booth.
 - **Download normalized pack** — re-serialized with consistent key order and defaults filled in, ready to commit to `content/`
 - Round-by-round preview: step through every round in feedback state to proof explanations
 
-Never persists. A refresh clears sideloaded packs — deliberate, so a booth machine can't drift from the committed content.
+#### ⚠️ Decision reversed — edits now persist
+
+This section originally said *"never persists — deliberate, so a booth machine can't drift from the committed content."* The shipped admin page (§10.1) **does** persist edits to `localStorage`, because being unable to fix a typo on a booth laptop without a rebuild is a worse problem than drift.
+
+Drift is instead handled by making it impossible to miss:
+
+- A **modified banner** appears app-wide, on every screen, whenever this machine runs edited content.
+- **Revert** restores the shipped pack in one click, from the banner or the editor.
+- **Download JSON** produces a committable pack, so a good edit becomes real for every booth rather than living on one laptop.
+- **Diagnostics** flags an edit that was based on a pack version the deploy has since moved past.
+
+Sideloaded packs (pasted into the raw JSON editor without saving) still evaporate on refresh.
+
+---
+
+### 10.1 The admin page (as built)
+
+One page at `#/admin`, four tabs. `#/studio` and `#/staff` are kept as aliases onto the Content and Ops tabs.
+
+| Tab | Contents |
+|---|---|
+| **Ops** | Score table, export scores CSV, export captured emails CSV, per-game reset, purge all data |
+| **Content** | Pack picker → game settings form, round editor (add/duplicate/delete/reorder), raw JSON editor. Live validation; save is blocked while errors exist |
+| **Settings** | Idle abandon timeout, leaderboard dwell, kiosk mode, lead capture on/off, per-game visibility — all per machine |
+| **Diagnostics** | Environment, every loaded pack with its source and version, load errors and warnings |
+
+**There is no authentication, by design and by necessity.** A PIN in a static bundle is readable by anyone who opens devtools, so shipping one would imply protection that doesn't exist. What actually limits exposure:
+
+- Every edit is stored in the visitor's own browser. Someone who finds the URL on the public site changes their copy and nobody else's — the deployed content is untouchable from the client.
+- The only genuinely sensitive control is the captured-emails export, which only has data on a booth machine. That machine is attended.
+
+If real protection is ever required, it needs a backend — which §1 excludes. The honest alternative is to build the admin only into the offline booth bundle so the public site doesn't contain it at all.
 
 ---
 

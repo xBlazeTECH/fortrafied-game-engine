@@ -14,15 +14,21 @@
  */
 
 import { BUNDLED_PACKS } from '@/content';
+import { readOverrides } from './overrides';
 import { validatePack } from './schema';
 import type { ContentPack } from './types';
 
-export type PackSource = 'bundled' | 'runtime' | 'sideload';
+export type PackSource = 'bundled' | 'runtime' | 'override' | 'sideload';
 
 export interface LoadedPack {
   pack: ContentPack;
   source: PackSource;
   warnings: string[];
+  /** Set on locally edited packs — drives the modified banner and the
+   *  "your edit is based on an older deploy" warning in diagnostics. */
+  editedAt?: string;
+  shippedVersion?: string;
+  basedOnVersion?: string;
 }
 
 export interface PackProblem {
@@ -68,6 +74,21 @@ export async function loadPacks(): Promise<LoadResult> {
   const runtime = await fetchRuntimePacks(problems);
   for (const { raw, origin } of runtime.entries) {
     ingest(raw, origin, 'runtime', byId, problems);
+  }
+
+  // Locally edited packs win outright, regardless of version. Someone editing
+  // on this machine means it deliberately, and a version comparison would
+  // silently discard their work the next time the shipped pack bumped.
+  const shipped = new Map([...byId].map(([id, p]) => [id, p.pack.pack.version]));
+  for (const [id, record] of Object.entries(readOverrides())) {
+    byId.set(id, {
+      pack: record.pack,
+      source: 'override',
+      warnings: [],
+      editedAt: record.updatedAt,
+      shippedVersion: shipped.get(id),
+      basedOnVersion: record.basedOnVersion,
+    });
   }
 
   return {
@@ -128,7 +149,16 @@ function wins(incoming: LoadedPack, current: LoadedPack): boolean {
 }
 
 function precedence(source: PackSource): number {
-  return source === 'sideload' ? 2 : source === 'runtime' ? 1 : 0;
+  switch (source) {
+    case 'sideload':
+      return 3;
+    case 'override':
+      return 2;
+    case 'runtime':
+      return 1;
+    default:
+      return 0;
+  }
 }
 
 export function compareVersions(a: string, b: string): number {

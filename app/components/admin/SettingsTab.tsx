@@ -1,0 +1,93 @@
+'use client';
+
+import { isDefaultSettings } from '@/lib/engine/settings';
+import { usePacks } from '../PackProvider';
+import ConfirmButton from './ConfirmButton';
+import { Fieldset, FieldRow, NumberField, ToggleField } from './fields';
+
+/**
+ * Machine behaviour, as opposed to content. These are per-laptop, so two
+ * booths at the same event can be configured differently.
+ */
+export default function SettingsTab() {
+  const { settings, updateSettings, restoreDefaultSettings, allGames } = usePacks();
+
+  return (
+    <div className="admin-stack">
+      <Fieldset legend="Unattended behaviour">
+        <FieldRow>
+          <NumberField
+            label="Abandon an idle session after"
+            suffix="sec"
+            min={15}
+            max={600}
+            hint="An attendee who walks off mid-game shouldn't hold the machine. 15–600."
+            value={settings.idleAbandonSeconds}
+            onChange={(v) => updateSettings({ idleAbandonSeconds: v })}
+          />
+          <NumberField
+            label="Leaderboard returns to menu after"
+            suffix="sec"
+            min={5}
+            max={300}
+            value={settings.leaderboardReturnSeconds}
+            onChange={(v) => updateSettings({ leaderboardReturnSeconds: v })}
+          />
+        </FieldRow>
+      </Fieldset>
+
+      <Fieldset legend="Kiosk">
+        <ToggleField
+          label="Kiosk mode"
+          hint="Offers the fullscreen toggle and suppresses the right-click menu outside inputs and artifacts."
+          value={settings.kioskMode}
+          onChange={(v) => updateSettings({ kioskMode: v })}
+        />
+        <ToggleField
+          label="Offer 'email me my score' on the summary"
+          hint="Opt-in either way. Turn this off for events where you'd rather collect nothing at all — the leaderboard still works."
+          value={settings.leadCaptureEnabled}
+          onChange={(v) => updateSettings({ leadCaptureEnabled: v })}
+        />
+      </Fieldset>
+
+      <Fieldset legend="Games shown on this machine">
+        <p className="afield-hint">
+          Hidden games stay loaded and editable here — they just don&apos;t appear on the menu.
+        </p>
+        {allGames.map((g) => {
+          const hidden = settings.hiddenGameIds.includes(g.id);
+          return (
+            <ToggleField
+              key={g.id}
+              label={`${g.icon} ${g.title}`}
+              hint={hidden ? 'Hidden from the menu' : 'Visible on the menu'}
+              value={!hidden}
+              onChange={(visible) =>
+                updateSettings({
+                  hiddenGameIds: visible
+                    ? settings.hiddenGameIds.filter((id) => id !== g.id)
+                    : [...settings.hiddenGameIds, g.id],
+                })
+              }
+            />
+          );
+        })}
+        {allGames.length > 0 && settings.hiddenGameIds.length === allGames.length && (
+          <p className="afield-hint afield-hint-bad">
+            Every game is hidden — the menu will be empty.
+          </p>
+        )}
+      </Fieldset>
+
+      <div className="admin-actions">
+        <ConfirmButton
+          label="Restore default settings"
+          confirmLabel="Reset all settings on this machine?"
+          disabled={isDefaultSettings(settings)}
+          onConfirm={restoreDefaultSettings}
+        />
+      </div>
+    </div>
+  );
+}

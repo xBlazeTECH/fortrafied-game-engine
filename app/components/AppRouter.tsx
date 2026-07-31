@@ -3,15 +3,18 @@
 import { useEffect } from 'react';
 import { redirect } from '@/lib/router';
 import { useRoute } from '@/lib/useRoute';
+import AdminScreen from './admin/AdminScreen';
 import GameScreen from './GameScreen';
 import HubScreen from './HubScreen';
 import KioskControls from './KioskControls';
+import ModifiedBanner from './ModifiedBanner';
 import LeaderboardScreen from './LeaderboardScreen';
 import { PackProvider, usePacks } from './PackProvider';
 
 export default function AppRouter() {
   return (
     <PackProvider>
+      <ModifiedBanner />
       <KioskControls />
       <Routes />
     </PackProvider>
@@ -51,11 +54,16 @@ function Routes() {
         </div>
       );
 
+    case 'admin':
+      return (
+        <div className="app-root">
+          <AdminScreen tab={route.tab} />
+        </div>
+      );
+
     // Summary is owned by GameScreen, which holds the session state. A direct
     // hit on #/summary has no session to show, so it falls through to the hub.
     case 'summary':
-    case 'studio':
-    case 'staff':
     case 'hub':
     default:
       return (
