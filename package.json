@@ -8,8 +8,8 @@
   },
   "scripts": {
     "dev": "next dev --turbo",
-    "build": "next build",
-    "build:offline": "OFFLINE_BUILD=1 next build",
+    "build": "next build && node scripts/build-note.mjs",
+    "build:offline": "OFFLINE_BUILD=1 next build && node scripts/build-note.mjs",
     "validate": "node --import ./scripts/register-hooks.mjs scripts/validate-packs.mjs",
     "test": "node --import ./scripts/register-hooks.mjs --test \"lib/**/*.test.ts\"",
     "package": "node scripts/package-offline.mjs",

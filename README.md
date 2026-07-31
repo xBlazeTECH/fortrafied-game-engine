@@ -14,6 +14,16 @@ Three starter games — **Gone Phishing**, **Sensitive Situation**, and **Drift 
 
 ## Commands
 
+### Which build do I want?
+
+| Goal | Command | Then |
+|---|---|---|
+| Develop locally | `npm run dev` | open http://localhost:3000 |
+| Run offline on a booth laptop | `npm run build:offline` | **double-click `out/index.html`** |
+| Deploy to GitHub Pages | `npm run build` | CI does this; `out/` needs a web server |
+
+`npm run build` emits **absolute** `/_next/…` asset paths, so double-clicking its `out/index.html` shows a "this build can't run from a folder" notice instead of the app. Both builds print which target they produced.
+
 **Requires Node ≥ 22.18** (CI uses 24). `npm test` and `npm run validate` execute the engine's TypeScript directly via Node's native type stripping — no build step and no `tsx` dependency — and that landed in 22.18. An older Node fails with a clear message rather than a cryptic one.
 
 ```bash
