@@ -207,14 +207,14 @@ A booth machine can run all three games end to end, offline, with a leaderboard 
 ## M9 — QA & launch gate
 
 - [x] **M9.1** — `npm test` 151 passing · `npm run validate` clean · both builds clean · `tsc --noEmit` clean.
-- [ ] **M9.2** — 🔴 **`file://` double-click smoke test.** **macOS/Chrome: PASSING and automated** (`npm run smoke` — all three games, offline, zero console errors). **Windows and Safari still outstanding** — no machine available here. Run before any event.
+- [ ] **M9.2** — 🔴 **`file://` double-click smoke test.** **macOS/Chrome: PASSING and automated** (`npm run smoke` — all three games offline, keyboard-only run, zero console errors). **Hosted HTTP path also verified live.** **Windows and Safari still outstanding** — no machine available here. Run before any event.
 - [x] **M9.3** — Full playthrough of each game — automated in `scripts/smoke.mjs`, all three reach summary and save a score.
 - [x] **M9.4** — Drift Expert mode covered by reducer tests; smoke test exercises the baseline-reveal gate.
 - [x] **M9.5** — Keyboard-only playthrough — automated in `scripts/smoke.mjs` using real CDP key events. Start, answer, bonus, advance, and summary all reachable with no pointer.
 - [x] **M9.6** — Contrast guard verified by sweeping the entire RGB space; the worst-case accent still clears AA-normal. `resolveAccent` has no unreachable fallback branch.
 - [x] **M9.7** — Zero network requests at runtime — the smoke test runs entirely from `file://` with no server.
 - [ ] **M9.8** — 30-minute unattended soak. Not run. The idle watchdog (M8.4) and leaderboard auto-return (M8.5) are the mechanisms it would exercise.
-- [ ] **M9.9** — Pages deploy verified at the public URL. **Blocked:** no git remote configured yet. The workflow is committed and gates validate → test → build → offline smoke.
+- [x] **M9.9** — **Pages deploy verified live** at https://fortrafied.com/fortrafied-game-engine/ — hub loads all three games, runtime pack fetch succeeds (not the bundled fallback), a Drift round renders and accepts an answer, zero HTTP failures, zero console errors.
 - [ ] **M9.10** — Walk-up test with someone who hasn't seen the games. Needs a human; the single highest-value unchecked item on this list.
 
 **Exit:** MVP shippable to a booth.
