@@ -18,14 +18,41 @@ export const ARTIFACT_RENDERER_IDS = [
   // comms/
   'email',
   'sms',
+  'chat',
+  'social',
+  'qr-prompt',
   'mfa-push',
+  'voicemail',
   // docs/
   'doc',
   'sheet',
+  'slides',
+  'pdf',
+  'csv',
+  'db-table',
+  'record',
+  'contract',
+  'cad',
   // config/
   'code-pane',
   'table-pane',
   'hash-pane',
+] as const;
+
+/**
+ * Syntax flavors understood by code-pane. Unknown flavors still render, just
+ * without keyword colouring — a new config format is content, not code.
+ */
+export const CODE_PANE_FLAVORS = [
+  'ini',
+  'yaml',
+  'json',
+  'registry',
+  'nginx',
+  'iam-policy',
+  'kubernetes',
+  'firewall',
+  'plain',
 ] as const;
 
 export type KnownInteractionId = (typeof INTERACTION_IDS)[number];

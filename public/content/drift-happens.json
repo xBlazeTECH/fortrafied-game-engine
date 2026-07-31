@@ -3,7 +3,7 @@
   "pack": {
     "id": "drift-happens",
     "name": "Drift Happens",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "author": "Fortrafied",
     "updated": "2026-07-31",
     "description": "Two configs. Several changes. One of them will get you owned."
@@ -34,10 +34,24 @@
     },
     "scoring": {
       "basePoints": 120,
-      "difficultyMultiplier": { "easy": 1, "medium": 1.25, "hard": 1.5 },
-      "speedBonus": { "maxBonus": 60 },
-      "streak": { "enabled": true, "bonusPerStep": 0.1, "maxMultiplier": 2 },
-      "penalty": { "wrong": 0, "timeout": 0, "hint": 25 },
+      "difficultyMultiplier": {
+        "easy": 1,
+        "medium": 1.25,
+        "hard": 1.5
+      },
+      "speedBonus": {
+        "maxBonus": 60
+      },
+      "streak": {
+        "enabled": true,
+        "bonusPerStep": 0.1,
+        "maxMultiplier": 2
+      },
+      "penalty": {
+        "wrong": 0,
+        "timeout": 0,
+        "hint": 25
+      },
       "expertMultiplier": 1.5,
       "floorAtZero": true
     },
@@ -58,10 +72,26 @@
     },
     "vocabulary": {
       "severities": [
-        { "id": "low", "label": "Low", "description": "Hygiene issue. Fix it in the next sprint." },
-        { "id": "medium", "label": "Medium", "description": "Meaningful weakening. Fix it this week." },
-        { "id": "high", "label": "High", "description": "Directly exploitable or a major control bypass. Fix it today." },
-        { "id": "critical", "label": "Critical", "description": "Active exposure of production or credentials. Fix it now, then investigate." }
+        {
+          "id": "low",
+          "label": "Low",
+          "description": "Hygiene issue. Fix it in the next sprint."
+        },
+        {
+          "id": "medium",
+          "label": "Medium",
+          "description": "Meaningful weakening. Fix it this week."
+        },
+        {
+          "id": "high",
+          "label": "High",
+          "description": "Directly exploitable or a major control bypass. Fix it today."
+        },
+        {
+          "id": "critical",
+          "label": "Critical",
+          "description": "Active exposure of production or credentials. Fix it now, then investigate."
+        }
       ]
     },
     "rounds": [
@@ -69,7 +99,10 @@
         "id": "dh-001",
         "interaction": "spot-diff",
         "difficulty": "easy",
-        "tags": ["firewall", "ssh"],
+        "tags": [
+          "firewall",
+          "ssh"
+        ],
         "prompt": {
           "instruction": "Which change introduces risk?",
           "bonusInstruction": "How severe is it?"
@@ -82,29 +115,90 @@
             "leftLabel": "Known good — 14 Oct",
             "rightLabel": "Current — 31 Oct",
             "left": [
-              { "id": "l1", "text": "# inbound policy — reviewed 2026-10-14" },
-              { "id": "l2", "text": "allow tcp 10.0.0.0/8    -> 443   # internal https" },
-              { "id": "l3", "text": "allow tcp 10.20.4.0/24  -> 22    # jump hosts only" },
-              { "id": "l4", "text": "deny  tcp 0.0.0.0/0     -> 22    # no public ssh" },
-              { "id": "l5", "text": "allow tcp 0.0.0.0/0     -> 443   # public https" },
-              { "id": "l6", "text": "log   drop enabled" }
+              {
+                "id": "l1",
+                "text": "# inbound policy — reviewed 2026-10-14"
+              },
+              {
+                "id": "l2",
+                "text": "allow tcp 10.0.0.0/8    -> 443   # internal https"
+              },
+              {
+                "id": "l3",
+                "text": "allow tcp 10.20.4.0/24  -> 22    # jump hosts only"
+              },
+              {
+                "id": "l4",
+                "text": "deny  tcp 0.0.0.0/0     -> 22    # no public ssh"
+              },
+              {
+                "id": "l5",
+                "text": "allow tcp 0.0.0.0/0     -> 443   # public https"
+              },
+              {
+                "id": "l6",
+                "text": "log   drop enabled"
+              }
             ],
             "right": [
-              { "id": "r1", "text": "# inbound policy — reviewed 2026-10-29" },
-              { "id": "r2", "text": "allow tcp 10.0.0.0/8    -> 443   # internal https" },
-              { "id": "r3", "text": "allow tcp 10.20.4.0/24  -> 22    # jump hosts only" },
-              { "id": "r4", "text": "allow tcp 0.0.0.0/0     -> 22    # temp for vendor - REMOVE" },
-              { "id": "r5", "text": "allow tcp 0.0.0.0/0     -> 443   # public https" },
-              { "id": "r6", "text": "log   drop enabled" }
+              {
+                "id": "r1",
+                "text": "# inbound policy — reviewed 2026-10-29"
+              },
+              {
+                "id": "r2",
+                "text": "allow tcp 10.0.0.0/8    -> 443   # internal https"
+              },
+              {
+                "id": "r3",
+                "text": "allow tcp 10.20.4.0/24  -> 22    # jump hosts only"
+              },
+              {
+                "id": "r4",
+                "text": "allow tcp 0.0.0.0/0     -> 22    # temp for vendor - REMOVE"
+              },
+              {
+                "id": "r5",
+                "text": "allow tcp 0.0.0.0/0     -> 443   # public https"
+              },
+              {
+                "id": "r6",
+                "text": "log   drop enabled"
+              }
             ],
             "diffs": [
-              { "lineId": "r1", "kind": "changed", "risky": false, "why": "Review date updated. Documentation only." },
-              { "lineId": "r4", "kind": "changed", "risky": true, "severity": "critical", "why": "SSH is now reachable from the entire internet. The comment admits it was meant to be temporary." }
+              {
+                "lineId": "r1",
+                "kind": "changed",
+                "risky": false,
+                "why": "Review date updated. Documentation only."
+              },
+              {
+                "lineId": "r4",
+                "kind": "changed",
+                "risky": true,
+                "severity": "critical",
+                "why": "SSH is now reachable from the entire internet. The comment admits it was meant to be temporary."
+              }
             ]
           }
         },
-        "answer": { "primary": { "lineIds": ["r4"] }, "bonus": ["critical"] },
-        "bonusOptions": ["low", "medium", "high", "critical"],
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r4"
+            ]
+          },
+          "bonus": [
+            "critical"
+          ]
+        },
+        "bonusOptions": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
         "explanation": {
           "headline": "Public SSH, with a note saying someone knew better",
           "detail": "The deny rule became an allow from 0.0.0.0/0. Port 22 is now exposed to every scanner on the internet, and \"REMOVE\" in the comment means this was a temporary change nobody came back for. That is the most common way drift becomes an incident.",
@@ -119,7 +213,10 @@
         "id": "dh-002",
         "interaction": "spot-diff",
         "difficulty": "medium",
-        "tags": ["active-directory", "privilege"],
+        "tags": [
+          "active-directory",
+          "privilege"
+        ],
         "prompt": {
           "instruction": "Which change introduces risk?",
           "bonusInstruction": "How severe is it?"
@@ -130,29 +227,88 @@
             "title": "CONTOSO\\Domain Admins — group membership",
             "leftLabel": "Baseline — approved",
             "rightLabel": "Current",
-            "columns": ["Member", "Type", "Added"],
+            "columns": [
+              "Member",
+              "Type",
+              "Added"
+            ],
             "left": [
-              { "id": "l1", "text": "adm-jhalliday | User | 2024-03-11" },
-              { "id": "l2", "text": "adm-rkeane | User | 2024-03-11" },
-              { "id": "l3", "text": "adm-breakglass | User | 2024-03-11" },
-              { "id": "l4", "text": "Tier0-Admins | Group | 2024-03-11" }
+              {
+                "id": "l1",
+                "text": "adm-jhalliday | User | 2024-03-11"
+              },
+              {
+                "id": "l2",
+                "text": "adm-rkeane | User | 2024-03-11"
+              },
+              {
+                "id": "l3",
+                "text": "adm-breakglass | User | 2024-03-11"
+              },
+              {
+                "id": "l4",
+                "text": "Tier0-Admins | Group | 2024-03-11"
+              }
             ],
             "right": [
-              { "id": "r1", "text": "adm-jhalliday | User | 2024-03-11" },
-              { "id": "r2", "text": "adm-rkeane | User | 2024-03-11" },
-              { "id": "r3", "text": "adm-breakglass | User | 2024-03-11" },
-              { "id": "r4", "text": "Tier0-Admins | Group | 2024-03-11" },
-              { "id": "r5", "text": "adm-tnowak | User | 2026-10-28" },
-              { "id": "r6", "text": "svc-backup-veeam | Service | 2026-10-30" }
+              {
+                "id": "r1",
+                "text": "adm-jhalliday | User | 2024-03-11"
+              },
+              {
+                "id": "r2",
+                "text": "adm-rkeane | User | 2024-03-11"
+              },
+              {
+                "id": "r3",
+                "text": "adm-breakglass | User | 2024-03-11"
+              },
+              {
+                "id": "r4",
+                "text": "Tier0-Admins | Group | 2024-03-11"
+              },
+              {
+                "id": "r5",
+                "text": "adm-tnowak | User | 2026-10-28"
+              },
+              {
+                "id": "r6",
+                "text": "svc-backup-veeam | Service | 2026-10-30"
+              }
             ],
             "diffs": [
-              { "lineId": "r5", "kind": "added", "risky": false, "why": "A new named admin account, following the existing adm- convention. Normal onboarding — verify the ticket, but not drift." },
-              { "lineId": "r6", "kind": "added", "risky": true, "severity": "high", "why": "A service account in Domain Admins. Its credentials sit in a backup product's config and are used non-interactively, so nothing about this can be attributed to a person." }
+              {
+                "lineId": "r5",
+                "kind": "added",
+                "risky": false,
+                "why": "A new named admin account, following the existing adm- convention. Normal onboarding — verify the ticket, but not drift."
+              },
+              {
+                "lineId": "r6",
+                "kind": "added",
+                "risky": true,
+                "severity": "high",
+                "why": "A service account in Domain Admins. Its credentials sit in a backup product's config and are used non-interactively, so nothing about this can be attributed to a person."
+              }
             ]
           }
         },
-        "answer": { "primary": { "lineIds": ["r6"] }, "bonus": ["high"] },
-        "bonusOptions": ["low", "medium", "high", "critical"],
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r6"
+            ]
+          },
+          "bonus": [
+            "high"
+          ]
+        },
+        "bonusOptions": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
         "explanation": {
           "headline": "A service account joined Domain Admins",
           "detail": "Backup software rarely needs domain-wide administrative rights, and its credentials are stored where the product can read them. Compromise the backup server and you inherit the domain, with no human identity attached to the actions.",
@@ -168,50 +324,158 @@
         "id": "dh-003",
         "interaction": "spot-diff",
         "difficulty": "medium",
-        "tags": ["kubernetes", "container-escape"],
+        "tags": [
+          "kubernetes",
+          "container-escape"
+        ],
         "prompt": {
           "instruction": "Which change introduces risk?",
           "bonusInstruction": "How severe is it?"
         },
         "artifact": {
           "renderer": "code-pane",
-          "flavor": "yaml",
+          "flavor": "kubernetes",
           "payload": {
             "title": "payments-api · deployment.yaml",
             "leftLabel": "Known good — v2.4.1",
             "rightLabel": "Current — v2.4.3",
             "left": [
-              { "id": "l1", "text": "spec:" },
-              { "id": "l2", "text": "replicas: 3", "depth": 1 },
-              { "id": "l3", "text": "containers:", "depth": 1 },
-              { "id": "l4", "text": "- name: payments-api", "depth": 2 },
-              { "id": "l5", "text": "image: contoso/payments:2.4.1", "depth": 3 },
-              { "id": "l6", "text": "securityContext:", "depth": 3 },
-              { "id": "l7", "text": "privileged: false", "depth": 4 },
-              { "id": "l8", "text": "runAsNonRoot: true", "depth": 4 },
-              { "id": "l9", "text": "readOnlyRootFilesystem: true", "depth": 4 }
+              {
+                "id": "l1",
+                "text": "spec:"
+              },
+              {
+                "id": "l2",
+                "text": "replicas: 3",
+                "depth": 1
+              },
+              {
+                "id": "l3",
+                "text": "containers:",
+                "depth": 1
+              },
+              {
+                "id": "l4",
+                "text": "- name: payments-api",
+                "depth": 2
+              },
+              {
+                "id": "l5",
+                "text": "image: contoso/payments:2.4.1",
+                "depth": 3
+              },
+              {
+                "id": "l6",
+                "text": "securityContext:",
+                "depth": 3
+              },
+              {
+                "id": "l7",
+                "text": "privileged: false",
+                "depth": 4
+              },
+              {
+                "id": "l8",
+                "text": "runAsNonRoot: true",
+                "depth": 4
+              },
+              {
+                "id": "l9",
+                "text": "readOnlyRootFilesystem: true",
+                "depth": 4
+              }
             ],
             "right": [
-              { "id": "r1", "text": "spec:" },
-              { "id": "r2", "text": "replicas: 6", "depth": 1 },
-              { "id": "r3", "text": "containers:", "depth": 1 },
-              { "id": "r4", "text": "- name: payments-api", "depth": 2 },
-              { "id": "r5", "text": "image: contoso/payments:2.4.3", "depth": 3 },
-              { "id": "r6", "text": "securityContext:", "depth": 3 },
-              { "id": "r7", "text": "privileged: true", "depth": 4 },
-              { "id": "r8", "text": "runAsNonRoot: true", "depth": 4 },
-              { "id": "r9", "text": "readOnlyRootFilesystem: false", "depth": 4 }
+              {
+                "id": "r1",
+                "text": "spec:"
+              },
+              {
+                "id": "r2",
+                "text": "replicas: 6",
+                "depth": 1
+              },
+              {
+                "id": "r3",
+                "text": "containers:",
+                "depth": 1
+              },
+              {
+                "id": "r4",
+                "text": "- name: payments-api",
+                "depth": 2
+              },
+              {
+                "id": "r5",
+                "text": "image: contoso/payments:2.4.3",
+                "depth": 3
+              },
+              {
+                "id": "r6",
+                "text": "securityContext:",
+                "depth": 3
+              },
+              {
+                "id": "r7",
+                "text": "privileged: true",
+                "depth": 4
+              },
+              {
+                "id": "r8",
+                "text": "runAsNonRoot: true",
+                "depth": 4
+              },
+              {
+                "id": "r9",
+                "text": "readOnlyRootFilesystem: false",
+                "depth": 4
+              }
             ],
             "diffs": [
-              { "lineId": "r2", "kind": "changed", "risky": false, "why": "Scaled from 3 to 6 replicas. Capacity change." },
-              { "lineId": "r5", "kind": "changed", "risky": false, "why": "Image bumped 2.4.1 → 2.4.3. Normal release." },
-              { "lineId": "r7", "kind": "changed", "risky": true, "severity": "high", "why": "privileged: true gives the container full access to host devices and effectively removes the boundary between it and the node." },
-              { "lineId": "r9", "kind": "changed", "risky": false, "why": "Writable root filesystem weakens hardening, but on its own is a hygiene issue rather than an escape path." }
+              {
+                "lineId": "r2",
+                "kind": "changed",
+                "risky": false,
+                "why": "Scaled from 3 to 6 replicas. Capacity change."
+              },
+              {
+                "lineId": "r5",
+                "kind": "changed",
+                "risky": false,
+                "why": "Image bumped 2.4.1 → 2.4.3. Normal release."
+              },
+              {
+                "lineId": "r7",
+                "kind": "changed",
+                "risky": true,
+                "severity": "high",
+                "why": "privileged: true gives the container full access to host devices and effectively removes the boundary between it and the node."
+              },
+              {
+                "lineId": "r9",
+                "kind": "changed",
+                "risky": false,
+                "why": "Writable root filesystem weakens hardening, but on its own is a hygiene issue rather than an escape path."
+              }
             ]
           }
         },
-        "answer": { "primary": { "lineIds": ["r7"] }, "bonus": ["high"] },
-        "bonusOptions": ["low", "medium", "high", "critical"],
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r7"
+            ]
+          },
+          "bonus": [
+            "high"
+          ]
+        },
+        "bonusOptions": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
         "explanation": {
           "headline": "privileged: true removes the container boundary",
           "detail": "A privileged container can access host devices, load kernel modules, and in practice reach the node and everything else scheduled on it. On a payments workload that turns one application compromise into a cluster compromise.",
@@ -227,7 +491,11 @@
         "id": "dh-004",
         "interaction": "spot-diff",
         "difficulty": "medium",
-        "tags": ["aws", "s3", "public-bucket"],
+        "tags": [
+          "aws",
+          "s3",
+          "public-bucket"
+        ],
         "prompt": {
           "instruction": "Which change introduces risk?",
           "bonusInstruction": "How severe is it?"
@@ -240,33 +508,118 @@
             "leftLabel": "Known good",
             "rightLabel": "Current",
             "left": [
-              { "id": "l1", "text": "{" },
-              { "id": "l2", "text": "\"Sid\": \"AllowFinanceRead\",", "depth": 1 },
-              { "id": "l3", "text": "\"Effect\": \"Allow\",", "depth": 1 },
-              { "id": "l4", "text": "\"Principal\": {\"AWS\": \"arn:aws:iam::4471:role/finance-reader\"},", "depth": 1 },
-              { "id": "l5", "text": "\"Action\": [\"s3:GetObject\"],", "depth": 1 },
-              { "id": "l6", "text": "\"Resource\": \"arn:aws:s3:::contoso-customer-exports/*\",", "depth": 1 },
-              { "id": "l7", "text": "\"Condition\": {\"IpAddress\": {\"aws:SourceIp\": \"52.14.0.0/16\"}}", "depth": 1 },
-              { "id": "l8", "text": "}" }
+              {
+                "id": "l1",
+                "text": "{"
+              },
+              {
+                "id": "l2",
+                "text": "\"Sid\": \"AllowFinanceRead\",",
+                "depth": 1
+              },
+              {
+                "id": "l3",
+                "text": "\"Effect\": \"Allow\",",
+                "depth": 1
+              },
+              {
+                "id": "l4",
+                "text": "\"Principal\": {\"AWS\": \"arn:aws:iam::4471:role/finance-reader\"},",
+                "depth": 1
+              },
+              {
+                "id": "l5",
+                "text": "\"Action\": [\"s3:GetObject\"],",
+                "depth": 1
+              },
+              {
+                "id": "l6",
+                "text": "\"Resource\": \"arn:aws:s3:::contoso-customer-exports/*\",",
+                "depth": 1
+              },
+              {
+                "id": "l7",
+                "text": "\"Condition\": {\"IpAddress\": {\"aws:SourceIp\": \"52.14.0.0/16\"}}",
+                "depth": 1
+              },
+              {
+                "id": "l8",
+                "text": "}"
+              }
             ],
             "right": [
-              { "id": "r1", "text": "{" },
-              { "id": "r2", "text": "\"Sid\": \"AllowFinanceRead\",", "depth": 1 },
-              { "id": "r3", "text": "\"Effect\": \"Allow\",", "depth": 1 },
-              { "id": "r4", "text": "\"Principal\": \"*\",", "depth": 1 },
-              { "id": "r5", "text": "\"Action\": [\"s3:GetObject\", \"s3:ListBucket\"],", "depth": 1 },
-              { "id": "r6", "text": "\"Resource\": \"arn:aws:s3:::contoso-customer-exports/*\",", "depth": 1 },
-              { "id": "r7", "text": "\"Condition\": {\"IpAddress\": {\"aws:SourceIp\": \"52.14.0.0/16\"}}", "depth": 1 },
-              { "id": "r8", "text": "}" }
+              {
+                "id": "r1",
+                "text": "{"
+              },
+              {
+                "id": "r2",
+                "text": "\"Sid\": \"AllowFinanceRead\",",
+                "depth": 1
+              },
+              {
+                "id": "r3",
+                "text": "\"Effect\": \"Allow\",",
+                "depth": 1
+              },
+              {
+                "id": "r4",
+                "text": "\"Principal\": \"*\",",
+                "depth": 1
+              },
+              {
+                "id": "r5",
+                "text": "\"Action\": [\"s3:GetObject\", \"s3:ListBucket\"],",
+                "depth": 1
+              },
+              {
+                "id": "r6",
+                "text": "\"Resource\": \"arn:aws:s3:::contoso-customer-exports/*\",",
+                "depth": 1
+              },
+              {
+                "id": "r7",
+                "text": "\"Condition\": {\"IpAddress\": {\"aws:SourceIp\": \"52.14.0.0/16\"}}",
+                "depth": 1
+              },
+              {
+                "id": "r8",
+                "text": "}"
+              }
             ],
             "diffs": [
-              { "lineId": "r4", "kind": "changed", "risky": true, "severity": "critical", "why": "Principal \"*\" makes the policy apply to everyone on the internet, not just the finance role." },
-              { "lineId": "r5", "kind": "changed", "risky": false, "why": "ListBucket added alongside GetObject. Broader, but meaningless without a principal that shouldn't be there." }
+              {
+                "lineId": "r4",
+                "kind": "changed",
+                "risky": true,
+                "severity": "critical",
+                "why": "Principal \"*\" makes the policy apply to everyone on the internet, not just the finance role."
+              },
+              {
+                "lineId": "r5",
+                "kind": "changed",
+                "risky": false,
+                "why": "ListBucket added alongside GetObject. Broader, but meaningless without a principal that shouldn't be there."
+              }
             ]
           }
         },
-        "answer": { "primary": { "lineIds": ["r4"] }, "bonus": ["critical"] },
-        "bonusOptions": ["low", "medium", "high", "critical"],
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r4"
+            ]
+          },
+          "bonus": [
+            "critical"
+          ]
+        },
+        "bonusOptions": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
         "explanation": {
           "headline": "Principal \"*\" on a bucket of customer exports",
           "detail": "The IP condition still applies, so this isn't quite world-readable — but the identity boundary is gone, and anyone who can route from that range now reads customer data. Adding ListBucket alongside it means they can enumerate rather than guess.",
@@ -282,7 +635,11 @@
         "id": "dh-005",
         "interaction": "spot-diff",
         "difficulty": "hard",
-        "tags": ["fim", "integrity", "persistence"],
+        "tags": [
+          "fim",
+          "integrity",
+          "persistence"
+        ],
         "prompt": {
           "instruction": "Which change introduces risk?",
           "bonusInstruction": "How severe is it?"
@@ -294,28 +651,88 @@
             "leftLabel": "Baseline — 01 Oct",
             "rightLabel": "Scan — 31 Oct",
             "left": [
-              { "id": "l1", "text": "/usr/sbin/sshd | 9f2a41c7b8e03d5a6c19f47b2e8d0a3c5871be94f26ad0c3e7159b428da6f0c1" },
-              { "id": "l2", "text": "/etc/nginx/nginx.conf | 3b7e19d0af52c6841e93b70d5fa2c8e60419bd73ae06f8f2c60d94ba17e35c1d2" },
-              { "id": "l3", "text": "/var/log/nginx/access.log | 71c93ea4d08b527f6139ae820cd4b7f0a53e9106da2c47b85f01e9d3ba6c7f42" },
-              { "id": "l4", "text": "/usr/lib/systemd/system/nginx.service | c40f81b25e6d9a37fb018c72d5e94a601b3f8ad72c095e64b18da37f0c92e5b8" },
-              { "id": "l5", "text": "/etc/ssl/certs/contoso.crt | 5d8b02fa7c3e9146b07d25ea9f31c840b76e5d0a293fc817b45e0da62c39f7a1" }
+              {
+                "id": "l1",
+                "text": "/usr/sbin/sshd | 9f2a41c7b8e03d5a6c19f47b2e8d0a3c5871be94f26ad0c3e7159b428da6f0c1"
+              },
+              {
+                "id": "l2",
+                "text": "/etc/nginx/nginx.conf | 3b7e19d0af52c6841e93b70d5fa2c8e60419bd73ae06f8f2c60d94ba17e35c1d2"
+              },
+              {
+                "id": "l3",
+                "text": "/var/log/nginx/access.log | 71c93ea4d08b527f6139ae820cd4b7f0a53e9106da2c47b85f01e9d3ba6c7f42"
+              },
+              {
+                "id": "l4",
+                "text": "/usr/lib/systemd/system/nginx.service | c40f81b25e6d9a37fb018c72d5e94a601b3f8ad72c095e64b18da37f0c92e5b8"
+              },
+              {
+                "id": "l5",
+                "text": "/etc/ssl/certs/contoso.crt | 5d8b02fa7c3e9146b07d25ea9f31c840b76e5d0a293fc817b45e0da62c39f7a1"
+              }
             ],
             "right": [
-              { "id": "r1", "text": "/usr/sbin/sshd | 2c74e0a91fb385d6027ac4913e5b8f2064d17ae90c3b256f81da4079e2c8b613" },
-              { "id": "r2", "text": "/etc/nginx/nginx.conf | 8a41c05e7b29d3f6014ae8c25db307f9e26b41ad570c9832fb6e04da19c7b5e3" },
-              { "id": "r3", "text": "/var/log/nginx/access.log | e04a71bd32c895f61748ae0d29b3c5f7016dae82b40c9137e5d206ba81c4f39e" },
-              { "id": "r4", "text": "/usr/lib/systemd/system/nginx.service | c40f81b25e6d9a37fb018c72d5e94a601b3f8ad72c095e64b18da37f0c92e5b8" },
-              { "id": "r5", "text": "/etc/ssl/certs/contoso.crt | 5d8b02fa7c3e9146b07d25ea9f31c840b76e5d0a293fc817b45e0da62c39f7a1" }
+              {
+                "id": "r1",
+                "text": "/usr/sbin/sshd | 2c74e0a91fb385d6027ac4913e5b8f2064d17ae90c3b256f81da4079e2c8b613"
+              },
+              {
+                "id": "r2",
+                "text": "/etc/nginx/nginx.conf | 8a41c05e7b29d3f6014ae8c25db307f9e26b41ad570c9832fb6e04da19c7b5e3"
+              },
+              {
+                "id": "r3",
+                "text": "/var/log/nginx/access.log | e04a71bd32c895f61748ae0d29b3c5f7016dae82b40c9137e5d206ba81c4f39e"
+              },
+              {
+                "id": "r4",
+                "text": "/usr/lib/systemd/system/nginx.service | c40f81b25e6d9a37fb018c72d5e94a601b3f8ad72c095e64b18da37f0c92e5b8"
+              },
+              {
+                "id": "r5",
+                "text": "/etc/ssl/certs/contoso.crt | 5d8b02fa7c3e9146b07d25ea9f31c840b76e5d0a293fc817b45e0da62c39f7a1"
+              }
             ],
             "diffs": [
-              { "lineId": "r1", "kind": "changed", "risky": true, "severity": "critical", "why": "The SSH daemon binary itself changed with no package update in the change record. A modified sshd is a classic credential-harvesting backdoor." },
-              { "lineId": "r2", "kind": "changed", "risky": false, "why": "nginx.conf changed — expected, there was an approved vhost change on 22 Oct." },
-              { "lineId": "r3", "kind": "changed", "risky": false, "why": "An access log changing hash is the log doing its job." }
+              {
+                "lineId": "r1",
+                "kind": "changed",
+                "risky": true,
+                "severity": "critical",
+                "why": "The SSH daemon binary itself changed with no package update in the change record. A modified sshd is a classic credential-harvesting backdoor."
+              },
+              {
+                "lineId": "r2",
+                "kind": "changed",
+                "risky": false,
+                "why": "nginx.conf changed — expected, there was an approved vhost change on 22 Oct."
+              },
+              {
+                "lineId": "r3",
+                "kind": "changed",
+                "risky": false,
+                "why": "An access log changing hash is the log doing its job."
+              }
             ]
           }
         },
-        "answer": { "primary": { "lineIds": ["r1"] }, "bonus": ["critical"] },
-        "bonusOptions": ["low", "medium", "high", "critical"],
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r1"
+            ]
+          },
+          "bonus": [
+            "critical"
+          ]
+        },
+        "bonusOptions": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
         "explanation": {
           "headline": "The sshd binary changed and nothing explains why",
           "detail": "A log file's hash changing is normal. A config changing against an approved ticket is normal. A system binary changing with no corresponding package update is how a trojanised sshd that logs every password looks in a FIM report.",
@@ -324,6 +741,389 @@
             "No package update in the change record for that window",
             "The nginx config change maps to an approved ticket",
             "The access log is expected to change on every request"
+          ]
+        }
+      },
+      {
+        "id": "dh-006",
+        "interaction": "spot-diff",
+        "difficulty": "medium",
+        "tags": [
+          "nginx",
+          "directory-listing"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "How severe is it?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "nginx",
+          "payload": {
+            "title": "web-prod-04 · /etc/nginx/sites-enabled/api",
+            "leftLabel": "Known good — 12 Oct",
+            "rightLabel": "Current — 31 Oct",
+            "left": [
+              {
+                "id": "l1",
+                "text": "server {"
+              },
+              {
+                "id": "l2",
+                "text": "listen 443 ssl;",
+                "depth": 1
+              },
+              {
+                "id": "l3",
+                "text": "root /srv/api/public;",
+                "depth": 1
+              },
+              {
+                "id": "l4",
+                "text": "autoindex off;",
+                "depth": 1
+              },
+              {
+                "id": "l5",
+                "text": "server_tokens off;",
+                "depth": 1
+              },
+              {
+                "id": "l6",
+                "text": "# reviewed 2026-10-12",
+                "depth": 1
+              },
+              {
+                "id": "l7",
+                "text": "}"
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "server {"
+              },
+              {
+                "id": "r2",
+                "text": "listen 443 ssl;",
+                "depth": 1
+              },
+              {
+                "id": "r3",
+                "text": "root /srv/api/public;",
+                "depth": 1
+              },
+              {
+                "id": "r4",
+                "text": "autoindex on;",
+                "depth": 1
+              },
+              {
+                "id": "r5",
+                "text": "server_tokens off;",
+                "depth": 1
+              },
+              {
+                "id": "r6",
+                "text": "# reviewed 2026-10-30 - debugging upload issue",
+                "depth": 1
+              },
+              {
+                "id": "r7",
+                "text": "}"
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r4",
+                "kind": "changed",
+                "risky": true,
+                "severity": "high",
+                "why": "Directory listing is now on, so anything under the web root can be enumerated and downloaded without knowing its name."
+              },
+              {
+                "lineId": "r6",
+                "kind": "changed",
+                "risky": false,
+                "why": "Review comment updated with a note about the debugging session."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r4"
+            ]
+          },
+          "bonus": [
+            "high"
+          ]
+        },
+        "bonusOptions": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
+        "explanation": {
+          "headline": "autoindex on turns the web root into a file browser",
+          "detail": "With directory listing enabled, anyone can walk /srv/api/public and download whatever is there — backups, exports, stray .env files. The comment shows it was switched on to debug an upload issue and never switched back, which is how most drift happens.",
+          "indicators": [
+            "autoindex off → on exposes the whole web root",
+            "No authentication sits in front of the listing",
+            "The comment documents a temporary change nobody reverted",
+            "server_tokens is still off — that part was untouched"
+          ]
+        }
+      },
+      {
+        "id": "dh-007",
+        "interaction": "spot-diff",
+        "difficulty": "medium",
+        "tags": [
+          "windows",
+          "registry",
+          "defender"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "How severe is it?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "registry",
+          "payload": {
+            "title": "WKS-2291 · exported hive fragment",
+            "leftLabel": "Gold image",
+            "rightLabel": "Current",
+            "left": [
+              {
+                "id": "l1",
+                "text": "[HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender]"
+              },
+              {
+                "id": "l2",
+                "text": "\"DisableAntiSpyware\"=dword:00000000"
+              },
+              {
+                "id": "l3",
+                "text": "[HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa]"
+              },
+              {
+                "id": "l4",
+                "text": "\"RunAsPPL\"=dword:00000001"
+              },
+              {
+                "id": "l5",
+                "text": "[HKCU\\Control Panel\\Desktop]"
+              },
+              {
+                "id": "l6",
+                "text": "\"MenuShowDelay\"=\"400\""
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "[HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender]"
+              },
+              {
+                "id": "r2",
+                "text": "\"DisableAntiSpyware\"=dword:00000001"
+              },
+              {
+                "id": "r3",
+                "text": "[HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa]"
+              },
+              {
+                "id": "r4",
+                "text": "\"RunAsPPL\"=dword:00000001"
+              },
+              {
+                "id": "r5",
+                "text": "[HKCU\\Control Panel\\Desktop]"
+              },
+              {
+                "id": "r6",
+                "text": "\"MenuShowDelay\"=\"0\""
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r2",
+                "kind": "changed",
+                "risky": true,
+                "severity": "critical",
+                "why": "Defender real-time protection is disabled by policy on a production workstation."
+              },
+              {
+                "lineId": "r6",
+                "kind": "changed",
+                "risky": false,
+                "why": "A user shortened their menu animation delay. Cosmetic preference."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r2"
+            ]
+          },
+          "bonus": [
+            "critical"
+          ]
+        },
+        "bonusOptions": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
+        "explanation": {
+          "headline": "Defender switched off by policy",
+          "detail": "DisableAntiSpyware flipping to 1 turns off endpoint protection at the policy level, which survives reboots and is not obvious to the user. Disabling AV is one of the first things an intruder does after landing, so this is either the cause of an incident or the evidence of one.",
+          "indicators": [
+            "DisableAntiSpyware 0 → 1 disables Defender by policy",
+            "Applied under HKLM\\Policies, so it outlasts a reboot",
+            "RunAsPPL is untouched — only the AV control moved",
+            "The other change is a desktop animation preference"
+          ]
+        }
+      },
+      {
+        "id": "dh-008",
+        "interaction": "spot-diff",
+        "difficulty": "hard",
+        "tags": [
+          "json",
+          "oidc",
+          "token-validation"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "How severe is it?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "json",
+          "payload": {
+            "title": "auth-service · appsettings.Production.json",
+            "leftLabel": "Known good — v3.8",
+            "rightLabel": "Current — v3.9",
+            "left": [
+              {
+                "id": "l1",
+                "text": "\"Jwt\": {"
+              },
+              {
+                "id": "l2",
+                "text": "\"Authority\": \"https://login.contoso.com\",",
+                "depth": 1
+              },
+              {
+                "id": "l3",
+                "text": "\"ValidateIssuer\": true,",
+                "depth": 1
+              },
+              {
+                "id": "l4",
+                "text": "\"ValidateAudience\": true,",
+                "depth": 1
+              },
+              {
+                "id": "l5",
+                "text": "\"ValidateLifetime\": true,",
+                "depth": 1
+              },
+              {
+                "id": "l6",
+                "text": "\"ClockSkewSeconds\": 300",
+                "depth": 1
+              },
+              {
+                "id": "l7",
+                "text": "}"
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "\"Jwt\": {"
+              },
+              {
+                "id": "r2",
+                "text": "\"Authority\": \"https://login.contoso.com\",",
+                "depth": 1
+              },
+              {
+                "id": "r3",
+                "text": "\"ValidateIssuer\": false,",
+                "depth": 1
+              },
+              {
+                "id": "r4",
+                "text": "\"ValidateAudience\": true,",
+                "depth": 1
+              },
+              {
+                "id": "r5",
+                "text": "\"ValidateLifetime\": true,",
+                "depth": 1
+              },
+              {
+                "id": "r6",
+                "text": "\"ClockSkewSeconds\": 60",
+                "depth": 1
+              },
+              {
+                "id": "r7",
+                "text": "}"
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r3",
+                "kind": "changed",
+                "risky": true,
+                "severity": "critical",
+                "why": "The service no longer checks who issued a token, so a token minted by any issuer is accepted."
+              },
+              {
+                "lineId": "r6",
+                "kind": "changed",
+                "risky": false,
+                "why": "Clock skew tolerance tightened from 5 minutes to 1. Slightly stricter, not weaker."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r3"
+            ]
+          },
+          "bonus": [
+            "critical"
+          ]
+        },
+        "bonusOptions": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
+        "explanation": {
+          "headline": "The service stopped checking who signed the token",
+          "detail": "With ValidateIssuer off, a token signed by any issuer the service can resolve is accepted as if it came from Contoso. Audience and lifetime checks are still on, which is exactly what makes this hard to spot — the config looks mostly intact, and the one flag that matters is the one that moved.",
+          "indicators": [
+            "ValidateIssuer true → false removes the trust anchor",
+            "The remaining validations do not compensate for it",
+            "Tightening ClockSkew is a red herring — that change is stricter",
+            "Authority is unchanged, so nothing else looks wrong"
           ]
         }
       }

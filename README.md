@@ -63,6 +63,10 @@ Note the `#`. Routing is hash-based so the app also works from `file://`, which 
 
 Edits save to `localStorage` on that machine only — the deployed content can't be changed from the client. Whenever a machine is running edited content, an orange banner says so on every screen, with one-click **Revert**. **Download JSON** produces a committable pack so a good edit can become real for every booth.
 
+## Artifact gallery
+
+`#/gallery` renders every artifact renderer with a sample payload — the fastest way to check nothing broke, and the closest thing to payload-shape documentation for content authors (`app/components/gallery-samples.ts`). It flags any renderer that has no sample.
+
 ## Architecture in one paragraph
 
 A round is the join of two registries. **Interactions** (`app/interactions/`) decide how the player answers and own all grading — there are four. **Artifacts** (`app/artifacts/`) decide what the thing looks like and know nothing about answers, so the same `EmailView` serves both Gone Phishing and Sensitive Situation. Adding a communication format, document type, or config syntax is one file plus one registry line, and it works with every existing interaction immediately. The session itself is a pure `useReducer` in `lib/engine/session.ts` with no DOM dependency, which is why the whole game loop is unit-testable.
@@ -70,7 +74,8 @@ A round is the join of two registries. **Interactions** (`app/interactions/`) de
 ```
 lib/engine/     types · schema · loader · session · scoring · grading · storage
 app/interactions/   verdict · classify · spot-diff · multiple-choice
-app/artifacts/      comms/ · docs/ · config/
+app/artifacts/      comms/ (7) · docs/ (9) · config/ (3)
+lib/qr.ts           dependency-free QR encoder for the quishing rounds
 content/            the JSON packs
 ```
 

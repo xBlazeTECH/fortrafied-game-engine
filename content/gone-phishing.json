@@ -3,7 +3,7 @@
   "pack": {
     "id": "gone-phishing",
     "name": "Gone Phishing",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "author": "Fortrafied",
     "updated": "2026-07-31",
     "description": "Spot the phish before the clock runs out."
@@ -21,7 +21,7 @@
     "accent": "#4fc3f7",
     "rules": {
       "mode": "fixed-rounds",
-      "roundCount": 5,
+      "roundCount": 6,
       "shuffleRounds": true,
       "shuffleOptions": false,
       "difficultyRamp": true
@@ -33,10 +33,24 @@
     },
     "scoring": {
       "basePoints": 100,
-      "difficultyMultiplier": { "easy": 1, "medium": 1.25, "hard": 1.5 },
-      "speedBonus": { "maxBonus": 50 },
-      "streak": { "enabled": true, "bonusPerStep": 0.1, "maxMultiplier": 2 },
-      "penalty": { "wrong": 0, "timeout": 0, "hint": 25 },
+      "difficultyMultiplier": {
+        "easy": 1,
+        "medium": 1.25,
+        "hard": 1.5
+      },
+      "speedBonus": {
+        "maxBonus": 50
+      },
+      "streak": {
+        "enabled": true,
+        "bonusPerStep": 0.1,
+        "maxMultiplier": 2
+      },
+      "penalty": {
+        "wrong": 0,
+        "timeout": 0,
+        "hint": 25
+      },
       "floorAtZero": true
     },
     "bonus": {
@@ -56,20 +70,96 @@
     },
     "vocabulary": {
       "indicators": [
-        { "id": "spoofed-sender", "label": "Spoofed Sender", "description": "The display name claims an identity the address doesn't support." },
-        { "id": "lookalike-domain", "label": "Lookalike Domain", "description": "A domain built to be mistaken for a trusted brand at a glance." },
-        { "id": "urgent-language", "label": "Urgent Language", "description": "Manufactured time pressure, designed to short-circuit judgment." },
-        { "id": "unexpected-attachment", "label": "Unexpected Attachment", "description": "A file you didn't ask for, often in a format that can execute." },
-        { "id": "credential-request", "label": "Credential Request", "description": "Any path that ends in you typing a password." },
-        { "id": "shortened-url", "label": "Shortened URL", "description": "A redirector that hides the real destination." },
-        { "id": "qr-code-lure", "label": "QR Code Lure", "description": "A code that moves the attack to a device with weaker controls." },
-        { "id": "mfa-fatigue", "label": "MFA Fatigue", "description": "Repeated push prompts, betting you'll approve one to make it stop." },
-        { "id": "link-mismatch", "label": "Link Mismatch", "description": "The visible text and the actual destination disagree." },
-        { "id": "unusual-payment-request", "label": "Unusual Payment Request", "description": "A transfer or detail change that bypasses normal process." },
-        { "id": "reply-to-mismatch", "label": "Reply-To Mismatch", "description": "Replies would go somewhere other than the apparent sender." },
-        { "id": "generic-greeting", "label": "Generic Greeting", "description": "No personalisation, because the message went to thousands." },
-        { "id": "auth-failure", "label": "Failed Authentication", "description": "SPF, DKIM, or DMARC did not pass for the claimed domain." },
-        { "id": "unknown-sender-number", "label": "Unknown Sender Number", "description": "A personal mobile number impersonating a business channel." }
+        {
+          "id": "spoofed-sender",
+          "label": "Spoofed Sender",
+          "description": "The display name claims an identity the address doesn't support."
+        },
+        {
+          "id": "lookalike-domain",
+          "label": "Lookalike Domain",
+          "description": "A domain built to be mistaken for a trusted brand at a glance."
+        },
+        {
+          "id": "urgent-language",
+          "label": "Urgent Language",
+          "description": "Manufactured time pressure, designed to short-circuit judgment."
+        },
+        {
+          "id": "unexpected-attachment",
+          "label": "Unexpected Attachment",
+          "description": "A file you didn't ask for, often in a format that can execute."
+        },
+        {
+          "id": "credential-request",
+          "label": "Credential Request",
+          "description": "Any path that ends in you typing a password."
+        },
+        {
+          "id": "shortened-url",
+          "label": "Shortened URL",
+          "description": "A redirector that hides the real destination."
+        },
+        {
+          "id": "qr-code-lure",
+          "label": "QR Code Lure",
+          "description": "A code that moves the attack to a device with weaker controls."
+        },
+        {
+          "id": "mfa-fatigue",
+          "label": "MFA Fatigue",
+          "description": "Repeated push prompts, betting you'll approve one to make it stop."
+        },
+        {
+          "id": "link-mismatch",
+          "label": "Link Mismatch",
+          "description": "The visible text and the actual destination disagree."
+        },
+        {
+          "id": "unusual-payment-request",
+          "label": "Unusual Payment Request",
+          "description": "A transfer or detail change that bypasses normal process."
+        },
+        {
+          "id": "reply-to-mismatch",
+          "label": "Reply-To Mismatch",
+          "description": "Replies would go somewhere other than the apparent sender."
+        },
+        {
+          "id": "generic-greeting",
+          "label": "Generic Greeting",
+          "description": "No personalisation, because the message went to thousands."
+        },
+        {
+          "id": "auth-failure",
+          "label": "Failed Authentication",
+          "description": "SPF, DKIM, or DMARC did not pass for the claimed domain."
+        },
+        {
+          "id": "unknown-sender-number",
+          "label": "Unknown Sender Number",
+          "description": "A personal mobile number impersonating a business channel."
+        },
+        {
+          "id": "callback-request",
+          "label": "Callback Request",
+          "description": "Asks you to phone a number the message itself supplies."
+        },
+        {
+          "id": "new-thin-account",
+          "label": "New / Thin Account",
+          "description": "Recently created, few connections, little history."
+        },
+        {
+          "id": "macro-attachment",
+          "label": "Macro-Enabled Attachment",
+          "description": "A document format that can execute code on open."
+        },
+        {
+          "id": "too-good-to-be-true",
+          "label": "Too Good To Be True",
+          "description": "An offer calibrated to make you stop checking."
+        }
       ]
     },
     "rounds": [
@@ -77,7 +167,10 @@
         "id": "gp-001",
         "interaction": "verdict",
         "difficulty": "easy",
-        "tags": ["credential-phish", "m365"],
+        "tags": [
+          "credential-phish",
+          "m365"
+        ],
         "prompt": {
           "instruction": "Phish or legit?",
           "bonusInstruction": "Which tells did you spot?"
@@ -105,18 +198,48 @@
           },
           "metadata": {
             "properties": [
-              { "label": "Return-Path", "value": "bounce@mail-relay-77.ru", "suspect": true },
-              { "label": "Reply-To", "value": "security-desk@ms-365-secure.co", "suspect": true },
-              { "label": "SPF", "value": "fail (sender IP 45.9.148.62 not permitted)", "suspect": true },
-              { "label": "DKIM", "value": "none", "suspect": true },
-              { "label": "DMARC", "value": "fail (p=reject)", "suspect": true },
-              { "label": "X-Mailer", "value": "PHPMailer 6.8.0", "suspect": true }
+              {
+                "label": "Return-Path",
+                "value": "bounce@mail-relay-77.ru",
+                "suspect": true
+              },
+              {
+                "label": "Reply-To",
+                "value": "security-desk@ms-365-secure.co",
+                "suspect": true
+              },
+              {
+                "label": "SPF",
+                "value": "fail (sender IP 45.9.148.62 not permitted)",
+                "suspect": true
+              },
+              {
+                "label": "DKIM",
+                "value": "none",
+                "suspect": true
+              },
+              {
+                "label": "DMARC",
+                "value": "fail (p=reject)",
+                "suspect": true
+              },
+              {
+                "label": "X-Mailer",
+                "value": "PHPMailer 6.8.0",
+                "suspect": true
+              }
             ]
           }
         },
         "answer": {
           "primary": "suspicious",
-          "bonus": ["lookalike-domain", "urgent-language", "credential-request", "generic-greeting", "auth-failure"]
+          "bonus": [
+            "lookalike-domain",
+            "urgent-language",
+            "credential-request",
+            "generic-greeting",
+            "auth-failure"
+          ]
         },
         "bonusOptions": [
           "lookalike-domain",
@@ -145,7 +268,10 @@
         "id": "gp-002",
         "interaction": "verdict",
         "difficulty": "easy",
-        "tags": ["legitimate", "security-alert"],
+        "tags": [
+          "legitimate",
+          "security-alert"
+        ],
         "prompt": {
           "instruction": "Phish or legit?"
         },
@@ -167,10 +293,22 @@
           },
           "metadata": {
             "properties": [
-              { "label": "Return-Path", "value": "account-security-noreply@accountprotection.microsoft.com" },
-              { "label": "SPF", "value": "pass (accountprotection.microsoft.com)" },
-              { "label": "DKIM", "value": "pass (d=accountprotection.microsoft.com)" },
-              { "label": "DMARC", "value": "pass" }
+              {
+                "label": "Return-Path",
+                "value": "account-security-noreply@accountprotection.microsoft.com"
+              },
+              {
+                "label": "SPF",
+                "value": "pass (accountprotection.microsoft.com)"
+              },
+              {
+                "label": "DKIM",
+                "value": "pass (d=accountprotection.microsoft.com)"
+              },
+              {
+                "label": "DMARC",
+                "value": "pass"
+              }
             ]
           }
         },
@@ -193,7 +331,10 @@
         "id": "gp-003",
         "interaction": "verdict",
         "difficulty": "medium",
-        "tags": ["smishing", "delivery"],
+        "tags": [
+          "smishing",
+          "delivery"
+        ],
         "prompt": {
           "instruction": "Phish or legit?",
           "bonusInstruction": "Which tells did you spot?"
@@ -216,7 +357,12 @@
         },
         "answer": {
           "primary": "suspicious",
-          "bonus": ["shortened-url", "urgent-language", "unknown-sender-number", "spoofed-sender"]
+          "bonus": [
+            "shortened-url",
+            "urgent-language",
+            "unknown-sender-number",
+            "spoofed-sender"
+          ]
         },
         "bonusOptions": [
           "shortened-url",
@@ -244,7 +390,10 @@
         "id": "gp-004",
         "interaction": "verdict",
         "difficulty": "medium",
-        "tags": ["mfa-fatigue", "push-bombing"],
+        "tags": [
+          "mfa-fatigue",
+          "push-bombing"
+        ],
         "prompt": {
           "instruction": "Approve this, or not?",
           "bonusInstruction": "Which tells did you spot?"
@@ -264,7 +413,10 @@
         },
         "answer": {
           "primary": "suspicious",
-          "bonus": ["mfa-fatigue", "spoofed-sender"]
+          "bonus": [
+            "mfa-fatigue",
+            "spoofed-sender"
+          ]
         },
         "bonusOptions": [
           "mfa-fatigue",
@@ -289,7 +441,11 @@
         "id": "gp-005",
         "interaction": "verdict",
         "difficulty": "hard",
-        "tags": ["legitimate", "hr", "attachment"],
+        "tags": [
+          "legitimate",
+          "hr",
+          "attachment"
+        ],
         "prompt": {
           "instruction": "Phish or legit?"
         },
@@ -307,16 +463,39 @@
             "externalBanner": false,
             "body": "Hi all,\n\nAnnual benefits enrolment closes at 17:00 on Friday. If you don't submit a form, your current elections roll over unchanged — nobody loses cover.\n\nThe form is attached, or you can complete it in Workday under Benefits > Open Enrolment. Either route works.\n\nQuestions to the People Ops channel in Teams, please — I'm off Thursday.\n\nPriya",
             "links": [],
-            "attachments": [{ "name": "Benefits-Enrolment-2026.pdf", "size": "184 KB" }]
+            "attachments": [
+              {
+                "name": "Benefits-Enrolment-2026.pdf",
+                "size": "184 KB"
+              }
+            ]
           },
           "metadata": {
             "properties": [
-              { "label": "Return-Path", "value": "priya.raman@contoso.com" },
-              { "label": "Reply-To", "value": "priya.raman@contoso.com" },
-              { "label": "SPF", "value": "pass (contoso.com internal relay)" },
-              { "label": "DKIM", "value": "pass (d=contoso.com)" },
-              { "label": "DMARC", "value": "pass" },
-              { "label": "X-MS-Exchange-Organization-AuthAs", "value": "Internal" }
+              {
+                "label": "Return-Path",
+                "value": "priya.raman@contoso.com"
+              },
+              {
+                "label": "Reply-To",
+                "value": "priya.raman@contoso.com"
+              },
+              {
+                "label": "SPF",
+                "value": "pass (contoso.com internal relay)"
+              },
+              {
+                "label": "DKIM",
+                "value": "pass (d=contoso.com)"
+              },
+              {
+                "label": "DMARC",
+                "value": "pass"
+              },
+              {
+                "label": "X-MS-Exchange-Organization-AuthAs",
+                "value": "Internal"
+              }
             ]
           }
         },
@@ -332,6 +511,322 @@
             "Missing the deadline costs nothing — that's the opposite of coercion",
             "Offers Workday as an alternative to the attachment",
             "Mentions a Teams channel and personal availability — context an attacker rarely bothers with"
+          ]
+        }
+      },
+      {
+        "id": "gp-006",
+        "interaction": "verdict",
+        "difficulty": "medium",
+        "tags": [
+          "bec",
+          "teams",
+          "payment-redirect"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "chat",
+          "chrome": "teams",
+          "payload": {
+            "channel": "finance-ops",
+            "workspace": "Contoso",
+            "messages": [
+              {
+                "author": "Marcus Webb",
+                "initials": "MW",
+                "time": "16:41",
+                "external": true,
+                "text": "Hi — covering for Dan while he's on leave. The Aldridge remittance needs to go out today and their bank details changed last week. Updated form attached. Can you process before the 17:00 cut-off?",
+                "attachment": {
+                  "name": "Aldridge-updated-remittance.pdf",
+                  "size": "96 KB"
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Participant",
+                "value": "marcus.webb@aldridge-finance.co (external tenant)",
+                "suspect": true
+              },
+              {
+                "label": "Joined chat",
+                "value": "6 minutes ago",
+                "suspect": true
+              },
+              {
+                "label": "Prior messages",
+                "value": "None",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "unusual-payment-request",
+            "urgent-language",
+            "spoofed-sender"
+          ]
+        },
+        "bonusOptions": [
+          "unusual-payment-request",
+          "urgent-language",
+          "spoofed-sender",
+          "macro-attachment",
+          "qr-code-lure",
+          "mfa-fatigue",
+          "callback-request",
+          "shortened-url"
+        ],
+        "explanation": {
+          "headline": "Bank-detail change, external tenant, deadline attached",
+          "detail": "Every element of business email compromise, moved to Teams because it bypasses the email gateway entirely. A payment-detail change requested by someone who joined the chat six minutes ago is the single highest-value fraud pattern there is.",
+          "indicators": [
+            "External tenant on a lookalike domain, not a colleague",
+            "Bank details changing is the whole objective",
+            "17:00 cut-off exists to prevent a callback to Aldridge",
+            "No message history — a real cover arrangement leaves a trail"
+          ]
+        }
+      },
+      {
+        "id": "gp-007",
+        "interaction": "verdict",
+        "difficulty": "medium",
+        "tags": [
+          "linkedin",
+          "recruitment-lure",
+          "macro"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "social",
+          "payload": {
+            "kind": "inmail",
+            "sender": {
+              "name": "Alicia Dunne",
+              "headline": "Technical Recruiter — Cloud Security | Hiring",
+              "initials": "AD",
+              "connectionDegree": "3rd",
+              "mutualConnections": 0,
+              "accountAge": "since 2026"
+            },
+            "subject": "Senior SOC Lead — £120k, fully remote, immediate start",
+            "receivedAt": "2h",
+            "body": "Hi, I came across your profile and you'd be a strong fit for a role I'm exclusively retained on.\n\nThe client won't let me name them until we speak, but the full spec is attached. Open it and tell me what you think — I have interview slots this week only.",
+            "attachment": {
+              "name": "Role_Spec_SOC_Lead.docm",
+              "size": "412 KB"
+            }
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Profile photo",
+                "value": "Reverse-image match: stock library",
+                "suspect": true
+              },
+              {
+                "label": "Employment history",
+                "value": "1 entry, no dates",
+                "suspect": true
+              },
+              {
+                "label": "Attachment type",
+                "value": ".docm — macro-enabled",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "new-thin-account",
+            "macro-attachment",
+            "too-good-to-be-true",
+            "urgent-language"
+          ]
+        },
+        "bonusOptions": [
+          "new-thin-account",
+          "macro-attachment",
+          "too-good-to-be-true",
+          "urgent-language",
+          "credential-request",
+          "qr-code-lure",
+          "callback-request",
+          "unknown-sender-number",
+          "auth-failure"
+        ],
+        "explanation": {
+          "headline": "A macro-enabled attachment is not a job spec",
+          "detail": "Recruiters send PDFs. A .docm exists to run code when you enable content. The withheld client name removes anything you could verify, and the one-week interview window stops you checking. LinkedIn is attractive precisely because it routes around every email control you own.",
+          "indicators": [
+            ".docm is macro-enabled — no recruiter needs that",
+            "Account created this year, no mutual connections, stock photo",
+            "Client deliberately unnamed, so there is nothing to verify",
+            "Salary and terms pitched to stop you asking questions"
+          ]
+        }
+      },
+      {
+        "id": "gp-008",
+        "interaction": "verdict",
+        "difficulty": "hard",
+        "tags": [
+          "quishing",
+          "qr"
+        ],
+        "prompt": {
+          "instruction": "Scan it, or not?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "qr-prompt",
+          "payload": {
+            "medium": "Sticker on the car park payment terminal",
+            "branding": "CityPark",
+            "heading": "Scan to pay",
+            "body": "Contactless terminal temporarily out of order. Scan the code to pay by phone and avoid a penalty notice.",
+            "claimedDestination": "citypark-payments.com/quickpay",
+            "payloadUrl": "https://fortrafied.com/qr-demo",
+            "footer": "Penalty charge £60 if unpaid within 24 hours."
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Sticker",
+                "value": "Adhesive label over the printed original",
+                "suspect": true
+              },
+              {
+                "label": "Encoded destination",
+                "value": "citypark-payments.net (not .com)",
+                "suspect": true
+              },
+              {
+                "label": "Terminal status",
+                "value": "Card reader responds normally",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "qr-code-lure",
+            "link-mismatch",
+            "urgent-language",
+            "lookalike-domain"
+          ]
+        },
+        "bonusOptions": [
+          "qr-code-lure",
+          "link-mismatch",
+          "urgent-language",
+          "lookalike-domain",
+          "macro-attachment",
+          "mfa-fatigue",
+          "auth-failure",
+          "callback-request",
+          "generic-greeting"
+        ],
+        "explanation": {
+          "headline": "A sticker moves the attack to a device you do not control",
+          "detail": "Quishing works because a QR hides its destination until it is too late, and because scanning moves you to a personal phone with none of the corporate protections. The printed text says .com; the code encodes .net. The terminal was never broken.",
+          "indicators": [
+            "A physical sticker applied over the original signage",
+            "Printed destination and encoded destination disagree",
+            "Penalty deadline supplies the urgency",
+            "Scanning moves you off a managed device by design"
+          ],
+          "reference": {
+            "label": "Every QR in this game is inert",
+            "url": "https://fortrafied.com/qr-demo"
+          }
+        }
+      },
+      {
+        "id": "gp-009",
+        "interaction": "verdict",
+        "difficulty": "medium",
+        "tags": [
+          "vishing",
+          "voicemail",
+          "callback"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "voicemail",
+          "payload": {
+            "from": "+44 20 7946 0821",
+            "callerName": "Withheld",
+            "mailbox": "x4471",
+            "receivedAt": "Today 11:03",
+            "duration": "0:38",
+            "confidence": "auto-transcribed, 82% confidence",
+            "transcript": "Hello, this is Karen from the Contoso IT security team. We've detected unauthorised access on your workstation and we need to verify your identity before we can lock the session down. Please call me back on this number and have your network password ready so I can confirm it's you. This is time sensitive — if I don't hear from you within the hour we'll have to disable the account."
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Caller line ID",
+                "value": "Withheld",
+                "suspect": true
+              },
+              {
+                "label": "Number",
+                "value": "Not in the Contoso directory",
+                "suspect": true
+              },
+              {
+                "label": "Service desk process",
+                "value": "Never requests passwords by phone"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "callback-request",
+            "credential-request",
+            "urgent-language"
+          ]
+        },
+        "bonusOptions": [
+          "callback-request",
+          "credential-request",
+          "urgent-language",
+          "qr-code-lure",
+          "macro-attachment",
+          "shortened-url",
+          "link-mismatch",
+          "new-thin-account"
+        ],
+        "explanation": {
+          "headline": "No service desk will ever ask you to read out your password",
+          "detail": "Vishing survives because a human voice bypasses the scepticism a written message triggers. The callback number is supplied by the attacker, so \"verifying\" by calling it back confirms nothing. The hour-long deadline is there to stop you using the number in the directory instead.",
+          "indicators": [
+            "Asks for your password directly — no legitimate process does",
+            "Callback number supplied by the caller, absent from the directory",
+            "Withheld caller ID for an supposedly internal security team",
+            "Account-disable threat manufactures the deadline"
           ]
         }
       }

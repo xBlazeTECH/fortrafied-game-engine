@@ -157,6 +157,17 @@ const clickNth = (session, selector, n) =>
     return true;
   })()`);
 
+/** Picks the middle option. For spot-diff the risky line is almost never the
+ *  first one, and the smoke test cannot know the answer — this just raises the
+ *  chance of exercising the post-correct paths. */
+const clickMiddle = (session, selector) =>
+  session.eval(`(() => {
+    const els = document.querySelectorAll(${JSON.stringify(selector)});
+    if (!els.length) return false;
+    els[Math.floor(els.length / 2)].click();
+    return true;
+  })()`);
+
 const clickLast = (session, selector) =>
   session.eval(`(() => {
     const els = document.querySelectorAll(${JSON.stringify(selector)});
@@ -206,6 +217,7 @@ async function playGame(session, gameId, title) {
   let rounds = 0;
   let sawBonus = false;
   let sawFeedback = false;
+  let sawCorrect = false;
 
   for (let i = 0; i < 12; i++) {
     if (await exists(session, '.summary')) break;
@@ -224,9 +236,9 @@ async function playGame(session, gameId, title) {
       const answered =
         (await clickNth(session, '.verdict-btn:not(:disabled)', 1)) ||
         (await clickLast(session, '.classify-btn:not(:disabled)')) ||
-        (await clickFirst(session, '.code-line.is-selectable')) ||
-        (await clickFirst(session, '.table-row.is-selectable')) ||
-        (await clickFirst(session, '.hash-row.is-selectable')) ||
+        (await clickMiddle(session, '.code-line.is-selectable')) ||
+        (await clickMiddle(session, '.table-row.is-selectable')) ||
+        (await clickMiddle(session, '.hash-row.is-selectable')) ||
         (await clickFirst(session, '.mc-btn:not(:disabled)'));
 
       if (answered) {
@@ -245,6 +257,7 @@ async function playGame(session, gameId, title) {
 
     if (await exists(session, '.feedback')) {
       sawFeedback = true;
+      if (await exists(session, '.feedback-correct')) sawCorrect = true;
       await session.shot(`${gameId}-feedback-${rounds}`);
       await clickFirst(session, '.feedback-next');
       await wait(350);
@@ -253,7 +266,14 @@ async function playGame(session, gameId, title) {
 
   check(rounds >= 3, `played ${rounds} rounds`);
   check(sawFeedback, 'feedback shown after answering');
-  check(sawBonus, 'bonus phase ran at least once');
+
+  // The bonus phase deliberately only runs after a correct answer (SPEC §6.4),
+  // and the smoke test cannot know the answers — so assert the rule, not luck.
+  if (sawCorrect) {
+    check(sawBonus, 'bonus phase ran after a correct answer');
+  } else {
+    check(!sawBonus, 'no correct answers this run, so the bonus correctly never ran');
+  }
 
   const reachedSummary = await waitFor(session, '.summary', 6000);
   check(reachedSummary, 'reached the summary screen');

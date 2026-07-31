@@ -152,7 +152,10 @@ export interface ArtifactRef<TPayload = unknown> {
 /** Cross-cutting. Rendered identically for every artifact type. SPEC §6.6. */
 export interface ArtifactMetadata {
   properties?: MetadataItem[];
-  labels?: Array<MetadataItem & { source: string }>;
+  /** A sensitivity label is a source/value pair — "Purview: Confidential".
+   *  It deliberately does NOT extend MetadataItem: `label` would be a third
+   *  name for the same thing, and MetadataPanel never reads it. */
+  labels?: Array<{ source: string; value: string; suspect?: boolean }>;
   markings?: { header?: string; footer?: string; watermark?: string; suspect?: boolean };
 }
 

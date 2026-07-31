@@ -1320,3 +1320,346 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
     .admin-rounds { grid-template-columns: 1fr; }
     .admin-roundlist { position: static; max-height: 320px; }
 }
+
+/* ==========================================================================
+   ARTIFACT — CHAT (Teams / Slack)
+   ========================================================================== */
+
+.chat-view { max-width: 700px; }
+.chat-chrome {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; background: #5b5fc7; color: #fff; font-size: 0.85rem;
+}
+.chrome-slack .chat-chrome { background: #3f0e40; }
+.chat-app { font-weight: 700; }
+.chat-channel { opacity: 0.9; }
+.chat-workspace { margin-left: auto; opacity: 0.75; font-size: 0.78rem; }
+.chat-thread { padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; background: #fff; }
+.chat-msg { display: flex; gap: 10px; }
+.chat-avatar {
+    flex: none; width: 34px; height: 34px; border-radius: 6px;
+    background: #5b5fc7; color: #fff; display: grid; place-items: center;
+    font-size: 0.75rem; font-weight: 700;
+}
+.chrome-slack .chat-avatar { border-radius: 8px; background: #611f69; }
+.chat-msg.is-self .chat-avatar { background: #3b7d3b; }
+.chat-body { min-width: 0; flex: 1; }
+.chat-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; flex-wrap: wrap; }
+.chat-author { font-weight: 700; color: #1a1a1a; font-size: 0.9rem; }
+.chat-external {
+    background: #fff4ce; color: #6b5300; border: 1px solid #e8d98a;
+    font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em;
+    padding: 1px 6px; border-radius: 3px;
+}
+.chat-time { color: #888; font-size: 0.75rem; }
+.chat-text { color: #222; line-height: 1.5; }
+.chat-link {
+    display: flex; flex-direction: column; gap: 2px;
+    margin-top: 8px; padding: 8px 10px;
+    background: #f2f4fb; border-left: 3px solid #5b5fc7; border-radius: 4px;
+}
+.chat-link-text { color: #3b45c4; font-weight: 600; text-decoration: underline; font-size: 0.9rem; }
+.chat-link-href { font-size: 0.76rem; color: #777; word-break: break-all; }
+.chat-compose {
+    padding: 10px 16px; border-top: 1px solid #e4e4e4; background: #faf9f8;
+}
+.chat-compose-placeholder {
+    display: block; padding: 8px 12px; border: 1px solid #d8d8d8;
+    border-radius: 6px; color: #999; font-size: 0.85rem; background: #fff;
+}
+
+/* ==========================================================================
+   ARTIFACT — SOCIAL (LinkedIn)
+   ========================================================================== */
+
+.social-view { max-width: 620px; }
+.social-chrome {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; background: #fff; border-bottom: 1px solid #e0e0e0;
+}
+.social-logo {
+    background: #0a66c2; color: #fff; font-weight: 900; font-size: 0.85rem;
+    width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center;
+}
+.social-kind { font-size: 0.82rem; color: #666; font-weight: 600; }
+.social-time { margin-left: auto; font-size: 0.78rem; color: #999; }
+.social-sender { display: flex; gap: 12px; padding: 14px 16px; background: #fff; }
+.social-avatar {
+    flex: none; width: 52px; height: 52px; border-radius: 50%;
+    background: #dbe7f3; color: #0a66c2; display: grid; place-items: center;
+    font-weight: 700;
+}
+.social-sender-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.social-name { font-weight: 700; color: #191919; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.social-degree { color: #666; font-weight: 400; font-size: 0.8rem; }
+.social-verified { color: #0a66c2; font-size: 0.8rem; }
+.social-headline { font-size: 0.85rem; color: #555; }
+.social-signals { display: flex; gap: 12px; font-size: 0.76rem; color: #888; flex-wrap: wrap; }
+.social-body { padding: 0 16px 14px; background: #fff; color: #222; }
+.social-subject { font-size: 1.05rem; color: #111; margin-bottom: 8px; }
+.social-body p { margin-bottom: 8px; line-height: 1.55; }
+.social-link {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 9px 12px; margin-top: 10px;
+    background: #eef3f8; border-left: 3px solid #0a66c2; border-radius: 4px;
+}
+.social-link-text { color: #0a66c2; font-weight: 600; text-decoration: underline; }
+.social-link-href { font-size: 0.76rem; color: #777; word-break: break-all; }
+.social-actions { display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid #e8e8e8; background: #fff; }
+.social-btn { padding: 7px 18px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; }
+.social-ignore { border: 1px solid #999; color: #666; }
+.social-accept { background: #0a66c2; color: #fff; }
+
+/* ==========================================================================
+   ARTIFACT — QR PROMPT
+   ========================================================================== */
+
+.qr-view { background: transparent; box-shadow: none; max-width: 460px; text-align: center; }
+.qr-medium {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--text-muted); margin-bottom: 8px;
+}
+.qr-card {
+    background: #fff; color: #1a1a1a; border-radius: 10px; padding: 24px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+}
+.qr-branding {
+    font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #0f6cbd; margin-bottom: 10px;
+}
+.qr-heading { font-size: 1.25rem; color: #111; margin-bottom: 8px; }
+.qr-body { font-size: 0.92rem; color: #444; margin-bottom: 16px; line-height: 1.5; }
+.qr-code-wrap { display: flex; justify-content: center; margin: 8px 0 14px; }
+.qr-code { width: 200px; height: 200px; display: block; }
+.qr-code-error {
+    width: 200px; height: 200px; display: grid; place-items: center;
+    background: #f3f3f3; color: #a33; font-size: 0.8rem; padding: 12px;
+}
+.qr-claimed { font-size: 0.78rem; color: #777; word-break: break-all; }
+.qr-footer { font-size: 0.78rem; color: #666; margin-top: 10px; }
+.qr-safe-note { font-size: 0.75rem; color: var(--text-muted); margin-top: 10px; }
+
+/* ==========================================================================
+   ARTIFACT — VOICEMAIL
+   ========================================================================== */
+
+.voicemail-view { max-width: 620px; background: var(--surface); color: var(--text); }
+.vm-chrome {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+}
+.vm-icon { color: var(--accent); }
+.vm-title { font-weight: 700; color: #fff; }
+.vm-mailbox { margin-left: auto; font-size: 0.76rem; color: var(--text-muted); }
+.vm-head { display: flex; justify-content: space-between; gap: 16px; padding: 14px 16px; flex-wrap: wrap; }
+.vm-from { display: flex; flex-direction: column; gap: 2px; }
+.vm-number { font-size: 1.05rem; color: #fff; }
+.vm-caller { font-size: 0.82rem; color: var(--text-muted); }
+.vm-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 0.8rem; color: var(--text-muted); }
+.vm-wave {
+    display: flex; align-items: center; gap: 2px; height: 54px;
+    padding: 0 16px; margin-bottom: 6px;
+}
+.vm-bar { flex: 1; background: var(--accent); opacity: 0.5; border-radius: 1px; min-width: 2px; }
+.vm-transcript { padding: 12px 16px 16px; border-top: 1px solid var(--border); }
+.vm-transcript-label {
+    display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text-muted); margin-bottom: 6px;
+}
+.vm-confidence { text-transform: none; letter-spacing: 0; }
+.vm-transcript p { line-height: 1.6; color: var(--text); }
+
+/* ==========================================================================
+   ARTIFACT — PDF / CSV / DB
+   ========================================================================== */
+
+.pdf-chrome, .csv-chrome, .db-chrome {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 14px; font-size: 0.8rem;
+}
+.pdf-chrome { background: #b30b00; color: #fff; }
+.csv-chrome { background: #1d6f42; color: #fff; }
+.db-chrome { background: #2d3b52; color: #fff; }
+.pdf-badge, .csv-badge, .db-badge {
+    background: rgba(255,255,255,0.22); padding: 1px 8px; border-radius: 3px;
+    font-weight: 800; font-size: 0.68rem; letter-spacing: 0.06em;
+}
+.pdf-pager { margin-left: auto; opacity: 0.9; }
+.pdf-zoom { opacity: 0.7; letter-spacing: 0.1em; }
+.pdf-page { background: #fff; padding: 28px 34px; position: relative; min-height: 280px; }
+
+.doc-signature { margin-top: 22px; display: flex; flex-direction: column; gap: 2px; max-width: 280px; }
+.doc-sig-line { display: block; border-bottom: 1px solid #444; height: 24px; }
+.doc-sig-name { font-weight: 700; color: #222; font-size: 0.9rem; }
+.doc-sig-role, .doc-sig-date { font-size: 0.78rem; color: #666; }
+
+.csv-source { margin-left: auto; opacity: 0.85; }
+.csv-body { background: #fbfbfb; padding: 8px 0; max-height: 420px; overflow: auto; }
+.csv-line { display: flex; gap: 10px; padding: 2px 12px; }
+.csv-line.is-header { background: #eef4ee; font-weight: 700; }
+.csv-gutter { flex: none; width: 26px; text-align: right; color: #aaa; font-size: 0.75rem; }
+.csv-text { color: #222; font-size: 0.82rem; white-space: pre; }
+.csv-foot { padding: 8px 14px; background: #f3f3f3; font-size: 0.78rem; color: #777 !important; }
+
+.db-conn, .db-name { opacity: 0.85; }
+.db-query {
+    background: #1b2433; color: #a5d6ff; padding: 10px 14px;
+    font-size: 0.8rem; white-space: pre-wrap; border-bottom: 1px solid #2a3550;
+}
+.db-grid { background: #fff; overflow-x: auto; }
+.db-row { display: flex; border-bottom: 1px solid #e8e8e8; }
+.db-head { background: #eef1f6; }
+.db-cell { flex: 1 0 130px; padding: 7px 10px; font-size: 0.82rem; color: #222; border-right: 1px solid #eee; }
+.db-col-name { display: block; font-weight: 700; color: #2d3b52; font-size: 0.8rem; }
+.db-col-type { display: block; font-size: 0.68rem; color: #888; }
+.db-foot { padding: 7px 14px; background: #f3f3f3; font-size: 0.76rem; color: #777 !important; }
+
+/* ==========================================================================
+   ARTIFACT — RECORD (HR / EHR)
+   ========================================================================== */
+
+.record-view { max-width: 760px; background: #fff; }
+.record-chrome {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px; background: #1f4e79; color: #fff; font-size: 0.85rem;
+}
+.flavor-ehr .record-chrome { background: #0b6b5e; }
+.record-system { font-weight: 700; }
+.record-id { opacity: 0.85; }
+.record-status {
+    margin-left: auto; background: rgba(255,255,255,0.2);
+    padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+}
+.record-subject {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; border-bottom: 1px solid #e6e6e6;
+}
+.record-avatar {
+    width: 42px; height: 42px; border-radius: 50%; background: #e8eef5;
+    display: grid; place-items: center; font-size: 1.2rem;
+}
+.record-subject-name { font-size: 1.15rem; font-weight: 700; color: #111; }
+.record-sections { padding: 4px 16px 16px; }
+.record-section { padding: 12px 0; border-bottom: 1px solid #eee; }
+.record-section:last-child { border-bottom: none; }
+.record-section-title {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #1f4e79; font-weight: 800; margin-bottom: 8px;
+}
+.flavor-ehr .record-section-title { color: #0b6b5e; }
+.record-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 4px 20px; }
+.record-field { display: flex; gap: 10px; padding: 4px 0; font-size: 0.85rem; }
+.record-field dt { color: #777; min-width: 130px; flex: none; }
+.record-field dd { color: #222; }
+.record-field.is-sensitive dd { background: #fff3f3; border-left: 3px solid #c0392b; padding-left: 6px; }
+.record-notes { padding: 12px 16px 16px; border-top: 1px solid #eee; color: #333; }
+
+/* ==========================================================================
+   ARTIFACT — CONTRACT
+   ========================================================================== */
+
+.contract-view { max-width: 800px; }
+.contract-page { padding: 30px 38px; }
+.contract-title { font-size: 1.3rem; color: #111; text-align: center; margin-bottom: 14px; }
+.contract-parties { font-size: 0.9rem; color: #333; margin-bottom: 4px; }
+.contract-date { font-size: 0.82rem; margin-bottom: 16px; color: #777 !important; }
+.contract-clauses { display: flex; flex-direction: column; gap: 10px; }
+.contract-clause { display: flex; gap: 12px; font-size: 0.88rem; color: #333; line-height: 1.55; }
+.contract-clause.is-key { background: #fffbe6; border-left: 3px solid #d4a017; padding: 8px 10px; margin-left: -10px; }
+.contract-clause-num { flex: none; color: #666; font-weight: 700; min-width: 34px; }
+.contract-clause-heading { display: block; color: #111; margin-bottom: 2px; }
+.contract-signatures { display: flex; gap: 40px; flex-wrap: wrap; margin-top: 8px; }
+
+/* ==========================================================================
+   ARTIFACT — SLIDES
+   ========================================================================== */
+
+.slides-view { max-width: 900px; }
+.slides-chrome { background: #b7472a; }
+.chrome-google .slides-chrome { background: #f9ab00; color: #202124; }
+.slides-pager { margin-left: auto; opacity: 0.9; }
+.slides-stage { display: flex; background: #f1f1f1; }
+.slides-sorter { flex: none; width: 118px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: #e4e4e4; max-height: 420px; overflow-y: auto; }
+.slides-thumb {
+    display: flex; gap: 6px; padding: 6px; background: #fff; border: 2px solid transparent;
+    border-radius: 3px; font-size: 0.62rem; color: #555; min-height: 46px;
+}
+.slides-thumb.is-on { border-color: #b7472a; }
+.slides-thumb-num { color: #999; flex: none; }
+.slides-thumb-label { overflow: hidden; }
+.slides-canvas { flex: 1; background: #fff; margin: 14px; padding: 26px 30px; min-height: 320px; position: relative; }
+.slides-title { font-size: 1.5rem; color: #111; margin-bottom: 6px; }
+.slides-subtitle { color: #666; margin-bottom: 14px; font-size: 0.95rem; }
+.slides-bullets { list-style: disc; padding-left: 22px; color: #333; display: flex; flex-direction: column; gap: 7px; }
+.slides-table { margin-top: 14px; }
+.slides-footer {
+    position: absolute; bottom: 10px; left: 30px; right: 30px;
+    text-align: center; font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; color: #b00;
+    border-top: 1px dashed #d99; padding-top: 6px;
+}
+.slides-notes { padding: 10px 16px; background: #fafafa; border-top: 1px solid #e0e0e0; font-size: 0.82rem; color: #444; }
+.slides-notes-label { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #888; margin-bottom: 3px; }
+
+/* ==========================================================================
+   ARTIFACT — CAD
+   ========================================================================== */
+
+.cad-view { max-width: 800px; background: #0d1420; color: var(--text); }
+.cad-chrome {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 14px; background: #1c2942; color: #cfe3ff; font-size: 0.8rem;
+}
+.cad-app { font-weight: 700; }
+.cad-rev { margin-left: auto; }
+.cad-canvas { background: #0d1420; padding: 8px; }
+.cad-svg { width: 100%; height: auto; display: block; }
+.cad-shape { fill: none; stroke: #7ec8ff; stroke-width: 0.5; }
+.cad-dim { fill: #9ab; font-size: 2.4px; font-family: 'SF Mono', Menlo, monospace; }
+.cad-titleblock {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    border-top: 1px solid #2a3550;
+}
+.cad-drawing-no, .cad-tb-field {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 8px 12px; border-right: 1px solid #2a3550; border-bottom: 1px solid #2a3550;
+}
+.cad-tb-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; color: #7d8ba5; }
+.cad-tb-value { font-size: 0.84rem; color: #cfe3ff; }
+.cad-tb-field.is-flagged { background: rgba(255,183,77,0.1); }
+.cad-tb-field.is-flagged .cad-tb-value { color: var(--warning); font-weight: 700; }
+.cad-notes { padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+.cad-notes li { font-size: 0.76rem; color: #8fa3bf; }
+
+/* Registry hive lines get their own colour so a hive path reads as structure. */
+.tok-hive { color: #d2a8ff; font-weight: 700; }
+
+/* ==========================================================================
+   ARTIFACT GALLERY  (#/gallery)
+   ========================================================================== */
+
+.gallery { gap: 24px; max-width: 1200px; }
+.gallery-controls { display: flex; flex-direction: column; gap: 10px; }
+.gallery-group { display: flex; flex-direction: column; gap: 22px; }
+.gallery-group-title {
+    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--accent); font-weight: 800;
+    border-bottom: 1px solid var(--border); padding-bottom: 8px;
+}
+.gallery-item { display: flex; flex-direction: column; gap: 10px; }
+.gallery-item-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gallery-renderer {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 10px; font-size: 0.82rem; color: var(--accent);
+}
+.gallery-tag {
+    font-size: 0.72rem; color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px;
+}
+.gallery-caption { font-size: 0.85rem; }
+.gallery-stage {
+    display: flex; flex-direction: column; gap: 10px; align-items: center;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 22px;
+}

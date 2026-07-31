@@ -12,7 +12,8 @@ export type Route =
   | { name: 'play'; gameId: string }
   | { name: 'summary' }
   | { name: 'leaderboard' }
-  | { name: 'admin'; tab?: string };
+  | { name: 'admin'; tab?: string }
+  | { name: 'gallery' };
 
 export const HUB: Route = { name: 'hub' };
 
@@ -35,6 +36,8 @@ export function parseHash(hash: string): Route {
     // #/studio and #/staff are the names SPEC §10 and §11.3 used before the
     // two screens were merged into one tabbed page. Kept as aliases so older
     // notes and printed booth cards still work.
+    case 'gallery':
+      return { name: 'gallery' };
     case 'admin':
     case 'studio':
     case 'staff': {

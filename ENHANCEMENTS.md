@@ -78,21 +78,21 @@
 
 > The MVP ships 9 renderers. These are the remaining ~10, plus fidelity work. **Each is additive and touches no engine code** — that's the whole point of the two-axis split.
 
-- [ ] 🥇 **E4.1** — `comms/ChatView` — Teams and Slack chrome.
-- [ ] 🥇 **E4.2** — `comms/SocialView` — LinkedIn InMail / connection-request chrome.
-- [ ] 🥇 **E4.3** — `comms/QrPromptView` — **real, scannable codes to inert payloads only** ([SPEC §16.2](SPEC.md) — resolve the generator decision first).
-- [ ] 🥈 **E4.4** — `comms/VoicemailView` — transcript card, fake waveform, duration. Transcript-only.
-- [ ] 🥇 **E4.5** — `docs/PdfView` — viewer chrome, page count, zoom affordance.
-- [ ] 🥇 **E4.6** — `docs/RecordView` — `hr` and `ehr` flavors (HRIS record, PCR-style healthcare record).
-- [ ] 🥈 **E4.7** — `docs/CsvView` — raw export view, distinct from `SheetView`.
-- [ ] 🥈 **E4.8** — `docs/DbTableView` — query-result chrome, column types, row count.
-- [ ] 🥈 **E4.9** — `docs/ContractView` — clause numbering, signature block.
-- [ ] 🥈 **E4.10** — `docs/SlidesView` — deck chrome, slide sorter, footer markings.
-- [ ] 🥈 **E4.11** — `docs/CadView` — CAD/design chrome with a title block (the natural home for ITAR content).
-- [ ] 🥇 **E4.12** — `code-pane` flavors: `json`, `registry`, `nginx`, `iam-policy`, `kubernetes`.
+- [x] 🥇 **E4.1** — `comms/ChatView` — Teams and Slack chrome, EXTERNAL pill, attachments.
+- [x] 🥇 **E4.2** — `comms/SocialView` — LinkedIn InMail / connection request with account-age and mutual-connection signals.
+- [x] 🥇 **E4.3** — `comms/QrPromptView` — **real, scannable codes** from a dependency-free encoder (`lib/qr.ts`, verified against published RS and BCH reference vectors). Payloads are forced onto an inert allowlist, so content cannot author a live lure.
+- [x] 🥈 **E4.4** — `comms/VoicemailView` — transcript card, deterministic waveform, no audio.
+- [x] 🥇 **E4.5** — `docs/PdfView` — viewer chrome, page count, signature blocks.
+- [x] 🥇 **E4.6** — `docs/RecordView` — `hr` and `ehr` flavors from one component.
+- [x] 🥈 **E4.7** — `docs/CsvView` — raw export with line numbers, distinct from SheetView.
+- [x] 🥈 **E4.8** — `docs/DbTableView` — query, column types, row count.
+- [x] 🥈 **E4.9** — `docs/ContractView` — numbered clauses, key-term highlight, signature block.
+- [x] 🥈 **E4.10** — `docs/SlidesView` — deck chrome, slide sorter, footer markings, speaker notes.
+- [x] 🥈 **E4.11** — `docs/CadView` — vector drawing with a title block that carries export-control markings.
+- [x] 🥇 **E4.12** — `code-pane` flavors: `json`, `registry`, `nginx`, `iam-policy`, `kubernetes`, each with its own key detection.
 - [ ] 🥈 **E4.13** — Google chrome variants across all document renderers.
 - [ ] 🥈 **E4.14** — MetadataPanel: Purview / DCS / Google Drive label styling that looks like the real label chips.
-- [ ] 🥉 **E4.15** — Artifact gallery route for visual QA of every renderer × chrome × flavor combination.
+- [x] 🥉 **E4.15** — **Artifact gallery at `#/gallery`** — every renderer with a sample payload, a Playing/Feedback toggle, and a warning for any renderer lacking a sample. Doubles as payload-shape documentation for authors.
 
 ## E5 — App shell & screens
 
@@ -122,9 +122,9 @@
 
 > **The highest-leverage section in this document.** The engine will be finished long before the content is, and content is what a security-literate crowd actually judges.
 
-- [ ] 🥇 **E7.1** — Gone Phishing to a ~20-round pool, ~55/45 suspicious-to-legitimate.
-- [ ] 🥇 **E7.2** — Sensitive Situation to a ~18-round pool spanning every renderer, ≥5 with `suspect` metadata.
-- [ ] 🥇 **E7.3** — Drift Happens to a ~16-round pool spanning all three renderers and ≥8 flavors.
+- [ ] 🥇 **E7.1** — *(partly done)* Gone Phishing **5 → 9 rounds** (draws 6). Still short of the ~20 target.
+- [ ] 🥇 **E7.2** — *(partly done)* Sensitive Situation **5 → 13 rounds** (draws 5), spanning every document renderer. Close to the ~18 target.
+- [ ] 🥇 **E7.3** — *(partly done)* Drift Happens **5 → 8 rounds** (draws 5), covering all three config renderers and 6 flavors.
 - [ ] 🥇 **E7.4** — Practitioner review pass on every explanation ([SPEC §16.7](SPEC.md)). One wrong SPF explanation costs more credibility than the game earns.
 - [ ] 🥈 **E7.5** — Difficulty calibration from real play data — retire rounds nobody misses and rounds everybody misses.
 - [ ] 🥈 **E7.6** — Legitimate-but-alarming items expanded; this is what stops the game teaching tone-matching.

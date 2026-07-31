@@ -157,15 +157,43 @@ function tokenize(text: string, flavor?: string): React.ReactNode {
   // Quoted strings.
   push(/"[^"]*"/g, 'tok-string');
 
-  if (flavor && ['ini', 'yaml', 'registry', 'nginx', 'iam-policy'].includes(flavor)) {
-    const kv = /^(\s*)([\w.\-\\[\]"]+)(\s*[:=]\s*)/.exec(text);
-    if (kv) {
-      matches.push({
-        start: kv[1].length,
-        end: kv[1].length + kv[2].length,
-        cls: 'tok-key',
-        text: kv[2],
-      });
+  // Per-flavor key detection. Each config format announces its keys
+  // differently; everything else falls back to the generic key: value shape.
+  switch (flavor) {
+    case 'json':
+    case 'iam-policy': {
+      // JSON keys are quoted and followed by a colon.
+      const re = /"([^"]+)"\s*:/g;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(text)) !== null) {
+        matches.push({ start: m.index, end: m.index + m[1].length + 2, cls: 'tok-key', text: m[0].slice(0, m[1].length + 2) });
+      }
+      break;
+    }
+    case 'registry': {
+      // [HKEY_...] hive paths, then ValueName = data.
+      const hive = /^\s*\[.+\]\s*$/.exec(text);
+      if (hive) {
+        matches.push({ start: 0, end: text.length, cls: 'tok-hive', text });
+      } else {
+        const kv = /^(\s*)("?[\w\\ ]+"?)(\s*=)/.exec(text);
+        if (kv) matches.push({ start: kv[1].length, end: kv[1].length + kv[2].length, cls: 'tok-key', text: kv[2] });
+      }
+      break;
+    }
+    case 'nginx': {
+      // Directive is the first word on the line; blocks end in {.
+      const dir = /^(\s*)([a-z_]+)\b/.exec(text);
+      if (dir) matches.push({ start: dir[1].length, end: dir[1].length + dir[2].length, cls: 'tok-key', text: dir[2] });
+      break;
+    }
+    case 'kubernetes':
+    case 'yaml':
+    case 'ini':
+    default: {
+      const kv = /^(\s*-?\s*)([\w.\-\\[\]"]+)(\s*[:=]\s*)/.exec(text);
+      if (kv) matches.push({ start: kv[1].length, end: kv[1].length + kv[2].length, cls: 'tok-key', text: kv[2] });
+      break;
     }
   }
 

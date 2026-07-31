@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { redirect } from '@/lib/router';
 import { useRoute } from '@/lib/useRoute';
 import AdminScreen from './admin/AdminScreen';
+import GalleryScreen from './GalleryScreen';
 import GameScreen from './GameScreen';
 import HubScreen from './HubScreen';
 import KioskControls from './KioskControls';
@@ -58,6 +59,13 @@ function Routes() {
       return (
         <div className="app-root">
           <AdminScreen tab={route.tab} />
+        </div>
+      );
+
+    case 'gallery':
+      return (
+        <div className="app-root">
+          <GalleryScreen />
         </div>
       );
 
