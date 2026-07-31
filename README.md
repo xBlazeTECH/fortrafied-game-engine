@@ -52,6 +52,8 @@ capture screenshots into `dist/smoke/`, or `-- --headful` to watch it.
 
 `#/admin` (also reachable as `#/studio` and `#/staff`) — unlisted, and deliberately **not** password-protected: a PIN in a static bundle is readable by anyone, so implying protection would be worse than being clear there is none.
 
+Note the `#`. Routing is hash-based so the app also works from `file://`, which means `…/fortrafied-game-engine/#/admin`, not `/admin`. Path-style URLs are rescued by `404.html` and redirected to the right hash route, so both forms work when hosted — but only the hash form works offline.
+
 | Tab | What it does |
 |---|---|
 | Ops | Score table, CSV exports, per-game reset, purge all |

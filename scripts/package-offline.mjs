@@ -138,7 +138,8 @@ at the end of the day, and we wipe the laptop."
 
 THE ADMIN PAGE
 --------------
-Add  #/admin  to the end of the address bar. There is no password.
+Add  #/admin  to the end of the address bar (the # matters).
+There is no password.
 
   Ops          See all scores. Export scores or captured emails to CSV.
                Reset one game's scores. Purge everything.
