@@ -14,6 +14,8 @@ Three starter games — **Gone Phishing**, **Sensitive Situation**, and **Drift 
 
 ## Commands
 
+**Requires Node ≥ 22.18** (CI uses 24). `npm test` and `npm run validate` execute the engine's TypeScript directly via Node's native type stripping — no build step and no `tsx` dependency — and that landed in 22.18. An older Node fails with a clear message rather than a cryptic one.
+
 ```bash
 npm install
 npm run dev             # dev server at localhost:3000

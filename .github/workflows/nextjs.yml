@@ -24,7 +24,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          # Node 24, not 20. `npm test` and `npm run validate` execute the
+          # engine's TypeScript directly via native type stripping (Node
+          # >= 22.18) and pass --disable-warning (Node >= 21.3). Downgrading
+          # this breaks both with no useful error. See package.json engines.
+          node-version: '24'
           cache: npm
       - run: npm ci
       - name: Validate content packs
@@ -42,7 +46,11 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          # Node 24, not 20. `npm test` and `npm run validate` execute the
+          # engine's TypeScript directly via native type stripping (Node
+          # >= 22.18) and pass --disable-warning (Node >= 21.3). Downgrading
+          # this breaks both with no useful error. See package.json engines.
+          node-version: '24'
           cache: npm
 
       - name: Setup Pages
@@ -101,7 +109,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          # Node 24, not 20. `npm test` and `npm run validate` execute the
+          # engine's TypeScript directly via native type stripping (Node
+          # >= 22.18) and pass --disable-warning (Node >= 21.3). Downgrading
+          # this breaks both with no useful error. See package.json engines.
+          node-version: '24'
           cache: npm
       - run: npm ci
       - name: Build the offline bundle

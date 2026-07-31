@@ -2,12 +2,16 @@
   "name": "fortrafied-game-engine",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "next dev --turbo",
     "build": "next build",
     "build:offline": "OFFLINE_BUILD=1 next build",
-    "validate": "node --import ./scripts/register-hooks.mjs --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/validate-packs.mjs",
-    "test": "node --import ./scripts/register-hooks.mjs --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"lib/**/*.test.ts\"",
+    "validate": "node --import ./scripts/register-hooks.mjs scripts/validate-packs.mjs",
+    "test": "node --import ./scripts/register-hooks.mjs --test \"lib/**/*.test.ts\"",
     "package": "node scripts/package-offline.mjs",
     "smoke": "node scripts/smoke.mjs"
   },
