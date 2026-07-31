@@ -1682,3 +1682,29 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 .code-line.is-risky.is-selectable,
 .table-row.is-risky.is-selectable,
 .hash-row.is-risky.is-selectable { cursor: default; }
+
+/* ===== bonus chips with on-screen descriptions =========================== */
+
+/* Hover tooltips don't exist on a booth touchscreen, so a game can opt into
+   showing each term's description on the chip itself. Only workable with a
+   short chip list — see bonus.showTermDescriptions. */
+.bonus-chips.has-descriptions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+}
+.has-descriptions .chip {
+    min-height: 76px;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    align-items: flex-start;
+    text-align: left;
+}
+.chip-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.has-descriptions .chip-label { font-weight: 700; font-size: 1rem; }
+.chip-desc { font-size: 0.8rem; opacity: 0.75; line-height: 1.35; }
+.has-descriptions .chip-key { margin-top: 2px; }
+
+@media (max-width: 640px) {
+    .bonus-chips.has-descriptions { grid-template-columns: 1fr; }
+}

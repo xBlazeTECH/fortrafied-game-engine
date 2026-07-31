@@ -587,6 +587,9 @@ function validateBonus(bonus: unknown, err: (m: string) => void): void {
   requireBool(bonus.requireAll, 'game.bonus.requireAll', err);
   requireBool(bonus.skippable, 'game.bonus.skippable', err);
   requireBool(bonus.floorAtZero, 'game.bonus.floorAtZero', err);
+  if (bonus.showTermDescriptions !== undefined && typeof bonus.showTermDescriptions !== 'boolean') {
+    err('game.bonus.showTermDescriptions: expected a boolean');
+  }
 }
 
 function validateFeedback(feedback: unknown, err: (m: string) => void): void {

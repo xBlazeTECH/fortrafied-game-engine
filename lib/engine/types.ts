@@ -88,6 +88,15 @@ export interface BonusConfig {
   requireAll: boolean;
   skippable: boolean;
   floorAtZero: boolean;
+  /**
+   * Render each term's description on the chip itself.
+   *
+   * Descriptions were previously only in a `title` attribute — which is a
+   * hover tooltip, and therefore invisible on the touchscreen this game is
+   * played on. Opt-in per game because it only fits a short chip list: with
+   * ten indicator chips it would be a wall of text.
+   */
+  showTermDescriptions?: boolean;
 }
 
 /**

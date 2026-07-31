@@ -71,6 +71,7 @@
 - [ ] 🥉 **E3.4** — `slider` interaction with banded scoring — "how much data is exposed?"
 - [x] 🥈 **E3.5** — *Superseded.* Drift's second step is now **"tap the remaining differences"** rather than a severity pick or a why-confirm — it rewards reading the whole diff, reuses the tap gesture, and adds a new bonus kind (`diff-lines`) whose terms come from the round instead of a vocabulary.
 - [ ] 🥈 **E3.6** — Bonus phase: per-chip feedback animation showing hits, misses, and false positives distinctly.
+- [x] 🥇 **E3.9** — Bonus chips can render each term's description on-screen (`bonus.showTermDescriptions`). Descriptions were previously in a `title` tooltip, i.e. invisible on the touchscreen the game is played on. *(Added during the Sensitive Situation difficulty pass.)*
 - [ ] 🥉 **E3.7** — Confidence weighting — let a player stake points on a call.
 - [ ] 🥉 **E3.8** — Multi-risky-line Drift rounds with `requireAll` and partial credit.
 

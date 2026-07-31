@@ -1051,7 +1051,7 @@ pool:    ~20 rounds, balanced ~55% suspicious / 45% legitimate
 
 1. A realistic document/record preview renders, with a **Properties** drawer holding docprops, labels, or headers.
 2. Player picks one classification: **Public / Internal / Confidential / Restricted**.
-3. Bonus window: tap the data types present (**PII, PCI, PHI, Intellectual Property, ITAR/CUI**, plus distractors).
+3. Bonus window: tap the kinds of protected data present. **Four chips per round** — the correct terms plus plausible near-misses.
 4. Feedback: correct level, the passages that drove it, and — when relevant — the marking that was *wrong*.
 
 #### Composition
@@ -1072,6 +1072,26 @@ Microsoft and Google variants are **the same renderer with `chrome: "microsoft" 
 | `restricted` | Restricted | 3 | Regulated data, credentials, payroll, SSNs, export-controlled content, M&A, security keys |
 
 Ranks drive the upward-only partial credit in §11.1. **Definitions are shown in-game**, on the briefing screen and as tap-to-expand text under each option — a booth player cannot be expected to know Fortrafied's taxonomy cold, and guessing blind isn't a game.
+
+#### Data-type vocabulary
+
+Labelled plain-English-first with the acronym retained, so a passer-by can play and a practitioner still reads their own taxonomy:
+
+| id | Label | Covers |
+|---|---|---|
+| `pii` | Personal data (PII) | Names, addresses, national IDs, dates of birth |
+| `pci` | Payment cards (PCI) | Card numbers, expiry dates, security codes |
+| `phi` | Health data (PHI) | Diagnoses, treatment, allergies tied to a person |
+| `financial` | Financial records | Salary, revenue, forecasts, bank details, M&A |
+| `credentials` | Credentials & keys | Passwords, API keys, tokens, private keys |
+| `ip` | Intellectual property | Designs, source code, formulas, unreleased detail |
+| `itar-cui` | Export-controlled (ITAR/CUI) | Defence or dual-use technical data |
+
+This deliberately mirrors **fortrafied.com's own builtin classifier set** (PII, PCI, PHI, Financial, Credentials). Naming the categories the product detects is the reason the game belongs at a Fortrafied booth; specific data types ("Names", "Addresses", "SSNs") were considered and rejected — they need no judgment, and the list grows rather than shrinks.
+
+**Difficulty is tuned by curation, not by vocabulary size.** Every round offers exactly **4** chips with at least as many distractors as correct answers, so "select everything" always loses points. An earlier version offered all 7 terms on almost every round against ~1.4 correct answers, which made the bonus a memory test rather than a judgment.
+
+`financial` is never offered as correct alongside `pci` on the same round — card data is financial, and overlapping terms make a round two reasonable people would score differently.
 
 #### The data-type toggle (hard requirement)
 
@@ -1094,7 +1114,7 @@ Author these with `metadata.*.suspect: true`. Feedback highlights the misleading
 timing:  perRoundSeconds 20 · warnAtSeconds 6      (reading takes longer than judging)
 rules:   fixed-rounds · roundCount 7 · shuffle · difficultyRamp
 scoring: base 100 · speedBonus 40 · overCreditFactor 0.4 · penalties 0
-bonus:   8s · +12/correct · −8/false positive      (more chips than Gone Phishing)
+bonus:   10s · +12/correct · −5/false positive · 4 chips · descriptions shown
 pool:    ~18 rounds spanning every renderer, ≥5 with suspect metadata
 ```
 

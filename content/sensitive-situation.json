@@ -3,7 +3,7 @@
   "pack": {
     "id": "sensitive-situation",
     "name": "Sensitive Situation",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "author": "Fortrafied",
     "updated": "2026-07-31",
     "description": "Classify the file before the clock classifies you."
@@ -57,12 +57,13 @@
     "bonus": {
       "enabled": true,
       "kind": "data-types",
-      "windowSeconds": 8,
+      "windowSeconds": 10,
       "pointsPerCorrect": 12,
-      "penaltyPerFalsePositive": 8,
+      "penaltyPerFalsePositive": 5,
       "requireAll": false,
       "skippable": true,
-      "floorAtZero": true
+      "floorAtZero": true,
+      "showTermDescriptions": true
     },
     "feedback": {
       "revealMs": 0,
@@ -99,38 +100,38 @@
       "dataTypes": [
         {
           "id": "pii",
-          "label": "PII",
-          "description": "Names, addresses, national IDs, dates of birth — anything identifying a person."
+          "label": "Personal data (PII)",
+          "description": "Names, addresses, national IDs, dates of birth."
         },
         {
           "id": "pci",
-          "label": "PCI",
-          "description": "Payment card numbers, expiry dates, security codes."
+          "label": "Payment cards (PCI)",
+          "description": "Card numbers, expiry dates, security codes."
         },
         {
           "id": "phi",
-          "label": "PHI",
-          "description": "Health conditions, treatment, diagnoses tied to an individual."
-        },
-        {
-          "id": "ip",
-          "label": "Intellectual Property",
-          "description": "Designs, source code, formulas, unreleased product detail."
-        },
-        {
-          "id": "itar-cui",
-          "label": "ITAR / CUI",
-          "description": "Export-controlled or Controlled Unclassified Information."
-        },
-        {
-          "id": "credentials",
-          "label": "Credentials",
-          "description": "Passwords, API keys, tokens, private keys."
+          "label": "Health data (PHI)",
+          "description": "Diagnoses, treatment, allergies tied to a person."
         },
         {
           "id": "financial",
-          "label": "Financial",
-          "description": "Revenue, forecasts, banking detail, M&A material."
+          "label": "Financial records",
+          "description": "Salary, revenue, forecasts, bank details, M&A."
+        },
+        {
+          "id": "credentials",
+          "label": "Credentials & keys",
+          "description": "Passwords, API keys, tokens, private keys."
+        },
+        {
+          "id": "ip",
+          "label": "Intellectual property",
+          "description": "Designs, source code, formulas, unreleased detail."
+        },
+        {
+          "id": "itar-cui",
+          "label": "Export-controlled (ITAR/CUI)",
+          "description": "Defence or dual-use technical data."
         }
       ]
     },
@@ -210,10 +211,8 @@
         },
         "bonusOptions": [
           "pii",
-          "pci",
-          "phi",
-          "ip",
           "financial",
+          "ip",
           "credentials"
         ],
         "explanation": {
@@ -304,11 +303,9 @@
         },
         "bonusOptions": [
           "pii",
-          "pci",
-          "phi",
-          "ip",
           "financial",
-          "credentials"
+          "credentials",
+          "ip"
         ],
         "explanation": {
           "headline": "Ordinary internal policy, correctly labelled",
@@ -420,22 +417,18 @@
           "primary": "restricted",
           "bonus": [
             "pci",
-            "pii",
-            "financial"
+            "pii"
           ]
         },
         "bonusOptions": [
           "pci",
           "pii",
           "financial",
-          "phi",
-          "ip",
-          "itar-cui",
           "credentials"
         ],
         "explanation": {
           "headline": "1,191 unmasked card numbers in a spreadsheet",
-          "detail": "Full PANs make this regulated data under PCI DSS the moment it exists, regardless of what the footer says. \"Internal Use Only\" on a file shared with 24 people is not a control — it's a note.",
+          "detail": "Full PANs make this regulated data under PCI DSS the moment it exists, regardless of what the footer says. \"Internal Use Only\" on a file shared with 24 people is not a control — it is a note.",
           "indicators": [
             "Full unmasked primary account numbers with expiry dates",
             "Customer names and email addresses alongside them — PII plus PCI",
@@ -512,10 +505,7 @@
           "pii",
           "financial",
           "pci",
-          "phi",
-          "ip",
-          "itar-cui",
-          "credentials"
+          "phi"
         ],
         "explanation": {
           "headline": "Payroll for 412 people, unencrypted, to an external domain",
@@ -627,11 +617,8 @@
         "bonusOptions": [
           "itar-cui",
           "ip",
-          "pii",
-          "pci",
-          "phi",
-          "financial",
-          "credentials"
+          "credentials",
+          "financial"
         ],
         "explanation": {
           "headline": "ITAR-controlled, carrying no label at all",
@@ -740,10 +727,7 @@
         "bonusOptions": [
           "financial",
           "pii",
-          "pci",
-          "phi",
           "ip",
-          "itar-cui",
           "credentials"
         ],
         "explanation": {
@@ -849,11 +833,8 @@
         "bonusOptions": [
           "credentials",
           "ip",
-          "financial",
           "pii",
-          "pci",
-          "phi",
-          "itar-cui"
+          "financial"
         ],
         "explanation": {
           "headline": "It contains a working password for an internet-facing host",
@@ -915,9 +896,6 @@
           "pii",
           "financial",
           "pci",
-          "phi",
-          "ip",
-          "itar-cui",
           "credentials"
         ],
         "explanation": {
@@ -1020,11 +998,8 @@
         "bonusOptions": [
           "pii",
           "financial",
-          "pci",
-          "phi",
           "ip",
-          "itar-cui",
-          "credentials"
+          "pci"
         ],
         "explanation": {
           "headline": "A production database query is not automatically sensitive",
@@ -1103,7 +1078,7 @@
                 ]
               }
             ],
-            "notes": "Flexible working request under review following a health disclosure."
+            "notes": "Flexible working request under review with People Ops."
           },
           "metadata": {
             "labels": [
@@ -1131,9 +1106,6 @@
           "pii",
           "financial",
           "phi",
-          "pci",
-          "ip",
-          "itar-cui",
           "credentials"
         ],
         "explanation": {
@@ -1232,9 +1204,6 @@
           "phi",
           "pii",
           "financial",
-          "pci",
-          "ip",
-          "itar-cui",
           "credentials"
         ],
         "explanation": {
@@ -1332,9 +1301,6 @@
           "financial",
           "pii",
           "ip",
-          "pci",
-          "phi",
-          "itar-cui",
           "credentials"
         ],
         "explanation": {
@@ -1477,9 +1443,6 @@
           "itar-cui",
           "ip",
           "financial",
-          "pii",
-          "pci",
-          "phi",
           "credentials"
         ],
         "explanation": {

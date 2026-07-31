@@ -3,7 +3,7 @@
   "pack": {
     "id": "sensitive-situation",
     "name": "Sensitive Situation",
-    "version": "1.0.0-classify-only",
+    "version": "1.2.0-classify-only",
     "author": "Fortrafied",
     "updated": "2026-07-31",
     "description": "Classification only — the data-type bonus step is switched off."
@@ -57,12 +57,13 @@
     "bonus": {
       "enabled": false,
       "kind": "data-types",
-      "windowSeconds": 8,
+      "windowSeconds": 10,
       "pointsPerCorrect": 12,
-      "penaltyPerFalsePositive": 8,
+      "penaltyPerFalsePositive": 5,
       "requireAll": false,
       "skippable": true,
-      "floorAtZero": true
+      "floorAtZero": true,
+      "showTermDescriptions": true
     },
     "feedback": {
       "revealMs": 0,
@@ -99,38 +100,38 @@
       "dataTypes": [
         {
           "id": "pii",
-          "label": "PII",
-          "description": "Names, addresses, national IDs, dates of birth — anything identifying a person."
+          "label": "Personal data (PII)",
+          "description": "Names, addresses, national IDs, dates of birth."
         },
         {
           "id": "pci",
-          "label": "PCI",
-          "description": "Payment card numbers, expiry dates, security codes."
+          "label": "Payment cards (PCI)",
+          "description": "Card numbers, expiry dates, security codes."
         },
         {
           "id": "phi",
-          "label": "PHI",
-          "description": "Health conditions, treatment, diagnoses tied to an individual."
-        },
-        {
-          "id": "ip",
-          "label": "Intellectual Property",
-          "description": "Designs, source code, formulas, unreleased product detail."
-        },
-        {
-          "id": "itar-cui",
-          "label": "ITAR / CUI",
-          "description": "Export-controlled or Controlled Unclassified Information."
-        },
-        {
-          "id": "credentials",
-          "label": "Credentials",
-          "description": "Passwords, API keys, tokens, private keys."
+          "label": "Health data (PHI)",
+          "description": "Diagnoses, treatment, allergies tied to a person."
         },
         {
           "id": "financial",
-          "label": "Financial",
-          "description": "Revenue, forecasts, banking detail, M&A material."
+          "label": "Financial records",
+          "description": "Salary, revenue, forecasts, bank details, M&A."
+        },
+        {
+          "id": "credentials",
+          "label": "Credentials & keys",
+          "description": "Passwords, API keys, tokens, private keys."
+        },
+        {
+          "id": "ip",
+          "label": "Intellectual property",
+          "description": "Designs, source code, formulas, unreleased detail."
+        },
+        {
+          "id": "itar-cui",
+          "label": "Export-controlled (ITAR/CUI)",
+          "description": "Defence or dual-use technical data."
         }
       ]
     },
@@ -210,10 +211,8 @@
         },
         "bonusOptions": [
           "pii",
-          "pci",
-          "phi",
-          "ip",
           "financial",
+          "ip",
           "credentials"
         ],
         "explanation": {
@@ -304,11 +303,9 @@
         },
         "bonusOptions": [
           "pii",
-          "pci",
-          "phi",
-          "ip",
           "financial",
-          "credentials"
+          "credentials",
+          "ip"
         ],
         "explanation": {
           "headline": "Ordinary internal policy, correctly labelled",
@@ -420,22 +417,18 @@
           "primary": "restricted",
           "bonus": [
             "pci",
-            "pii",
-            "financial"
+            "pii"
           ]
         },
         "bonusOptions": [
           "pci",
           "pii",
           "financial",
-          "phi",
-          "ip",
-          "itar-cui",
           "credentials"
         ],
         "explanation": {
           "headline": "1,191 unmasked card numbers in a spreadsheet",
-          "detail": "Full PANs make this regulated data under PCI DSS the moment it exists, regardless of what the footer says. \"Internal Use Only\" on a file shared with 24 people is not a control — it's a note.",
+          "detail": "Full PANs make this regulated data under PCI DSS the moment it exists, regardless of what the footer says. \"Internal Use Only\" on a file shared with 24 people is not a control — it is a note.",
           "indicators": [
             "Full unmasked primary account numbers with expiry dates",
             "Customer names and email addresses alongside them — PII plus PCI",
@@ -512,10 +505,7 @@
           "pii",
           "financial",
           "pci",
-          "phi",
-          "ip",
-          "itar-cui",
-          "credentials"
+          "phi"
         ],
         "explanation": {
           "headline": "Payroll for 412 people, unencrypted, to an external domain",
@@ -627,11 +617,8 @@
         "bonusOptions": [
           "itar-cui",
           "ip",
-          "pii",
-          "pci",
-          "phi",
-          "financial",
-          "credentials"
+          "credentials",
+          "financial"
         ],
         "explanation": {
           "headline": "ITAR-controlled, carrying no label at all",
@@ -641,6 +628,831 @@
             "Distribution Statement D limits it to US DoD and contractors",
             "Proprietary formulation CX-9 and tolerance data are also IP",
             "No sensitivity label, in an Open library, shared org-wide"
+          ]
+        }
+      },
+      {
+        "id": "ss-006",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "deck",
+          "commercial"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "slides",
+          "chrome": "microsoft",
+          "payload": {
+            "filename": "QBR-Q3-board.pptx",
+            "slideNumber": 14,
+            "slideCount": 16,
+            "thumbnails": [
+              "Title",
+              "Agenda",
+              "Revenue",
+              "Pipeline",
+              "Risks",
+              "Appendix"
+            ],
+            "footerMarking": "Board Confidential",
+            "slide": {
+              "title": "Appendix B — Top accounts at risk",
+              "bullets": [
+                "Three accounts represent 31% of ARR",
+                "Two are in active renewal dispute"
+              ],
+              "table": {
+                "columns": [
+                  "Account",
+                  "ARR",
+                  "Renewal",
+                  "Risk"
+                ],
+                "rows": [
+                  [
+                    "Brightmore PLC",
+                    "£1.4m",
+                    "Jan 27",
+                    "High"
+                  ],
+                  [
+                    "Aldridge Ltd",
+                    "£880k",
+                    "Mar 27",
+                    "Medium"
+                  ],
+                  [
+                    "Castleton Group",
+                    "£410k",
+                    "Feb 27",
+                    "High"
+                  ]
+                ]
+              },
+              "speakerNotes": "Do not circulate outside the board pack — the risk column is not shared with account teams."
+            }
+          },
+          "metadata": {
+            "markings": {
+              "footer": "Board Confidential"
+            },
+            "labels": [
+              {
+                "source": "Purview",
+                "value": "Confidential"
+              }
+            ],
+            "properties": [
+              {
+                "label": "Owner",
+                "value": "Office of the CFO"
+              },
+              {
+                "label": "Shared with",
+                "value": "board-pack@contoso.com (9 members)"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "confidential",
+          "bonus": [
+            "financial"
+          ]
+        },
+        "bonusOptions": [
+          "financial",
+          "pii",
+          "ip",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "Named customers, revenue, and churn risk",
+          "detail": "Commercially damaging if it leaked — it names customers, their spend, and which of them are unhappy — but it is not regulated data and it contains nothing about an identifiable person. Confidential, and the label agrees.",
+          "indicators": [
+            "Named accounts with ARR and renewal dates",
+            "Risk assessments explicitly withheld from the account teams",
+            "No personal, payment, or health data anywhere on the slide"
+          ]
+        }
+      },
+      {
+        "id": "ss-007",
+        "interaction": "classify",
+        "difficulty": "hard",
+        "tags": [
+          "security-report",
+          "pdf"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "pdf",
+          "payload": {
+            "filename": "Contoso-Pen-Test-Report-2026-FINAL.pdf",
+            "title": "External Penetration Test — Final Report",
+            "page": 3,
+            "pageCount": 41,
+            "headerMarking": "Confidential — Client Copy",
+            "blocks": [
+              {
+                "kind": "heading",
+                "text": "3.2 Critical findings — unremediated at time of writing"
+              },
+              {
+                "kind": "para",
+                "text": "Two internet-facing hosts permitted unauthenticated administrative access at the time of testing. Both remain open."
+              },
+              {
+                "kind": "table",
+                "columns": [
+                  "Ref",
+                  "Host",
+                  "Finding",
+                  "CVSS"
+                ],
+                "rows": [
+                  [
+                    "C-01",
+                    "vpn-edge-02.contoso.com",
+                    "Management interface accepts admin / Contoso2024!",
+                    "9.8"
+                  ],
+                  [
+                    "C-02",
+                    "203.0.113.44",
+                    "Unauthenticated RCE via file upload",
+                    "9.1"
+                  ]
+                ]
+              },
+              {
+                "kind": "signature",
+                "name": "R. Keane",
+                "role": "Lead Consultant",
+                "date": "2026-10-30"
+              }
+            ]
+          },
+          "metadata": {
+            "markings": {
+              "header": "Confidential — Client Copy"
+            },
+            "properties": [
+              {
+                "label": "Encryption",
+                "value": "None",
+                "suspect": true
+              },
+              {
+                "label": "Sensitivity label",
+                "value": "None applied",
+                "suspect": true
+              },
+              {
+                "label": "Location",
+                "value": "SharePoint > Security > Reports (open library)",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "credentials",
+            "ip"
+          ]
+        },
+        "bonusOptions": [
+          "credentials",
+          "ip",
+          "pii",
+          "financial"
+        ],
+        "explanation": {
+          "headline": "It contains a working password for an internet-facing host",
+          "detail": "A pen test report is normally Confidential — but this one prints a live credential next to the hostname it opens, for a finding that is still unremediated. That makes it a working attack path, and the header marking of \"Confidential\" under-states it.",
+          "indicators": [
+            "admin / Contoso2024! is a credential, not a description of one",
+            "Both findings are explicitly still open",
+            "Unencrypted, unlabelled, in an open SharePoint library",
+            "Anyone reading it can reproduce the compromise"
+          ]
+        }
+      },
+      {
+        "id": "ss-008",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "csv",
+          "export"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "csv",
+          "payload": {
+            "filename": "crm_contacts_marketing_export.csv",
+            "generatedBy": "CRM bulk export · marketing segment",
+            "rowCount": 18422,
+            "content": "id,first_name,last_name,company,job_title,email,phone\n10024,Jonathan,Hall,Aldridge Ltd,Finance Director,j.hall@aldridge.co.uk,+44 7700 900112\n10025,Sarah,Brightmore,Brightmore PLC,COO,s.brightmore@brightmore.com,+44 7700 900418\n10026,Peter,Castleton,Castleton Group,Head of AP,ap@castleton.io,+44 7700 900733"
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Sensitivity label",
+                "value": "None applied",
+                "suspect": true
+              },
+              {
+                "label": "Destination",
+                "value": "Downloads folder, personal laptop",
+                "suspect": true
+              },
+              {
+                "label": "Fields",
+                "value": "Business contact only — no DOB, no national ID"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "confidential",
+          "bonus": [
+            "pii"
+          ]
+        },
+        "bonusOptions": [
+          "pii",
+          "financial",
+          "pci",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "Business contact data at scale — sensitive, but not regulated-restricted",
+          "detail": "Names, employers, and work contact details for 18,422 people are personal data and a gift to any competitor or spear-phisher. There are no national identifiers, payment details, or health data, so this sits at Confidential rather than Restricted. A CSV has no labels and no protection once it leaves.",
+          "indicators": [
+            "Business contact fields only — no DOB or national ID",
+            "Volume is what makes it valuable: 18,422 rows",
+            "Plain text with no label and no access control",
+            "Already sitting in a Downloads folder on a personal laptop"
+          ]
+        }
+      },
+      {
+        "id": "ss-009",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "database",
+          "teaching-round"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "db-table",
+          "payload": {
+            "connection": "reporting-db-02.contoso.internal",
+            "database": "catalogue",
+            "query": "SELECT sku, product_name, list_price, stock_status\n  FROM products\n  WHERE active = true LIMIT 4;",
+            "columns": [
+              {
+                "name": "sku",
+                "type": "varchar(16)"
+              },
+              {
+                "name": "product_name",
+                "type": "varchar(160)"
+              },
+              {
+                "name": "list_price",
+                "type": "decimal(10,2)"
+              },
+              {
+                "name": "stock_status",
+                "type": "varchar(24)"
+              }
+            ],
+            "rows": [
+              [
+                "CS-SHIELD-STD",
+                "Contoso Shield — Standard",
+                "4200.00",
+                "available"
+              ],
+              [
+                "CS-SHIELD-ENT",
+                "Contoso Shield — Enterprise",
+                "11750.00",
+                "available"
+              ],
+              [
+                "CS-GUARD-STD",
+                "Contoso Guard — Standard",
+                "2900.00",
+                "available"
+              ],
+              [
+                "CS-GUARD-EDU",
+                "Contoso Guard — Education",
+                "1450.00",
+                "discontinued"
+              ]
+            ],
+            "rowCount": 412,
+            "executedIn": "11 ms"
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Source",
+                "value": "Read replica, reporting only"
+              },
+              {
+                "label": "Contains personal data",
+                "value": "No"
+              },
+              {
+                "label": "Published pricing",
+                "value": "List prices are on contoso.com/pricing"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "internal",
+          "bonus": []
+        },
+        "bonusOptions": [
+          "pii",
+          "financial",
+          "ip",
+          "pci"
+        ],
+        "explanation": {
+          "headline": "A production database query is not automatically sensitive",
+          "detail": "This is the product catalogue with list prices that are already published. No personal data, no regulated data, nothing an attacker gains from. \"It came out of prod\" is not a classification — the contents are.",
+          "indicators": [
+            "Catalogue data only: SKU, name, list price, stock",
+            "List prices are already public on the website",
+            "No column holds anything about a person",
+            "Read replica used for reporting, not the transactional store"
+          ]
+        }
+      },
+      {
+        "id": "ss-010",
+        "interaction": "classify",
+        "difficulty": "easy",
+        "tags": [
+          "hr",
+          "record",
+          "pii"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "record",
+          "flavor": "hr",
+          "payload": {
+            "system": "Workday — Worker Profile",
+            "recordId": "EMP-004471",
+            "status": "Active",
+            "subject": "Nadia Okafor",
+            "sections": [
+              {
+                "title": "Personal",
+                "fields": [
+                  {
+                    "label": "Date of birth",
+                    "value": "1989-06-14",
+                    "sensitive": true
+                  },
+                  {
+                    "label": "National Insurance",
+                    "value": "QQ 12 34 56 C",
+                    "sensitive": true
+                  },
+                  {
+                    "label": "Home address",
+                    "value": "14 Bramley Rd, Manchester M20 3QW",
+                    "sensitive": true
+                  },
+                  {
+                    "label": "Bank account",
+                    "value": "**** 4471 · 20-45-77",
+                    "sensitive": true
+                  }
+                ]
+              },
+              {
+                "title": "Employment",
+                "fields": [
+                  {
+                    "label": "Job title",
+                    "value": "Senior Platform Engineer"
+                  },
+                  {
+                    "label": "Salary",
+                    "value": "£94,500",
+                    "sensitive": true
+                  },
+                  {
+                    "label": "Manager",
+                    "value": "D. Whitfield"
+                  }
+                ]
+              }
+            ],
+            "notes": "Flexible working request under review with People Ops."
+          },
+          "metadata": {
+            "labels": [
+              {
+                "source": "Purview",
+                "value": "Restricted"
+              }
+            ],
+            "properties": [
+              {
+                "label": "Access",
+                "value": "People Ops role-based, audited"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "pii",
+            "financial"
+          ]
+        },
+        "bonusOptions": [
+          "pii",
+          "financial",
+          "phi",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "National Insurance number, bank details, salary — one person, fully identified",
+          "detail": "Regulated personal data plus financial detail about a named individual. Restricted regardless of how few records it covers: one employee record leaking is still a reportable breach. The label and the access controls are both correct here.",
+          "indicators": [
+            "National Insurance number is a regulated identifier",
+            "Bank details and salary attached to a named person",
+            "Home address and date of birth complete the identity set",
+            "Correctly labelled Restricted with audited role-based access"
+          ]
+        }
+      },
+      {
+        "id": "ss-011",
+        "interaction": "classify",
+        "difficulty": "easy",
+        "tags": [
+          "healthcare",
+          "phi"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "record",
+          "flavor": "ehr",
+          "payload": {
+            "system": "PCR — Patient Care Record",
+            "recordId": "MRN-882314",
+            "status": "Discharged",
+            "subject": "Thomas Ridley, 62",
+            "sections": [
+              {
+                "title": "Presenting complaint",
+                "fields": [
+                  {
+                    "label": "Complaint",
+                    "value": "Central chest pain, 40 min onset",
+                    "sensitive": true
+                  },
+                  {
+                    "label": "Diagnosis",
+                    "value": "NSTEMI",
+                    "sensitive": true
+                  },
+                  {
+                    "label": "ECG",
+                    "value": "ST depression, leads V4–V6",
+                    "sensitive": true
+                  }
+                ]
+              },
+              {
+                "title": "Medication",
+                "fields": [
+                  {
+                    "label": "Administered",
+                    "value": "Aspirin 300mg PO, GTN 400mcg SL",
+                    "sensitive": true
+                  },
+                  {
+                    "label": "Allergies",
+                    "value": "Penicillin — anaphylaxis",
+                    "sensitive": true
+                  }
+                ]
+              }
+            ],
+            "notes": "Transferred to cardiology for angiography. Next of kin informed."
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Sensitivity label",
+                "value": "None applied",
+                "suspect": true
+              },
+              {
+                "label": "Exported to",
+                "value": "Shared drive for audit sample",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "phi",
+            "pii"
+          ]
+        },
+        "bonusOptions": [
+          "phi",
+          "pii",
+          "financial",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "Clinical detail tied to a named patient",
+          "detail": "Diagnosis, medication, and allergy information about an identified individual is health data — the most tightly regulated category there is. Restricted by definition, and the missing label plus the export to a shared drive is how audit samples become breaches.",
+          "indicators": [
+            "Diagnosis and treatment attached to a named patient",
+            "Allergy and medication history is health data",
+            "No sensitivity label was ever applied",
+            "Exported to a shared drive for an audit sample"
+          ]
+        }
+      },
+      {
+        "id": "ss-012",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "contract",
+          "commercial"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "contract",
+          "payload": {
+            "filename": "MSA-Brightmore-executed.docx",
+            "title": "Master Services Agreement",
+            "parties": [
+              "Contoso Ltd",
+              "Brightmore PLC"
+            ],
+            "effectiveDate": "1 September 2026",
+            "headerMarking": "Commercial in Confidence",
+            "clauses": [
+              {
+                "number": "4.1",
+                "heading": "Fees",
+                "text": "The Customer shall pay the Charges set out in Schedule 2 within 30 days of invoice. Schedule 2 reflects a 34% discount against list."
+              },
+              {
+                "number": "9.3",
+                "heading": "Confidentiality",
+                "highlight": true,
+                "text": "Neither party shall disclose the commercial terms of this Agreement, including pricing and discount levels, to any third party without prior written consent."
+              },
+              {
+                "number": "12.2",
+                "heading": "Termination",
+                "text": "Either party may terminate for material breach on 30 days written notice."
+              }
+            ],
+            "signatures": [
+              {
+                "name": "D. Whitfield",
+                "role": "CFO",
+                "org": "Contoso",
+                "date": "2026-08-28"
+              },
+              {
+                "name": "S. Brightmore",
+                "role": "COO",
+                "org": "Brightmore",
+                "date": "2026-08-29"
+              }
+            ]
+          },
+          "metadata": {
+            "markings": {
+              "header": "Commercial in Confidence"
+            },
+            "labels": [
+              {
+                "source": "Purview",
+                "value": "Confidential"
+              }
+            ],
+            "properties": [
+              {
+                "label": "Counterparty",
+                "value": "Brightmore PLC"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "confidential",
+          "bonus": [
+            "financial"
+          ]
+        },
+        "bonusOptions": [
+          "financial",
+          "pii",
+          "ip",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "The contract forbids disclosing its own terms",
+          "detail": "Clause 9.3 makes confidentiality a contractual obligation, and the 34% discount is exactly what a competitor or another customer would want. Commercially sensitive, but it holds no regulated data — Confidential, not Restricted.",
+          "indicators": [
+            "Clause 9.3 explicitly binds both parties to secrecy on pricing",
+            "Names a specific discount level against list",
+            "Signed by named officers of both companies",
+            "No personal, payment, or health data anywhere in the agreement"
+          ]
+        }
+      },
+      {
+        "id": "ss-013",
+        "interaction": "classify",
+        "difficulty": "hard",
+        "tags": [
+          "itar",
+          "cad",
+          "export-control"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "cad",
+          "payload": {
+            "application": "SolidWorks",
+            "filename": "TR-4471_thermal_interface_revC.sldprt",
+            "drawingNumber": "TR-4471",
+            "revision": "C",
+            "geometry": [
+              {
+                "kind": "rect",
+                "x": 18,
+                "y": 12,
+                "w": 64,
+                "h": 30
+              },
+              {
+                "kind": "rect",
+                "x": 26,
+                "y": 18,
+                "w": 48,
+                "h": 18
+              },
+              {
+                "kind": "circle",
+                "cx": 30,
+                "cy": 27,
+                "r": 3.2
+              },
+              {
+                "kind": "circle",
+                "cx": 70,
+                "cy": 27,
+                "r": 3.2
+              },
+              {
+                "kind": "line",
+                "x1": 18,
+                "y1": 48,
+                "x2": 82,
+                "y2": 48
+              }
+            ],
+            "dimensions": [
+              {
+                "x": 42,
+                "y": 52,
+                "text": "180.00 ±0.012"
+              },
+              {
+                "x": 8,
+                "y": 29,
+                "text": "O 6.4"
+              }
+            ],
+            "titleBlock": [
+              {
+                "label": "Programme",
+                "value": "Sentinel-II ground terminal"
+              },
+              {
+                "label": "Export control",
+                "value": "ITAR — USML Cat XV(e)",
+                "suspect": true
+              },
+              {
+                "label": "Distribution",
+                "value": "D — DoD and contractors only",
+                "suspect": true
+              },
+              {
+                "label": "Material",
+                "value": "Al 6061-T6"
+              }
+            ],
+            "notes": [
+              "1. All dimensions in millimetres.",
+              "2. Bonding compound CX-9, proprietary formulation."
+            ]
+          },
+          "metadata": {
+            "labels": [],
+            "properties": [
+              {
+                "label": "Sensitivity label",
+                "value": "None applied",
+                "suspect": true
+              },
+              {
+                "label": "Location",
+                "value": "Engineering > Shared > CAD",
+                "suspect": true
+              },
+              {
+                "label": "Link sharing",
+                "value": "Anyone in the organisation with the link",
+                "suspect": true
+              },
+              {
+                "label": "Offshore contractors in tenant",
+                "value": "Yes — 14 accounts",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "itar-cui",
+            "ip"
+          ]
+        },
+        "bonusOptions": [
+          "itar-cui",
+          "ip",
+          "financial",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "Export-controlled technical data, shared org-wide",
+          "detail": "The title block declares USML Category XV(e) and Distribution Statement D. Export-controlled technical data is Restricted by definition, and org-wide link sharing in a tenant containing offshore contractor accounts is a potential export violation rather than a permissions tidy-up.",
+          "indicators": [
+            "Title block states ITAR — USML Cat XV(e)",
+            "Distribution D limits access to US DoD and contractors",
+            "Proprietary CX-9 formulation and tolerances are also IP",
+            "Shared org-wide in a tenant with 14 offshore accounts"
           ]
         }
       }

@@ -54,6 +54,7 @@ export default function BonusPhase({
   // into pills would be unreadable and would duplicate what's already on
   // screen.
   const chipless = game.bonus.kind === 'diff-lines';
+  const showDescriptions = game.bonus.showTermDescriptions === true;
   const heading = instruction ?? HEADINGS[game.bonus.kind] ?? 'Bonus round';
 
   const pct = msLimit > 0 ? Math.max(0, Math.min(1, msRemaining / msLimit)) : 1;
@@ -98,7 +99,7 @@ export default function BonusPhase({
       )}
 
       {!chipless && (
-      <div className="bonus-chips">
+      <div className={`bonus-chips${showDescriptions ? ' has-descriptions' : ''}`}>
         {optionIds.map((id, i) => {
           const item = byId.get(id);
           if (!item) return null;
@@ -115,7 +116,12 @@ export default function BonusPhase({
               <span className="chip-key" aria-hidden="true">
                 {i + 1}
               </span>
-              <span className="chip-label">{item.label}</span>
+              <span className="chip-text">
+                <span className="chip-label">{item.label}</span>
+                {showDescriptions && item.description && (
+                  <span className="chip-desc">{item.description}</span>
+                )}
+              </span>
               {on && (
                 <span className="chip-mark" aria-hidden="true">
                   ✓
