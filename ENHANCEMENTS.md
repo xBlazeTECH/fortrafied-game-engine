@@ -99,9 +99,9 @@
 
 - [ ] 🥇 **E5.1** — **Attract loop** — full-screen idle cycle: title, top scores, "Can you beat 1,240?" Any input dismisses. The single biggest driver of booth foot traffic.
 - [ ] 🥇 **E5.2** — Summary screen QR to fortrafied.com for follow-up ([SPEC §16.2](SPEC.md)).
-- [ ] 🥈 **E5.3** — Score roll-up animation and streak-multiplier flourish. **Roll-up delivered with E3.6** (`useCountUp` + `ScorePop`, reduced-motion aware); the streak-multiplier flourish is what remains.
-- [ ] 🥈 **E5.4** — **Sound** — correct/incorrect stings, muted by default, staff toggle, inline base64 ([SPEC §16.4](SPEC.md)).
-- [ ] 🥈 **E5.5** — Summary: "tells you missed" recap driven by bonus vocabulary — the actual teaching moment.
+- [x] 🥈 **E5.3** — Score roll-up animation and streak-multiplier flourish. Roll-up delivered with E3.6 (`useCountUp` + `ScorePop`); the flourish fires on the **multiplier rising**, not on every correct answer — the multiplier climbing is the streak's whole payoff, and a badge that pulses every round stops meaning anything. The HUD swells once and the new multiplier floats clear. Suppressed both in React (`usePrefersReducedMotion`) and in CSS.
+- [x] 🥈 **E5.4** — **Sound** (`lib/engine/sound.ts`). Eight cues — verdict, bonus, streak, start, finish — **synthesised with the Web Audio API, not inlined as base64** as [SPEC §16.4](SPEC.md) proposed: synthesis costs zero bundle bytes, needs no decoding, and works identically over `file://`. **Muted by default**, because an expo hall is loud and the next booth is three metres away; staff enable it and set volume in **#/admin/settings**, with audition buttons. The `AudioContext` is created lazily on the first cue (browsers block autoplay before a gesture) and every call is wrapped — a locked-down kiosk profile yields silence, never an exception mid-round. Smoke asserts the negative case: **0 tones with default settings**, tones once enabled.
+- [x] 🥈 **E5.5** — Summary: **"What you missed"** (`missedTells()` in `grading.ts`, `MissedTells.tsx`). Each term now carries **its description** — mid-round there is no time to read what "Lookalike Domain" means; the summary is the one screen a player lingers on, so the definition goes there, attached to the thing they just failed to spot. Terms resolve **per round**, so `diff-lines` works too (the earlier label-only version read the shared vocabulary and silently showed nothing for Drift Happens). **Missed** and **flagged-but-not-there** stay in separate lists: failing to spot a real indicator and inventing one that wasn't there are different mistakes, and merging them would teach the wrong lesson.
 - [ ] 🥈 **E5.6** — Per-game visual identity beyond accent color: background treatment, iconography.
 - [ ] 🥉 **E5.7** — Share card image generated client-side from the summary.
 - [ ] 🥉 **E5.8** — Hub sorting/filtering once more than ~6 games exist.
@@ -148,7 +148,7 @@
 
 - [ ] 🥇 **E9.1** — Full WCAG AA audit: contrast, focus order, live regions, screen-reader pass on a complete game.
 - [ ] 🥇 **E9.2** — Live-region announcements. **Partly done:** timer warnings, feedback, and the modified banner use `role="status"`; bonus outcomes and score changes do not.
-- [x] 🥈 **E9.3** — `prefers-reduced-motion` is honoured globally in `globals.css` (animations and transitions reduced to 0.01ms). Re-check whenever new motion lands — E5.3 and E3.6 add some.
+- [x] 🥈 **E9.3** — `prefers-reduced-motion` is honoured globally in `globals.css` (animations and transitions reduced to 0.01ms), and the E3.6 score roll-up and E5.3 streak flourish also check it in React so the motion is never scheduled at all. Re-check whenever new motion lands.
 - [ ] 🥇 **E9.4** — Soak test — 30 min minimum (MVP M9.8, never run), then 4+ hours with memory profiling. `scripts/smoke.mjs` is the harness to extend.
 - [ ] 🥇 **E9.5** — Cross-browser matrix: Safari, Chrome, Edge, Firefox, on macOS and Windows. **Raised to 🥇** — `scripts/smoke.mjs` covers Chrome/macOS today, and Windows is the last unverified part of the primary delivery path.
 - [ ] 🥈 **E9.6** — Touchscreen field test on the actual booth hardware, not a simulation.

@@ -44,7 +44,13 @@ describe('label source resolution', () => {
   test('every registered source has display metadata', () => {
     for (const s of LABEL_SOURCES) {
       assert.ok(s.name && s.short && s.icon && s.note, `${s.id} is missing display metadata`);
-      assert.match(s.accent, /^#[0-9a-f]{6}$/i, `${s.id} accent must be hex`);
+      // A brand colour is a literal hex; `generic` has no product behind it
+      // and defers to the theme token instead.
+      assert.match(
+        s.accent,
+        /^(#[0-9a-f]{6}|var\(--[a-z0-9-]+\))$/i,
+        `${s.id} accent must be a hex brand colour or a theme token`,
+      );
     }
   });
 });

@@ -112,7 +112,8 @@ export const LABEL_SOURCES: LabelSource[] = [
     id: 'generic',
     name: 'Generic classification',
     short: 'Label',
-    accent: '#9e9e9e',
+    // No product, so no brand colour: this one defers to the theme.
+    accent: 'var(--text-muted)',
     icon: '🏷',
     note: 'Any other tool, or a label with no known product behind it.',
     properties: (l) => [{ label: 'Classification', value: fullValue(l) }],

@@ -17,6 +17,8 @@ import {
 import { streakMultiplierFor } from '@/lib/engine/scoring';
 import { useGameClock, useTimeout } from '@/lib/engine/timer';
 import { recordSession } from '@/lib/engine/analytics';
+import { useSound, useSoundCue } from '@/lib/engine/sound';
+import { usePulse } from '@/lib/engine/motion';
 import { useIdleWatchdog } from '@/lib/engine/useIdleWatchdog';
 import { usePacks } from './PackProvider';
 import type { GameDef } from '@/lib/engine/types';
@@ -87,6 +89,28 @@ export default function GameScreen({ game, packVersion }: Props) {
           : 'wrong';
   const showFlash =
     verdict !== null && (state.phase === 'bonus' || state.phase === 'feedback') && !state.paused;
+
+  // Sound is a garnish on feedback that is already complete without it. E5.4.
+  const volume = settings.soundVolume / 100;
+  const play = useSound(settings.soundEnabled, volume);
+  useSoundCue(settings.soundEnabled, verdict, state.results.length, volume);
+  // Tied to the multiplier rather than the streak count, so the sound marks
+  // the moment the streak starts paying — and does not layer over `correct`
+  // on every single answer. Only on the way up: a broken streak drops the
+  // multiplier too, and a rising chime for losing it would read as a reward.
+  const multiplierStep = usePulse(streakMultiplierFor(game.scoring, state.streak));
+  useSoundCue(
+    settings.soundEnabled,
+    multiplierStep.value > multiplierStep.previous ? 'streak' : null,
+    multiplierStep.key,
+    volume,
+  );
+  useSoundCue(
+    settings.soundEnabled,
+    'finish',
+    state.phase === 'summary' ? 'ended' : 'running',
+    volume,
+  );
 
   const clockRunning = isClockRunning(state);
   const hint = availableHint(state);
@@ -163,7 +187,10 @@ export default function GameScreen({ game, packVersion }: Props) {
           game={game}
           presentation={state.presentation}
           onSetPresentation={(presentation) => dispatch({ type: 'SET_PRESENTATION', presentation })}
-          onStart={() => dispatch({ type: 'START', now: Date.now() })}
+          onStart={() => {
+            play('start');
+            dispatch({ type: 'START', now: Date.now() });
+          }}
           onBack={quit}
         />
       </div>
@@ -255,7 +282,10 @@ export default function GameScreen({ game, packVersion }: Props) {
                 msLimit={state.msLimit}
                 instruction={round.prompt.bonusInstruction}
                 onToggle={(id) => dispatch({ type: 'TOGGLE_BONUS_CHIP', id })}
-                onSubmit={() => dispatch({ type: 'SUBMIT_BONUS' })}
+                onSubmit={() => {
+                  if (state.bonusSelection.length > 0) play('bonus');
+                  dispatch({ type: 'SUBMIT_BONUS' });
+                }}
                 onSkip={() => dispatch({ type: 'SKIP_BONUS' })}
               />
             )}

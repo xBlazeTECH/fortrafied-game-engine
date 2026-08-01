@@ -291,6 +291,33 @@ async function playGame(session, gameId, title) {
     check(/\d/.test(score), `final score rendered (${score.trim()})`);
     check((await countOf(session, '.recap-dot')) >= 3, 'per-round recap rendered');
 
+    // E5.5 — the recap must agree with what the run actually recorded. A run
+    // where every bonus pick happened to be a hit correctly shows nothing, so
+    // the expectation is read from the session rather than assumed.
+    const expected = await session.eval(`(() => {
+      const s = JSON.parse(localStorage.getItem('fge_analytics') || '[]').slice(-1)[0];
+      if (!s) return null;
+      const miss = new Set(), fp = new Set();
+      for (const r of s.rounds) {
+        for (const id of r.bonus?.misses ?? []) miss.add(id);
+        for (const id of r.bonus?.falsePositives ?? []) fp.add(id);
+      }
+      return JSON.stringify([Math.min(miss.size, 4) + Math.min(fp.size, 3), miss.size]);
+    })()`);
+
+    if (expected) {
+      const [wantItems, missCount] = JSON.parse(expected);
+      const shown = await countOf(session, '.missed-item');
+      check(shown === wantItems, `recap lists every wrong term (${shown} of ${wantItems})`);
+
+      // diff-lines terms are raw config lines with no description; every
+      // authored vocabulary term has one, and the description IS the teaching.
+      if (missCount > 0 && gameId !== 'drift-happens') {
+        const desc = (await text(session, '.missed-desc')).trim();
+        check(desc.length > 10, `recap explains the term ("${desc.slice(0, 40)}…")`);
+      }
+    }
+
     // Save a score so the leaderboard has something to show.
     await session.eval(`(() => {
       const input = document.querySelector('.initials-input');
@@ -427,9 +454,98 @@ async function adminChecks(session) {
     'revert clears stored overrides',
   );
 
+  // E5.4 — the toggle is the only way a booth turns sound on, and auditioning
+  // must not throw on a machine that cannot play anything.
+  await session.eval(
+    `localStorage.setItem('fge_settings', JSON.stringify({ soundEnabled: true, soundVolume: 40 })); location.hash = '#/admin/settings'; location.reload()`,
+  );
+  await wait(1400);
+  await session.eval(`location.hash = '#/admin/settings'`);
+  await wait(600);
+  await session.shot('admin-settings');
+  check(await exists(session, '.admin-sound-audition'), 'sound controls offered in settings');
+  check(
+    await clickFirst(session, '.admin-sound-audition button'),
+    'auditioning a cue does not throw',
+  );
+
   await session.eval(`location.hash = '#/admin/diagnostics'`);
   await wait(600);
   check((await countOf(session, '.admin-src')) === 3, 'diagnostics accounts for all three packs');
+}
+
+
+/**
+ * Sound and the streak flourish. E5.3 / E5.4.
+ *
+ * Headless Chrome has no speakers, so "did it play" is answered structurally:
+ * AudioContext is instrumented before the app boots and the oscillators it
+ * starts are counted. The important assertion is the negative one — a booth
+ * that has not opted in must stay silent.
+ */
+async function soundAndStreakChecks(session) {
+  console.log(`\n${C.bold}Sound and streak flourish${C.reset}`);
+
+  const instrument = `(() => {
+    window.__osc = 0;
+    const Real = window.AudioContext;
+    window.AudioContext = function () {
+      const ctx = new Real();
+      const create = ctx.createOscillator.bind(ctx);
+      ctx.createOscillator = () => { window.__osc++; return create(); };
+      return ctx;
+    };
+    return true;
+  })()`;
+
+  // Muted is the default, so the first pass asserts silence without touching
+  // settings at all.
+  await session.eval(`localStorage.removeItem('fge_settings'); location.hash = '#/'; location.reload()`);
+  await wait(1200);
+  await session.eval(instrument);
+  await playRoundsQuickly(session);
+  const mutedCount = await session.eval(`window.__osc`);
+  check(Number(mutedCount) === 0, `silent by default (${mutedCount} tones)`);
+
+  await session.eval(
+    `localStorage.setItem('fge_settings', JSON.stringify({ soundEnabled: true, soundVolume: 60 })); location.reload()`,
+  );
+  await wait(1200);
+  await session.eval(instrument);
+  const streakSeen = await playRoundsQuickly(session, true);
+  const count = await session.eval(`window.__osc`);
+  check(Number(count) > 0, `cues play once enabled (${count} tones)`);
+  check(streakSeen, 'streak flourish rendered when the multiplier rose');
+}
+
+/** Plays a few rounds of Gone Phishing, answering "Suspicious" each time so a
+ *  streak actually builds. Returns whether the multiplier flourish appeared. */
+async function playRoundsQuickly(session, watchStreak = false) {
+  await session.eval(`location.hash = '#/play/gone-phishing'`);
+  await waitFor(session, '.briefing');
+  await clickByText(session, 'button', 'Start');
+  await waitFor(session, '.round-stage', 9000);
+
+  let sawFlourish = false;
+  for (let i = 0; i < 6; i++) {
+    if (await exists(session, '.summary')) break;
+    if (await exists(session, '.round-stage')) {
+      await clickNth(session, '.verdict-btn:not(:disabled)', 1);
+      await wait(200);
+      if (watchStreak && (await exists(session, '.hud-streak-burst'))) sawFlourish = true;
+    }
+    if (await exists(session, '.bonus')) {
+      await clickFirst(session, '.chip');
+      await clickFirst(session, '.bonus-actions .btn-primary');
+      await wait(250);
+      if (watchStreak && (await exists(session, '.hud-streak-burst'))) sawFlourish = true;
+    }
+    if (await exists(session, '.feedback')) {
+      await clickFirst(session, '.feedback-next');
+      await wait(250);
+    }
+  }
+  return sawFlourish;
 }
 
 async function main() {
@@ -503,6 +619,7 @@ async function main() {
     await playGame(session, 'drift-happens', 'Drift Happens');
 
     await keyboardOnlyRun(session);
+    await soundAndStreakChecks(session);
     await adminChecks(session);
 
     console.log(`\n${C.bold}Hygiene${C.reset}`);

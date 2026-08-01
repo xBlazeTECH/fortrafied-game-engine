@@ -980,7 +980,7 @@ No test runner is currently in the main site's stack; introduce **`node:test` + 
 
 3. **Fortrafied branding** — reuse the main site's Navbar/Footer, or full-bleed kiosk with no site chrome? *Recommendation: full-bleed. Booth chrome competes with the game and wastes vertical space that the artifact renderers need.*
 
-4. **Sound.** A correct/incorrect sting materially increases booth engagement, but expo halls are loud and neighbors get annoyed. Also gates whether `voicemail` gets playback or stays transcript-only. *Recommendation: build muted-by-default with a staff toggle; inline base64, no external files; voicemail stays transcript-only regardless.*
+4. **Sound.** ~~A correct/incorrect sting materially increases booth engagement, but expo halls are loud and neighbors get annoyed.~~ **Decided, built (E5.4, `lib/engine/sound.ts`).** Muted by default with a staff toggle and volume in **#/admin/settings**. Cues are **synthesised with the Web Audio API rather than inlined as base64** — the proposal here was base64, but synthesis costs zero bundle bytes on a build that has to fit on a USB stick, needs no decoding, and behaves identically over `file://`. There are no audio assets anywhere in the project. Rising intervals for good, falling for bad; every cue is under 400 ms and sits on top of feedback that is already complete without it (icon, word, colour, explanation). `voicemail` stays transcript-only, as recommended.
 
 5. **Gauntlet mode** — deferred, but the session model shouldn't foreclose it.
 
@@ -1016,7 +1016,7 @@ Each renderer must be **recognizable in under a second from across a booth** —
 Two renderers need special handling:
 
 - **`qr-prompt`** — the QR must be a real, scannable code, generated client-side to an inert payload (`https://fortrafied.com/qr-demo`), never an actual lure. Booth attendees *will* scan it. Generating QR without a dependency means a small committed generator or pre-rendered SVGs — flagged in §16.
-- **`voicemail`** — a transcript card with a fake waveform and duration. No audio playback (§16, decision pending on sound).
+- **`voicemail`** — a transcript card with a fake waveform and duration. No audio playback — §16.4 settled that sound means short synthesised cues only, never artifact audio.
 
 #### Indicator vocabulary (starter)
 

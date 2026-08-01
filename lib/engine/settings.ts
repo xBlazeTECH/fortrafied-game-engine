@@ -34,6 +34,16 @@ export interface AppSettings {
   pauseEnabled: boolean;
   /** Single character that toggles pause while a session is running. */
   pauseHotkey: string;
+  /**
+   * Feedback sounds. E5.4.
+   *
+   * Off by default. An expo hall is loud, the next stand is three metres
+   * away, and a game that chimes every fifteen seconds becomes memorable for
+   * the wrong reason. Staff turn it on if the stand is quiet enough.
+   */
+  soundEnabled: boolean;
+  /** 0–100. */
+  soundVolume: number;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -44,6 +54,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   leadCaptureEnabled: true,
   pauseEnabled: false,
   pauseHotkey: 'p',
+  soundEnabled: false,
+  soundVolume: 50,
 };
 
 /** Bounds that keep a mistyped value from bricking the booth — a 2-second
@@ -51,6 +63,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
 const LIMITS = {
   idleAbandonSeconds: { min: 15, max: 600 },
   leaderboardReturnSeconds: { min: 5, max: 300 },
+  soundVolume: { min: 0, max: 100 },
 };
 
 export function readSettings(): AppSettings {
@@ -77,7 +90,9 @@ export function isDefaultSettings(s: AppSettings): boolean {
     s.kioskMode === DEFAULT_SETTINGS.kioskMode &&
     s.leadCaptureEnabled === DEFAULT_SETTINGS.leadCaptureEnabled &&
     s.pauseEnabled === DEFAULT_SETTINGS.pauseEnabled &&
-    s.pauseHotkey === DEFAULT_SETTINGS.pauseHotkey
+    s.pauseHotkey === DEFAULT_SETTINGS.pauseHotkey &&
+    s.soundEnabled === DEFAULT_SETTINGS.soundEnabled &&
+    s.soundVolume === DEFAULT_SETTINGS.soundVolume
   );
 }
 
@@ -105,6 +120,9 @@ export function normalizeSettings(raw: Partial<AppSettings> | null | undefined):
     pauseEnabled:
       typeof r.pauseEnabled === 'boolean' ? r.pauseEnabled : DEFAULT_SETTINGS.pauseEnabled,
     pauseHotkey: normalizeHotkey(r.pauseHotkey),
+    soundEnabled:
+      typeof r.soundEnabled === 'boolean' ? r.soundEnabled : DEFAULT_SETTINGS.soundEnabled,
+    soundVolume: clampNumber(r.soundVolume, DEFAULT_SETTINGS.soundVolume, LIMITS.soundVolume),
   };
 }
 

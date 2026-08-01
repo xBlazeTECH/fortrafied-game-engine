@@ -1,6 +1,7 @@
 'use client';
 
 import { isDefaultSettings } from '@/lib/engine/settings';
+import { isSoundSupported, playCue } from '@/lib/engine/sound';
 import { usePacks } from '../PackProvider';
 import ConfirmButton from './ConfirmButton';
 import { Fieldset, FieldRow, NumberField, TextField, ToggleField } from './fields';
@@ -66,6 +67,43 @@ export default function SettingsTab() {
             value={settings.pauseHotkey.toUpperCase()}
             onChange={(v) => updateSettings({ pauseHotkey: v })}
           />
+        )}
+      </Fieldset>
+
+      <Fieldset legend="Sound">
+        <ToggleField
+          label="Feedback sounds"
+          hint="Off by default — expo halls are loud and the next stand is close. Turn on only if your space carries it."
+          value={settings.soundEnabled}
+          onChange={(v) => updateSettings({ soundEnabled: v })}
+        />
+        {settings.soundEnabled && (
+          <>
+            <NumberField
+              label="Volume"
+              suffix="%"
+              min={0}
+              max={100}
+              value={settings.soundVolume}
+              onChange={(v) => updateSettings({ soundVolume: v })}
+            />
+            <div className="admin-actions admin-sound-audition">
+              {(['correct', 'wrong', 'bonus', 'finish'] as const).map((cue) => (
+                <button
+                  key={cue}
+                  className="btn btn-ghost"
+                  onClick={() => playCue(cue, settings.soundVolume / 100)}
+                >
+                  ▶ {cue}
+                </button>
+              ))}
+            </div>
+            {!isSoundSupported() && (
+              <p className="afield-hint afield-hint-bad">
+                This browser has no Web Audio support — sound will stay silent.
+              </p>
+            )}
+          </>
         )}
       </Fieldset>
 

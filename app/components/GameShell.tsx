@@ -1,6 +1,6 @@
 'use client';
 
-import { useCountUp, usePulse } from '@/lib/engine/motion';
+import { useCountUp, usePrefersReducedMotion, usePulse } from '@/lib/engine/motion';
 import ScorePop from './ScorePop';
 import type { GameDef } from '@/lib/engine/types';
 
@@ -52,6 +52,13 @@ export default function GameShell({
   const shownScore = useCountUp(score);
   const gain = usePulse(score);
   const delta = gain.active ? gain.value - gain.previous : 0;
+
+  // The multiplier climbing is the streak's whole appeal, so the flourish
+  // fires on the multiplier rising rather than on every correct answer. E5.3.
+  const multiplierStep = usePulse(streakMultiplier);
+  const reduced = usePrefersReducedMotion();
+  const flourish =
+    !reduced && multiplierStep.active && multiplierStep.value > multiplierStep.previous;
 
   const seconds = Math.ceil(msRemaining / 1000);
   const pct = msLimit > 0 ? Math.max(0, Math.min(1, msRemaining / msLimit)) : 1;
@@ -124,13 +131,22 @@ export default function GameShell({
         </div>
 
         {streak > 0 && (
-          <div className="hud-streak" aria-label={`${streak} in a row`}>
+          <div
+            key={flourish ? multiplierStep.key : undefined}
+            className={`hud-streak${flourish ? ' is-rising' : ''}`}
+            aria-label={`${streak} in a row`}
+          >
             <span className="hud-streak-flame" aria-hidden="true">
               🔥
             </span>
             <span className="hud-streak-count">{streak}</span>
             {streakMultiplier > 1 && (
               <span className="hud-streak-mult">×{streakMultiplier.toFixed(1)}</span>
+            )}
+            {flourish && (
+              <span className="hud-streak-burst" aria-hidden="true">
+                ×{streakMultiplier.toFixed(1)}
+              </span>
             )}
           </div>
         )}

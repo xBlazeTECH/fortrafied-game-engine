@@ -1,8 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { navigate } from '@/lib/router';
-import { bonusTermsFor, bonusVocabulary } from '@/lib/engine/grading';
 import {
   addEntry,
   addLead,
@@ -12,6 +11,7 @@ import {
 } from '@/lib/engine/leaderboard';
 import { accuracy, bonusPointsTotal, durationMs, type SessionState } from '@/lib/engine/session';
 import { usePacks } from './PackProvider';
+import MissedTells from './MissedTells';
 import type { GameDef } from '@/lib/engine/types';
 
 interface Props {
@@ -36,22 +36,6 @@ export default function SummaryScreen({ game, state, packVersion }: Props) {
   const acc = accuracy(state);
   const bonusTotal = bonusPointsTotal(state);
   const correctCount = state.results.filter((r) => r.correct).length;
-
-  // "Most missed" only makes sense across a shared vocabulary. diff-lines
-  // terms are per-round line ids, so tallying them would produce a list of
-  // meaningless one-offs.
-  const missedTells = useMemo(() => {
-    const vocab = bonusVocabulary(game);
-    if (vocab.length === 0) return [];
-    const counts = new Map<string, number>();
-    for (const r of state.results) {
-      for (const id of r.bonus?.misses ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);
-    }
-    return [...counts.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 3)
-      .map(([id, n]) => ({ label: vocab.find((v) => v.id === id)?.label ?? id, count: n }));
-  }, [game, state.results]);
 
   const canSave = isValidInitials(initials);
   const emailOk = !wantsEmail || email.trim() === '' || isPlausibleEmail(email);
@@ -114,18 +98,7 @@ export default function SummaryScreen({ game, state, packVersion }: Props) {
         ))}
       </div>
 
-      {missedTells.length > 0 && (
-        <div className="summary-missed">
-          <h3 className="summary-missed-title">Most missed</h3>
-          <ul>
-            {missedTells.map((m) => (
-              <li key={m.label}>
-                {m.label} <span className="muted">×{m.count}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <MissedTells game={game} rounds={state.rounds} results={state.results} />
 
       <div className="card summary-entry">
         <label className="summary-label" htmlFor="initials">

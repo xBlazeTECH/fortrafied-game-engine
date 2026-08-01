@@ -173,3 +173,81 @@ export function shouldRunBonus(round: Round, game: GameDef): boolean {
   if (!correct || correct.length === 0) return false;
   return bonusOptionsFor(round, game).length > 0;
 }
+
+/** One term the player got wrong, with the teaching attached. E5.5. */
+export interface MissedTerm {
+  id: string;
+  label: string;
+  description?: string;
+  /** How many rounds it went wrong in. */
+  count: number;
+}
+
+/** The two ways a bonus answer can be wrong, kept apart on purpose. */
+export interface MissedTells {
+  /** Present in the artifact, not selected. */
+  missed: MissedTerm[];
+  /** Selected, not present in the artifact. */
+  falsePositives: MissedTerm[];
+}
+
+/**
+ * Tallies what a run got wrong in the bonus phase, for the summary recap.
+ *
+ * Terms are resolved per round rather than from the shared vocabulary, so this
+ * works for `diff-lines` too, whose terms are that round's config lines. An
+ * earlier version read the game vocabulary only and silently produced nothing
+ * for Drift Happens.
+ *
+ * Misses and false positives stay in separate lists: failing to spot a real
+ * indicator and inventing one that was not there are different mistakes, and
+ * merging them would teach the wrong lesson.
+ */
+export function missedTells(
+  game: GameDef,
+  rounds: Round[],
+  results: Array<{
+    roundId: string;
+    bonus?: { misses: string[]; falsePositives: string[]; skipped: boolean } | null;
+  }>,
+  limit = 4,
+): MissedTells {
+  const missed = new Map<string, MissedTerm>();
+  const falsePositives = new Map<string, MissedTerm>();
+
+  for (const result of results) {
+    if (!result.bonus || result.bonus.skipped) continue;
+    const round = rounds.find((r) => r.id === result.roundId);
+    if (!round) continue;
+
+    const terms = bonusTermsFor(round, game);
+
+    const tally = (into: Map<string, MissedTerm>, ids: string[]) => {
+      for (const id of ids) {
+        const existing = into.get(id);
+        if (existing) {
+          existing.count += 1;
+          continue;
+        }
+        const term = terms.find((t) => t.id === id);
+        into.set(id, {
+          id,
+          label: term?.label ?? id,
+          description: term?.description,
+          count: 1,
+        });
+      }
+    };
+
+    tally(missed, result.bonus.misses);
+    tally(falsePositives, result.bonus.falsePositives);
+  }
+
+  const rank = (m: Map<string, MissedTerm>, n: number) =>
+    [...m.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)).slice(0, n);
+
+  return {
+    missed: rank(missed, limit),
+    falsePositives: rank(falsePositives, Math.max(1, limit - 1)),
+  };
+}

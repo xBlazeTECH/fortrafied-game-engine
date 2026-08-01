@@ -376,6 +376,31 @@ ul { list-style: none; }
 .hud-streak-count { font-weight: 800; }
 .hud-streak-mult { color: var(--warning); font-weight: 700; font-size: 0.9rem; }
 
+/* The multiplier rising is the streak's payoff, so it gets the one flourish
+   in the HUD: a brief swell plus the new multiplier floating clear. E5.3. */
+.hud-streak.is-rising {
+    position: relative;
+    animation: streak-swell 520ms ease-out;
+}
+.hud-streak-burst {
+    position: absolute; left: 50%; top: -4px;
+    transform: translateX(-50%);
+    color: var(--warning); font-weight: 800; font-size: 1.05rem;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.55);
+    pointer-events: none;
+    animation: streak-burst 900ms ease-out forwards;
+}
+@keyframes streak-swell {
+    0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgb(255 176 32 / 0.55); }
+    35%  { transform: scale(1.14); box-shadow: 0 0 0 8px rgb(255 176 32 / 0); }
+    100% { transform: scale(1);    box-shadow: 0 0 0 0 rgb(255 176 32 / 0); }
+}
+@keyframes streak-burst {
+    0%   { opacity: 0; transform: translate(-50%, 4px) scale(0.8); }
+    25%  { opacity: 1; transform: translate(-50%, -14px) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -34px) scale(1); }
+}
+
 /* ==========================================================================
    COUNTDOWN
    ========================================================================== */
@@ -996,16 +1021,32 @@ ul { list-style: none; }
 .recap-dot.is-partial { border-color: var(--warning); color: var(--warning); }
 .recap-dot.is-timeout { color: var(--text-muted); }
 
-.summary-missed { max-width: 460px; }
-.summary-missed-title {
+/* "What you missed" — a definition per term, left-aligned because this is
+   the one block on the summary meant to be read rather than glanced at. E5.5. */
+.missed {
+    width: 100%; max-width: 560px;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+}
+.missed-title {
     font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em;
-    color: var(--text-muted); margin-bottom: 6px;
+    color: var(--text-muted); margin-bottom: 10px;
 }
-.summary-missed ul { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.summary-missed li {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 999px; padding: 4px 14px; font-size: 0.9rem;
+.missed-title-fp { margin-top: 18px; }
+.missed-list { display: flex; flex-direction: column; gap: 12px; list-style: none; }
+.missed-item { display: flex; gap: 10px; align-items: flex-start; }
+.missed-mark {
+    flex: none; width: 20px; line-height: 1.45;
+    color: var(--warning); font-weight: 700;
 }
+.missed-item.is-fp .missed-mark { color: var(--danger); }
+.missed-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.missed-label { font-weight: 700; font-size: 0.98rem; }
+.missed-count { color: var(--text-muted); font-weight: 600; }
+.missed-desc { color: var(--text-muted); font-size: 0.9rem; line-height: 1.45; }
 
 .summary-entry { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 14px; }
 .summary-label { font-size: 0.95rem; color: var(--text-muted); }
