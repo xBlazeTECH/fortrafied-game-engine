@@ -3,6 +3,7 @@
 import { bonusTermsFor } from '@/lib/engine/grading';
 import { isOverClassified } from '@/lib/engine/scoring';
 import type { RoundResult } from '@/lib/engine/session';
+import BonusRecap from './BonusRecap';
 import type { GameDef, Round } from '@/lib/engine/types';
 
 interface Props {
@@ -46,24 +47,7 @@ export default function FeedbackBar({ game, round, result, isLast, onNext }: Pro
       )}
 
       {result.bonus && !result.bonus.skipped && (
-        <div className="feedback-bonus">
-          {result.bonus.hits.length > 0 && (
-            <span className="feedback-bonus-group is-hit">
-              <span aria-hidden="true">✓</span> Spotted: {result.bonus.hits.map(labelFor).join(', ')}
-            </span>
-          )}
-          {result.bonus.misses.length > 0 && (
-            <span className="feedback-bonus-group is-miss">
-              <span aria-hidden="true">○</span> Missed: {result.bonus.misses.map(labelFor).join(', ')}
-            </span>
-          )}
-          {result.bonus.falsePositives.length > 0 && (
-            <span className="feedback-bonus-group is-fp">
-              <span aria-hidden="true">✕</span> Not present:{' '}
-              {result.bonus.falsePositives.map(labelFor).join(', ')}
-            </span>
-          )}
-        </div>
+        <BonusRecap game={game} round={round} bonus={result.bonus} />
       )}
 
       {result.bonus?.skipped && (

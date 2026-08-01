@@ -1,5 +1,7 @@
 'use client';
 
+import { useCountUp, usePulse } from '@/lib/engine/motion';
+import ScorePop from './ScorePop';
 import type { GameDef } from '@/lib/engine/types';
 
 interface Props {
@@ -45,6 +47,12 @@ export default function GameShell({
   paused,
   onQuit,
 }: Props) {
+  // The score is what a crowd watches, so it rolls rather than snaps, and the
+  // delta floats off it. E3.6.
+  const shownScore = useCountUp(score);
+  const gain = usePulse(score);
+  const delta = gain.active ? gain.value - gain.previous : 0;
+
   const seconds = Math.ceil(msRemaining / 1000);
   const pct = msLimit > 0 ? Math.max(0, Math.min(1, msRemaining / msLimit)) : 1;
   const untimed = msLimit <= 0;
@@ -129,7 +137,10 @@ export default function GameShell({
 
         <div className="hud-score">
           <span className="hud-score-label">Score</span>
-          <span className="hud-score-value">{score.toLocaleString()}</span>
+          <span className={`hud-score-value${gain.active ? ' is-gaining' : ''}`}>
+            {shownScore.toLocaleString()}
+          </span>
+          {gain.active && delta > 0 && <ScorePop points={delta} cue={gain.key} />}
         </div>
       </div>
     </header>

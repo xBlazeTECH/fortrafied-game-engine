@@ -70,7 +70,7 @@
 - [ ] 🥉 **E3.3** — `ordering` interaction — sequence incident-response steps. **Click-to-place, no drag** ([SPEC §12.1](SPEC.md)).
 - [ ] 🥉 **E3.4** — `slider` interaction with banded scoring — "how much data is exposed?"
 - [x] 🥈 **E3.5** — *Superseded.* Drift's second step is now **"tap the remaining differences"** rather than a severity pick or a why-confirm — it rewards reading the whole diff, reuses the tap gesture, and adds a new bonus kind (`diff-lines`) whose terms come from the round instead of a vocabulary.
-- [ ] 🥈 **E3.6** — Bonus phase: per-chip feedback animation showing hits, misses, and false positives distinctly.
+- [x] 🥈 **E3.6** — **Per-chip bonus feedback** (`BonusRecap`) — the chips come back marked ✓ spotted / ○ missed / ✕ wasn't there, with a legend, revealing in sequence. Replaces a comma-separated sentence: the player just made a spatial choice, so showing the same chips back in the same shape reads far faster than re-parsing them as prose. Plus **`VerdictFlash`** — an immediate icon-and-word verdict over the round, so the one-bit answer arrives without waiting for the reasoning — and **score animation**: the HUD total rolls with an eased count-up and the delta floats off it (`ScorePop`). All motion routes through `lib/engine/motion.ts` so `prefers-reduced-motion` is honoured in one place; when set, animations do not play slower, they do not play at all.
 - [x] 🥇 **E3.9** — Bonus chips can render each term's description on-screen (`bonus.showTermDescriptions`). Descriptions were previously in a `title` tooltip, i.e. invisible on the touchscreen the game is played on. *(Added during the Sensitive Situation difficulty pass.)*
 - [ ] 🥉 **E3.7** — Confidence weighting — let a player stake points on a call.
 - [ ] 🥉 **E3.8** — Multi-risky-line Drift rounds with `requireAll` and partial credit.
@@ -99,7 +99,7 @@
 
 - [ ] 🥇 **E5.1** — **Attract loop** — full-screen idle cycle: title, top scores, "Can you beat 1,240?" Any input dismisses. The single biggest driver of booth foot traffic.
 - [ ] 🥇 **E5.2** — Summary screen QR to fortrafied.com for follow-up ([SPEC §16.2](SPEC.md)).
-- [ ] 🥈 **E5.3** — Score roll-up animation and streak-multiplier flourish, honoring `prefers-reduced-motion`.
+- [ ] 🥈 **E5.3** — Score roll-up animation and streak-multiplier flourish. **Roll-up delivered with E3.6** (`useCountUp` + `ScorePop`, reduced-motion aware); the streak-multiplier flourish is what remains.
 - [ ] 🥈 **E5.4** — **Sound** — correct/incorrect stings, muted by default, staff toggle, inline base64 ([SPEC §16.4](SPEC.md)).
 - [ ] 🥈 **E5.5** — Summary: "tells you missed" recap driven by bonus vocabulary — the actual teaching moment.
 - [ ] 🥈 **E5.6** — Per-game visual identity beyond accent color: background treatment, iconography.

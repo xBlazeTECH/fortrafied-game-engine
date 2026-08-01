@@ -1797,3 +1797,102 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
     background: var(--surface-2); border: 1px solid var(--border);
     border-radius: 999px; padding: 4px 12px; font-size: 0.82rem;
 }
+
+/* ==========================================================================
+   E3.6 — verdict flash, score animation, per-chip bonus recap
+   Every animation here collapses to nothing under prefers-reduced-motion:
+   the information appears, the movement does not.
+   ========================================================================== */
+
+.verdict-flash {
+    position: fixed; top: 50%; left: 50%; z-index: 250;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 26px 44px; border-radius: var(--radius-lg);
+    background: rgba(10, 14, 23, 0.94);
+    border: 3px solid var(--border);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: verdictFlash 1100ms ease-out forwards;
+}
+.verdict-flash.is-static { animation: none; opacity: 0; }
+.verdict-flash-icon { font-size: 3.2rem; line-height: 1; }
+.verdict-flash-word {
+    font-size: 1.15rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.08em;
+}
+.verdict-flash.is-correct { border-color: var(--success); }
+.verdict-flash.is-correct .verdict-flash-icon,
+.verdict-flash.is-correct .verdict-flash-word { color: var(--success); }
+.verdict-flash.is-partial { border-color: var(--warning); }
+.verdict-flash.is-partial .verdict-flash-icon,
+.verdict-flash.is-partial .verdict-flash-word { color: var(--warning); }
+.verdict-flash.is-wrong { border-color: var(--danger); }
+.verdict-flash.is-wrong .verdict-flash-icon,
+.verdict-flash.is-wrong .verdict-flash-word { color: var(--danger); }
+.verdict-flash.is-timeout .verdict-flash-icon,
+.verdict-flash.is-timeout .verdict-flash-word { color: var(--text-muted); }
+
+@keyframes verdictFlash {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+    18%  { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+    30%  { transform: translate(-50%, -50%) scale(1); }
+    75%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -62%) scale(0.98); }
+}
+
+/* ---- score ---- */
+
+.hud-score { position: relative; }
+.hud-score-value.is-gaining { animation: scoreBump 500ms ease-out; }
+@keyframes scoreBump {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(1.18); color: var(--success); }
+    100% { transform: scale(1); }
+}
+
+.score-pop {
+    position: absolute; right: 0; top: -4px;
+    display: flex; align-items: baseline; gap: 6px;
+    font-size: 1.15rem; font-weight: 800;
+    pointer-events: none; white-space: nowrap;
+    animation: scorePop 1000ms ease-out forwards;
+}
+.score-pop.is-static { animation: none; opacity: 0; }
+.score-pop.is-gain { color: var(--success); }
+.score-pop.is-loss { color: var(--danger); }
+.score-pop-label { font-size: 0.7rem; font-weight: 600; opacity: 0.8; }
+
+@keyframes scorePop {
+    0%   { opacity: 0; transform: translateY(6px); }
+    20%  { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-26px); }
+}
+
+/* ---- per-chip bonus recap ---- */
+
+.bonus-recap { display: flex; flex-direction: column; gap: 10px; }
+.bonus-recap-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.recap-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    font-size: 0.88rem;
+    animation: recapIn 320ms ease-out both;
+}
+.recap-chip.is-static { animation: none; }
+.recap-chip-mark { font-weight: 800; }
+
+.recap-chip.is-hit { border-color: var(--success); color: var(--success); }
+.recap-chip.is-miss { border-color: var(--text-muted); color: var(--text-muted); }
+.recap-chip.is-false-positive { border-color: var(--danger); color: var(--danger); }
+
+@keyframes recapIn {
+    from { opacity: 0; transform: translateY(6px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.bonus-recap-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.75rem; }
+.recap-legend.is-hit { color: var(--success); }
+.recap-legend.is-miss { color: var(--text-muted); }
+.recap-legend.is-false-positive { color: var(--danger); }

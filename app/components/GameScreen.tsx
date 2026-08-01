@@ -24,6 +24,7 @@ import BonusPhase from './BonusPhase';
 import BriefingScreen from './BriefingScreen';
 import HintPanel from './HintPanel';
 import PauseOverlay from './PauseOverlay';
+import VerdictFlash, { type Verdict } from './VerdictFlash';
 import FeedbackBar from './FeedbackBar';
 import GameShell from './GameShell';
 import RoundStage from './RoundStage';
@@ -71,6 +72,21 @@ export default function GameScreen({ game, packVersion }: Props) {
   const round = currentRound(state);
   const { current, total } = progress(state);
   const lastResult = state.results[state.results.length - 1] ?? null;
+
+  // The verdict lands the moment the round resolves — before the explanation
+  // and before the bonus phase, so the player gets the one-bit answer without
+  // waiting for the reasoning. E3.6.
+  const verdict: Verdict | null = !lastResult
+    ? null
+    : !lastResult.answered
+      ? 'timeout'
+      : lastResult.correct
+        ? 'correct'
+        : lastResult.partial > 0
+          ? 'partial'
+          : 'wrong';
+  const showFlash =
+    verdict !== null && (state.phase === 'bonus' || state.phase === 'feedback') && !state.paused;
 
   const clockRunning = isClockRunning(state);
   const hint = availableHint(state);
@@ -213,6 +229,10 @@ export default function GameScreen({ game, packVersion }: Props) {
               onRevealBaseline={() => dispatch({ type: 'REVEAL_BASELINE' })}
               onToggleBonusLine={(id) => dispatch({ type: 'TOGGLE_BONUS_CHIP', id })}
             />
+
+            {showFlash && verdict && (
+              <VerdictFlash verdict={verdict} cue={state.results.length} />
+            )}
 
             {hint && state.phase === 'playing' && (
               <HintPanel
