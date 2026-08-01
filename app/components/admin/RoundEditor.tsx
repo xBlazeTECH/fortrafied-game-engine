@@ -3,6 +3,7 @@
 import { INTERACTION_IDS, ARTIFACT_RENDERER_IDS } from '@/lib/engine/registry-ids';
 import { bonusVocabulary } from '@/lib/engine/grading';
 import type { DiffPayload, GameDef, Round } from '@/lib/engine/types';
+import LabelsEditor from './LabelsEditor';
 import {
   ChipsField,
   Fieldset,
@@ -118,14 +119,26 @@ export default function RoundEditor({ round, game, onChange }: Props) {
           onChange={(v) => set(['artifact', 'payload'], v)}
         />
 
+        <Fieldset legend="Sensitivity labels">
+          <LabelsEditor
+            labels={round.artifact.metadata?.labels ?? []}
+            onChange={(labels) => {
+              const meta = { ...(round.artifact.metadata ?? {}), labels };
+              if (!labels) delete (meta as Record<string, unknown>).labels;
+              set(['artifact', 'metadata'], Object.keys(meta).length ? meta : undefined);
+            }}
+          />
+        </Fieldset>
+
         <JsonField
-          label="Metadata (optional)"
-          hint="Headers, docprops, labels, markings. Set suspect: true on anything misleading."
+          label="Other metadata (optional)"
+          hint="Headers, docprops, markings. Labels are edited above; anything here is added to them."
           rows={8}
-          value={round.artifact.metadata ?? {}}
-          onChange={(v) =>
-            set(['artifact', 'metadata'], Object.keys(v as object).length ? v : undefined)
-          }
+          value={omitLabels(round.artifact.metadata)}
+          onChange={(v) => {
+            const next = { ...(v as object), ...(round.artifact.metadata?.labels ? { labels: round.artifact.metadata.labels } : {}) };
+            set(['artifact', 'metadata'], Object.keys(next).length ? next : undefined);
+          }}
         />
       </Fieldset>
 
@@ -194,6 +207,14 @@ export default function RoundEditor({ round, game, onChange }: Props) {
       </Fieldset>
     </div>
   );
+}
+
+/** The JSON field edits everything except labels, which have their own UI. */
+function omitLabels(metadata: Round['artifact']['metadata']): Record<string, unknown> {
+  if (!metadata) return {};
+  const { labels, ...rest } = metadata;
+  void labels;
+  return rest;
 }
 
 /**

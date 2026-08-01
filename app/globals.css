@@ -1896,3 +1896,50 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 .recap-legend.is-hit { color: var(--success); }
 .recap-legend.is-miss { color: var(--text-muted); }
 .recap-legend.is-false-positive { color: var(--danger); }
+
+/* ==========================================================================
+   E4.14 — sensitivity label chips
+   Styled to read as the real product's chip. The accent comes from the
+   label source registry, not from this file.
+   ========================================================================== */
+
+.label-chip {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 6px 12px 6px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--label-accent, var(--text-muted));
+    border-radius: 5px;
+}
+.label-chip-icon { color: var(--label-accent); font-size: 0.95rem; line-height: 1; }
+.label-chip-text { display: flex; flex-direction: column; line-height: 1.25; }
+.label-chip-source {
+    font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--text-muted);
+}
+.label-chip-value { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+.label-chip-sub { font-weight: 400; color: var(--text-muted); }
+.label-chip-flag { color: var(--warning); font-weight: 800; }
+.label-chip.is-suspect { border-color: var(--warning); background: rgba(255, 183, 77, 0.1); }
+.label-chip.is-suspect .label-chip-value { color: var(--warning); }
+
+/* ---- admin label editor ---- */
+
+.labels-editor { display: flex; flex-direction: column; gap: 14px; }
+.label-editor-row {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; background: var(--bg);
+}
+.label-derived {
+    margin-top: 6px; padding: 10px 12px;
+    background: var(--surface); border-radius: 8px;
+}
+.label-derived-title {
+    display: block; font-size: 0.68rem; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 6px;
+}
+.label-derived-props { display: flex; flex-direction: column; gap: 3px; }
+.label-derived-props > div { display: flex; gap: 12px; font-size: 0.76rem; }
+.label-derived-props dt { color: var(--accent); flex: none; max-width: 46%; word-break: break-all; }
+.label-derived-props dd { color: var(--text-muted); word-break: break-all; }
+.label-remove { min-height: 40px; font-size: 0.85rem; padding: 0 14px; margin-top: 10px; }

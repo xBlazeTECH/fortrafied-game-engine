@@ -205,10 +205,23 @@ export interface ArtifactRef<TPayload = unknown> {
 /** Cross-cutting. Rendered identically for every artifact type. SPEC §6.6. */
 export interface ArtifactMetadata {
   properties?: MetadataItem[];
-  /** A sensitivity label is a source/value pair — "Purview: Confidential".
-   *  It deliberately does NOT extend MetadataItem: `label` would be a third
-   *  name for the same thing, and MetadataPanel never reads it. */
-  labels?: Array<{ source: string; value: string; suspect?: boolean }>;
+  /**
+   * Sensitivity labels. E4.14.
+   *
+   * Authored once in a standard shape; the renderer derives both the product
+   * chip and the document properties that product would really have written
+   * (see lib/engine/labels.ts). Content never restates the same fact twice.
+   */
+  labels?: Array<{
+    /** 'dcs' | 'purview' | 'google-drive' | 'generic', or any product name. */
+    source: string;
+    value: string;
+    /** Child label under a parent, as Purview and DCS both support. */
+    sublabel?: string;
+    appliedAt?: string;
+    method?: string;
+    suspect?: boolean;
+  }>;
   markings?: { header?: string; footer?: string; watermark?: string; suspect?: boolean };
 }
 

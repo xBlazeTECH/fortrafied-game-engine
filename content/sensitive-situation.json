@@ -3,7 +3,7 @@
   "pack": {
     "id": "sensitive-situation",
     "name": "Sensitive Situation",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "author": "Fortrafied",
     "updated": "2026-07-31",
     "description": "Classify the file before the clock classifies you."
@@ -125,9 +125,10 @@
           "metadata": {
             "labels": [
               {
-                "source": "Purview",
-                "value": "Confidential — Internal Only",
-                "suspect": true
+                "source": "purview",
+                "value": "Confidential",
+                "suspect": true,
+                "sublabel": "Internal Only"
               }
             ],
             "properties": [
@@ -218,7 +219,7 @@
           "metadata": {
             "labels": [
               {
-                "source": "Google Drive",
+                "source": "google-drive",
                 "value": "Internal"
               }
             ],
@@ -643,7 +644,7 @@
             },
             "labels": [
               {
-                "source": "Purview",
+                "source": "purview",
                 "value": "Confidential"
               }
             ],
@@ -1024,8 +1025,11 @@
           "metadata": {
             "labels": [
               {
-                "source": "Purview",
-                "value": "Restricted"
+                "source": "dcs",
+                "value": "Restricted",
+                "sublabel": "HR",
+                "appliedAt": "2026-09-02",
+                "method": "Automatic"
               }
             ],
             "properties": [
@@ -1131,6 +1135,13 @@
                 "value": "Shared drive for audit sample",
                 "suspect": true
               }
+            ],
+            "labels": [
+              {
+                "source": "google-drive",
+                "value": "Confidential",
+                "suspect": true
+              }
             ]
           }
         },
@@ -1153,7 +1164,7 @@
           "indicators": [
             "Diagnosis and treatment attached to a named patient",
             "Allergy and medication history is health data",
-            "No sensitivity label was ever applied",
+            "The Drive label is Drive-side only — the exported file carries no trace of it",
             "Exported to a shared drive for an audit sample"
           ]
         }
@@ -1220,7 +1231,7 @@
             },
             "labels": [
               {
-                "source": "Purview",
+                "source": "purview",
                 "value": "Confidential"
               }
             ],

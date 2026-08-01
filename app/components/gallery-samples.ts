@@ -167,7 +167,12 @@ export const GALLERY_SAMPLES: GallerySample[] = [
     },
     metadata: {
       markings: { header: 'Strictly Confidential', watermark: 'DRAFT' },
-      labels: [{ source: 'Purview', value: 'Confidential' }],
+      // Two products on one file, each writing its own docprops — the panel
+      // derives those rather than making the author restate them.
+      labels: [
+        { source: 'purview', value: 'Confidential', sublabel: 'All Employees', appliedAt: '2026-10-04', method: 'Automatic' },
+        { source: 'dcs', value: 'Restricted', appliedAt: '2026-10-04' },
+      ],
     },
   },
   {

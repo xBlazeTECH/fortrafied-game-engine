@@ -92,7 +92,7 @@
 - [x] 🥈 **E4.11** — `docs/CadView` — vector drawing with a title block that carries export-control markings.
 - [x] 🥇 **E4.12** — `code-pane` flavors: `json`, `registry`, `nginx`, `iam-policy`, `kubernetes`, each with its own key detection.
 - [ ] 🥈 **E4.13** — Google chrome variants across document renderers. **Partly done:** `doc`, `sheet`, and `slides` support `chrome: 'google'`; `pdf`, `csv`, `db-table`, `record`, `contract`, `cad` do not.
-- [ ] 🥈 **E4.14** — MetadataPanel: Purview / DCS / Google Drive label styling that looks like the real label chips.
+- [x] 🥈 **E4.14** — **Standardised sensitivity labels** (`lib/engine/labels.ts`). A label is authored once — source, value, optional sublabel, applied date, method — and the engine derives **both** the branded product chip **and the document properties that product really writes**: `MSIP_Label_<guid>_*` for Purview, `bjDocumentSecurityLabel` / `bjDocumentLabelXML` for Fortra DCS, and *nothing at all* for Google Drive, because Drive labels live in Drive and a downloaded file carries no trace of them. Authors never restate the same fact twice and the chip can't drift from the docprops. Editable in **#/admin/content** with a product dropdown and a live preview of the properties each choice writes. Unknown products degrade to a generic chip that still names itself, so older content and unlisted tools keep working.
 - [x] 🥉 **E4.15** — **Artifact gallery at `#/gallery`** — every renderer with a sample payload, a Playing/Feedback toggle, and a warning for any renderer lacking a sample. Doubles as payload-shape documentation for authors.
 
 ## E5 — App shell & screens

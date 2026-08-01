@@ -255,6 +255,29 @@ An unknown renderer degrades to a plain view with a validation warning — the r
 
 **`suspect: true` marks metadata that is misleading or contradicted by the content.** It is deliberately *not* highlighted while playing — that would give the answer away — and lights up in feedback.
 
+### Sensitivity labels
+
+Author the label once; the engine derives the product chip *and* the document properties that product really writes.
+
+```json
+"labels": [
+  { "source": "purview", "value": "Confidential", "sublabel": "All Employees",
+    "appliedAt": "2026-10-04", "method": "Automatic" },
+  { "source": "dcs", "value": "Restricted", "suspect": true }
+]
+```
+
+| `source` | Product | What it writes into the file |
+|---|---|---|
+| `dcs` | Fortra Data Classification Suite | `bjDocumentSecurityLabel`, `bjDocumentLabelXML` |
+| `purview` | Microsoft Purview | `MSIP_Label_<guid>_Name`, `_Enabled`, `_Method`, `_SetDate` |
+| `google-drive` | Google Drive labels | **Nothing** — Drive labels live in Drive |
+| `generic` | Anything else | `Classification` |
+
+**The Drive case is a round in itself.** A file labelled in Drive and then downloaded carries no trace of the label. Any other product's label travels with the file; Drive's does not.
+
+Labels are also editable in `#/admin/content`, with a product dropdown and a live preview of the properties each choice writes.
+
 The most valuable rounds are **mismatches**: a footer stamped `Internal Use Only` on a spreadsheet full of card numbers, a Purview label of `Confidential` on a genuine press release. Metadata is evidence for the player; the engine never derives the answer from it.
 
 It's also the expert path. Put SPF/DKIM/`Return-Path` failures in `properties` — casual players ignore the drawer and play on vibes, practitioners open it and get certainty. Same round, two depths.

@@ -14,6 +14,7 @@
  *     game.rounds[4].answer.bonus[1]: unknown indicator 'lookalike-domian'
  */
 
+import { isKnownLabelSource } from './labels';
 import { migratePack } from './migrations';
 import { isKnownInteraction, isKnownRenderer } from './registry-ids';
 import { resolveVocabulary } from './vocabularies';
@@ -243,6 +244,36 @@ function validateRound(round: unknown, path: string, ctx: RoundCtx): void {
     }
     if (round.artifact.payload === undefined) {
       err(`${path}.artifact.payload: required`);
+    }
+  }
+
+  /* ---- sensitivity labels ------------------------------------------------ */
+
+  if (isRecord(round.artifact)) {
+    const meta = round.artifact.metadata;
+    if (isRecord(meta) && meta.labels !== undefined) {
+      if (!Array.isArray(meta.labels)) {
+        err(`${path}.artifact.metadata.labels: expected an array`);
+      } else {
+        meta.labels.forEach((label, i) => {
+          const lp = `${path}.artifact.metadata.labels[${i}]`;
+          if (!isRecord(label)) return err(`${lp}: expected an object`);
+          requireString(label.value, `${lp}.value`, err);
+          if (label.source !== undefined && typeof label.source !== 'string') {
+            err(`${lp}.source: expected a string`);
+          }
+          // An unknown source degrades to a generic chip rather than failing —
+          // a pack naming a product this build doesn't know should still play.
+          if (typeof label.source === 'string' && !isKnownLabelSource(label.source)) {
+            warn(
+              `${lp}.source: '${label.source}' is not a known product — it will render as a generic label`,
+            );
+          }
+          if (label.appliedAt !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(label.appliedAt))) {
+            warn(`${lp}.appliedAt: expected YYYY-MM-DD`);
+          }
+        });
+      }
     }
   }
 

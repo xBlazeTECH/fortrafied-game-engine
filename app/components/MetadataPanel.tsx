@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { derivedProperties, resolveLabelSource } from '@/lib/engine/labels';
 import type { ArtifactMetadata } from '@/lib/engine/types';
 
 interface Props {
@@ -26,10 +27,19 @@ export default function MetadataPanel({ metadata, phase, label = 'Properties' }:
   if (!metadata) return null;
 
   const { properties = [], labels = [], markings } = metadata;
-  const count = properties.length + labels.length + (markings ? 1 : 0);
+
+  // What the labelling product would really have written into the file.
+  // Deriving these means a Purview label and its MSIP_Label_* properties can
+  // never disagree, because the author only states the label.
+  const derived = derivedProperties(labels);
+  const allProperties = [...properties, ...derived];
+
+  const count = allProperties.length + labels.length + (markings ? 1 : 0);
   if (count === 0) return null;
 
   const revealing = phase === 'feedback';
+  // Derived properties inherit their label's suspect flag, so counting them
+  // too would report the same problem several times.
   const suspectCount = revealing
     ? [...properties, ...labels].filter((p) => p.suspect).length + (markings?.suspect ? 1 : 0)
     : 0;
@@ -85,22 +95,39 @@ export default function MetadataPanel({ metadata, phase, label = 'Properties' }:
 
           {labels.length > 0 && (
             <div className="meta-labels">
-              {labels.map((l, i) => (
-                <span
-                  key={i}
-                  className={`meta-label-chip${revealing && l.suspect ? ' is-suspect' : ''}`}
-                >
-                  <span className="meta-label-source">{l.source}</span>
-                  <span className="meta-label-value">{l.value}</span>
-                  {revealing && l.suspect && <span aria-hidden="true"> ⚠</span>}
-                </span>
-              ))}
+              {labels.map((l, i) => {
+                const src = resolveLabelSource(l.source);
+                return (
+                  <span
+                    key={i}
+                    className={`label-chip label-chip-${src.id}${revealing && l.suspect ? ' is-suspect' : ''}`}
+                    style={{ '--label-accent': src.accent } as React.CSSProperties}
+                    title={src.name}
+                  >
+                    <span className="label-chip-icon" aria-hidden="true">
+                      {src.icon}
+                    </span>
+                    <span className="label-chip-text">
+                      <span className="label-chip-source">{src.short}</span>
+                      <span className="label-chip-value">
+                        {l.value}
+                        {l.sublabel && <span className="label-chip-sub"> \ {l.sublabel}</span>}
+                      </span>
+                    </span>
+                    {revealing && l.suspect && (
+                      <span className="label-chip-flag" aria-label="misleading">
+                        ⚠
+                      </span>
+                    )}
+                  </span>
+                );
+              })}
             </div>
           )}
 
-          {properties.length > 0 && (
+          {allProperties.length > 0 && (
             <dl className="meta-props">
-              {properties.map((p, i) => (
+              {allProperties.map((p, i) => (
                 <div
                   key={i}
                   className={`meta-prop${revealing && p.suspect ? ' is-suspect' : ''}`}
