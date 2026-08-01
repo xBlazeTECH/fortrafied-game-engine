@@ -3,7 +3,7 @@
   "pack": {
     "id": "gone-phishing",
     "name": "Gone Phishing",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "author": "Fortrafied",
     "updated": "2026-07-31",
     "description": "Spot the phish before the clock runs out."
@@ -24,7 +24,8 @@
       "roundCount": 6,
       "shuffleRounds": true,
       "shuffleOptions": false,
-      "difficultyRamp": true
+      "difficultyRamp": true,
+      "hintsEnabled": true
     },
     "timing": {
       "perRoundSeconds": 15,
@@ -262,7 +263,8 @@
             "Return-Path and Reply-To point somewhere else entirely",
             "\"Dear User\" — no personalisation on a supposedly account-specific alert"
           ]
-        }
+        },
+        "hint": "Compare the sender domain against the brand it claims to be."
       },
       {
         "id": "gp-002",
@@ -325,7 +327,8 @@
             "No link to click and nothing to type — it tells you to navigate yourself",
             "No threat, no deadline, no consequence for ignoring it"
           ]
-        }
+        },
+        "hint": "Does it ask you to click anything, or to go there yourself?"
       },
       {
         "id": "gp-003",
@@ -384,7 +387,8 @@
             "24-hour deadline with a loss attached",
             "The fee is deliberately trivial to lower your resistance"
           ]
-        }
+        },
+        "hint": "Who sends business messages from a personal mobile number?"
       },
       {
         "id": "gp-004",
@@ -435,7 +439,8 @@
             "No number matching, so approving requires no proof you started it",
             "You did not initiate a sign-in, which is the only fact that matters"
           ]
-        }
+        },
+        "hint": "How many prompts did you get, and did you start any of them?"
       },
       {
         "id": "gp-005",
@@ -512,7 +517,8 @@
             "Offers Workday as an alternative to the attachment",
             "Mentions a Teams channel and personal availability — context an attacker rarely bothers with"
           ]
-        }
+        },
+        "hint": "What happens if you simply ignore this?"
       },
       {
         "id": "gp-006",
@@ -594,7 +600,8 @@
             "17:00 cut-off exists to prevent a callback to Aldridge",
             "No message history — a real cover arrangement leaves a trail"
           ]
-        }
+        },
+        "hint": "How long has this person been in the chat?"
       },
       {
         "id": "gp-007",
@@ -678,7 +685,8 @@
             "Client deliberately unnamed, so there is nothing to verify",
             "Salary and terms pitched to stop you asking questions"
           ]
-        }
+        },
+        "hint": "What file extension is that, and what can it do?"
       },
       {
         "id": "gp-008",
@@ -756,7 +764,8 @@
             "label": "Every QR in this game is inert",
             "url": "https://fortrafied.com/qr-demo"
           }
-        }
+        },
+        "hint": "Read the printed address, then think about what the code encodes."
       },
       {
         "id": "gp-009",
@@ -828,7 +837,8 @@
             "Withheld caller ID for an supposedly internal security team",
             "Account-disable threat manufactures the deadline"
           ]
-        }
+        },
+        "hint": "Who supplied the number you would be calling back?"
       }
     ]
   }

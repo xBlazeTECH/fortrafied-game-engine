@@ -5,6 +5,7 @@ import {
   accuracy,
   bonusPointsTotal,
   drawRounds,
+  durationMs,
   initialSession,
   sessionReducer,
   type SessionAction,
@@ -591,5 +592,299 @@ describe('round weighting (E1.7)', () => {
       game: g,
     });
     assert.ok(errors.some((e) => e.includes('every round has weight 0')));
+  });
+});
+
+describe('time-attack (E2.1)', () => {
+  const ta = () =>
+    game((g) => {
+      g.rules.mode = 'time-attack';
+      g.rules.shuffleRounds = false;
+      g.rules.difficultyRamp = false;
+      g.timing.sessionSeconds = 30;
+      g.timing.countdownBeforeStart = 0;
+    });
+
+  const start = () =>
+    run(initialSession, { type: 'SELECT_GAME', game: ta(), seed: 1 }, { type: 'START', now: 0 });
+
+  test('arms the session clock', () => {
+    assert.equal(start().sessionMsRemaining, 30000);
+  });
+
+  test('fixed-rounds has no session clock at all', () => {
+    assert.equal(started().sessionMsRemaining, null);
+  });
+
+  test('the session clock drains while playing', () => {
+    const s = sessionReducer(start(), { type: 'TICK', deltaMs: 5000, now: 5000 });
+    assert.equal(s.sessionMsRemaining, 25000);
+  });
+
+  test('running out of session time ends the run immediately', () => {
+    const s = sessionReducer(start(), { type: 'TICK', deltaMs: 31000, now: 31000 });
+    assert.equal(s.phase, 'summary');
+    assert.equal(s.endReason, 'out-of-time');
+  });
+
+  /** Charging a player for reading the explanation would teach them to skip
+   *  the only part of the game that teaches anything. */
+  test('the session clock pauses during feedback', () => {
+    let s = run(start(), { type: 'ANSWER', response: 'legitimate' });
+    assert.equal(s.phase, 'feedback');
+    const before = s.sessionMsRemaining;
+    s = sessionReducer(s, { type: 'TICK', deltaMs: 4000, now: 9000 });
+    assert.equal(s.sessionMsRemaining, before, 'reading time must be free');
+  });
+
+  test('time-attack draws the whole pool rather than roundCount', () => {
+    const g = ta();
+    g.rules.roundCount = 1;
+    assert.equal(drawRounds(g, 1).length, g.rounds.length);
+  });
+});
+
+describe('lives (E2.2)', () => {
+  const lifeGame = () =>
+    game((g) => {
+      g.rules.shuffleRounds = false;
+      g.rules.difficultyRamp = false;
+      g.rules.livesAllowed = 2;
+    });
+
+  test('lives are armed from the pack', () => {
+    assert.equal(started(lifeGame()).lives, 2);
+  });
+
+  test('a correct answer costs nothing', () => {
+    const s = run(started(lifeGame()), { type: 'ANSWER', response: 'suspicious' }, { type: 'SKIP_BONUS' });
+    assert.equal(s.lives, 2);
+  });
+
+  test('a wrong answer costs a life', () => {
+    const s = sessionReducer(started(lifeGame()), { type: 'ANSWER', response: 'legitimate' });
+    assert.equal(s.lives, 1);
+  });
+
+  test('running out of lives ends the run with the right reason', () => {
+    const g = lifeGame();
+    g.rules.livesAllowed = 1;
+    const s = run(
+      started(g),
+      { type: 'ANSWER', response: 'legitimate' },
+      { type: 'NEXT_ROUND', now: 5000 },
+    );
+    assert.equal(s.phase, 'summary');
+    assert.equal(s.endReason, 'out-of-lives');
+  });
+
+  test('a game without lives is unaffected', () => {
+    assert.equal(started().lives, null);
+  });
+});
+
+describe('adaptive difficulty (E2.3)', () => {
+  const mixed = (adaptive: boolean) =>
+    game((g) => {
+      g.rules.shuffleRounds = false;
+      g.rules.difficultyRamp = false;
+      g.rules.roundCount = 4;
+      if (adaptive) g.rules.adaptiveDifficulty = { enabled: true, raiseAfter: 2, lowerAfter: 2 };
+      g.rounds = (['easy', 'easy', 'hard', 'easy'] as const).map((d, i) => ({
+        id: `a${i}`,
+        interaction: 'verdict' as const,
+        difficulty: d,
+        artifact: { renderer: 'email', payload: {} },
+        prompt: { instruction: 'x' },
+        answer: { primary: 'suspicious' },
+        explanation: { headline: 'x', detail: 'y' },
+      }));
+    });
+
+  const play = (g: GameDef, response: unknown, times: number) => {
+    let s = started(g);
+    for (let i = 0; i < times; i++) {
+      s = sessionReducer(s, { type: 'ANSWER', response });
+      if (s.phase === 'bonus') s = sessionReducer(s, { type: 'SKIP_BONUS' });
+      s = sessionReducer(s, { type: 'NEXT_ROUND', now: 1000 * (i + 1) });
+    }
+    return s;
+  };
+
+  test('off by default — order is untouched', () => {
+    const s = play(mixed(false), 'suspicious', 2);
+    assert.deepEqual(s.rounds.map((r) => r.difficulty), ['easy', 'easy', 'hard', 'easy']);
+  });
+
+  test('a streak of correct answers pulls a harder round forward', () => {
+    const s = play(mixed(true), 'suspicious', 2);
+    assert.equal(s.rounds[2].difficulty, 'hard', 'the hard round should now be next');
+    assert.equal(s.rounds.length, 4, 'the drawn set must not change size');
+  });
+
+  test('the drawn rounds are the same set, only reordered', () => {
+    const before = started(mixed(true)).rounds.map((r) => r.id).sort();
+    const after = play(mixed(true), 'suspicious', 2).rounds.map((r) => r.id).sort();
+    assert.deepEqual(after, before);
+  });
+
+  test('a run of wrong answers reaches for an easier round', () => {
+    const g = mixed(true);
+    g.rounds[1].difficulty = 'hard';
+    g.rounds[2].difficulty = 'hard';
+    g.rounds[3].difficulty = 'easy';
+    const s = play(g, 'legitimate', 2);
+    assert.equal(s.rounds[2].difficulty, 'easy');
+  });
+});
+
+describe('hints (E2.5)', () => {
+  const hintGame = (enabled: boolean) =>
+    game((g) => {
+      g.rules.shuffleRounds = false;
+      g.rules.difficultyRamp = false;
+      g.rules.hintsEnabled = enabled;
+      g.rounds[0].hint = 'Look at the sender domain.';
+    });
+
+  test('a hint is unavailable unless the pack enables them', () => {
+    const s = sessionReducer(started(hintGame(false)), { type: 'USE_HINT' });
+    assert.equal(s.hintUsed, false);
+    assert.equal(s.hintVisible, false);
+  });
+
+  test('revealing a hint marks it used', () => {
+    const s = sessionReducer(started(hintGame(true)), { type: 'USE_HINT' });
+    assert.equal(s.hintUsed, true);
+    assert.equal(s.hintVisible, true);
+  });
+
+  test('the penalty is charged once, not per reveal', () => {
+    const g = hintGame(true);
+    g.scoring.penalty.hint = 25;
+    let s = run(started(g), { type: 'USE_HINT' }, { type: 'USE_HINT' }, { type: 'USE_HINT' });
+    s = sessionReducer(s, { type: 'ANSWER', response: 'suspicious' });
+    assert.equal(s.results[0].breakdown.penalty, 25);
+  });
+
+  test('a round with no hint stays inert', () => {
+    const g = hintGame(true);
+    delete g.rounds[0].hint;
+    assert.equal(sessionReducer(started(g), { type: 'USE_HINT' }).hintUsed, false);
+  });
+
+  test('hint state resets between rounds', () => {
+    const s = run(
+      started(hintGame(true)),
+      { type: 'USE_HINT' },
+      { type: 'ANSWER', response: 'suspicious' },
+      { type: 'SKIP_BONUS' },
+      { type: 'NEXT_ROUND', now: 5000 },
+    );
+    assert.equal(s.hintUsed, false);
+    assert.equal(s.hintVisible, false);
+  });
+});
+
+describe('pause and resume (E2.7)', () => {
+  test('toggles on and off', () => {
+    let s = sessionReducer(started(), { type: 'TOGGLE_PAUSE' });
+    assert.equal(s.paused, true);
+    s = sessionReducer(s, { type: 'TOGGLE_PAUSE' });
+    assert.equal(s.paused, false);
+  });
+
+  test('the round clock stops while paused', () => {
+    let s = sessionReducer(started(), { type: 'TOGGLE_PAUSE' });
+    const before = s.msRemaining;
+    s = sessionReducer(s, { type: 'TICK', deltaMs: 9000, now: 9000 });
+    assert.equal(s.msRemaining, before, 'a paused round must not time out');
+    assert.equal(s.phase, 'playing');
+  });
+
+  test('paused time is accumulated so duration can exclude it', () => {
+    let s = sessionReducer(started(), { type: 'TOGGLE_PAUSE' });
+    s = sessionReducer(s, { type: 'TICK', deltaMs: 4000, now: 4000 });
+    assert.equal(s.pausedMs, 4000);
+  });
+
+  test('answering is ignored while paused', () => {
+    const s = run(started(), { type: 'TOGGLE_PAUSE' }, { type: 'ANSWER', response: 'suspicious' });
+    assert.equal(s.results.length, 0, 'a paused round must not be answerable');
+  });
+
+  test('the session clock also stops while paused', () => {
+    const g = game((x) => {
+      x.rules.mode = 'time-attack';
+      x.timing.sessionSeconds = 30;
+      x.timing.countdownBeforeStart = 0;
+    });
+    let s = run(initialSession, { type: 'SELECT_GAME', game: g, seed: 1 }, { type: 'START', now: 0 });
+    s = sessionReducer(s, { type: 'TOGGLE_PAUSE' });
+    s = sessionReducer(s, { type: 'TICK', deltaMs: 10000, now: 10000 });
+    assert.equal(s.sessionMsRemaining, 30000);
+  });
+
+  test('the summary cannot be paused — nothing is running', () => {
+    const s = run(
+      started(),
+      { type: 'ANSWER', response: 'suspicious' },
+      { type: 'SKIP_BONUS' },
+      { type: 'NEXT_ROUND', now: 5000 },
+      { type: 'ANSWER', response: 'legitimate' },
+      { type: 'NEXT_ROUND', now: 9000 },
+    );
+    assert.equal(s.phase, 'summary');
+    assert.equal(sessionReducer(s, { type: 'TOGGLE_PAUSE' }).paused, false);
+  });
+
+  test('duration excludes paused time', () => {
+    const s = {
+      ...started(),
+      startedAt: 0,
+      endedAt: 60000,
+      pausedMs: 20000,
+    };
+    assert.equal(durationMs(s), 40000, 'an interruption must not corrupt the tie-break');
+  });
+});
+
+describe('replay data (E2.4)', () => {
+  test('every result carries the breakdown that explains its score', () => {
+    const s = run(started(), { type: 'ANSWER', response: 'suspicious' }, { type: 'SKIP_BONUS' });
+    const r = s.results[0];
+    assert.equal(r.position, 1);
+    assert.equal(r.difficulty, 'easy');
+    assert.equal(r.interaction, 'verdict');
+    assert.equal(r.renderer, 'email');
+    assert.ok(r.breakdown.base > 0);
+    assert.ok(r.breakdown.timeRemainingFraction > 0.9, 'answered immediately');
+    assert.equal(r.breakdown.penalty, 0);
+    assert.ok(r.resolvedAt > 0);
+  });
+
+  test('the breakdown reconciles with the points awarded', () => {
+    const s = run(started(), { type: 'ANSWER', response: 'suspicious' }, { type: 'SKIP_BONUS' });
+    const { breakdown, pointsAwarded } = s.results[0];
+    const recomputed =
+      Math.round(
+        (breakdown.base + breakdown.speedBonus) *
+          breakdown.streakMultiplier *
+          breakdown.expertMultiplier,
+      ) -
+      breakdown.penalty +
+      breakdown.bonusPoints;
+    assert.equal(recomputed, pointsAwarded);
+  });
+
+  test('bonus points land on the breakdown', () => {
+    const s = run(
+      started(),
+      { type: 'ANSWER', response: 'suspicious' },
+      { type: 'TOGGLE_BONUS_CHIP', id: 'lookalike-domain' },
+      { type: 'TOGGLE_BONUS_CHIP', id: 'urgent-language' },
+      { type: 'SUBMIT_BONUS' },
+    );
+    assert.equal(s.results[0].breakdown.bonusPoints, 30);
   });
 });

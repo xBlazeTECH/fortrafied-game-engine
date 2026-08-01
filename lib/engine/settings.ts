@@ -23,6 +23,17 @@ export interface AppSettings {
   kioskMode: boolean;
   /** Show the optional email capture field on the summary screen. */
   leadCaptureEnabled: boolean;
+  /**
+   * Allow pausing mid-round. E2.7.
+   *
+   * A machine setting rather than a pack setting: whether a rep can interrupt
+   * a player depends on how the booth is staffed, not on which game is being
+   * played. Off by default — an unattended kiosk should not offer a way to
+   * freeze itself.
+   */
+  pauseEnabled: boolean;
+  /** Single character that toggles pause while a session is running. */
+  pauseHotkey: string;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -31,6 +42,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   hiddenGameIds: [],
   kioskMode: true,
   leadCaptureEnabled: true,
+  pauseEnabled: false,
+  pauseHotkey: 'p',
 };
 
 /** Bounds that keep a mistyped value from bricking the booth — a 2-second
@@ -62,7 +75,9 @@ export function isDefaultSettings(s: AppSettings): boolean {
     s.leaderboardReturnSeconds === DEFAULT_SETTINGS.leaderboardReturnSeconds &&
     s.hiddenGameIds.length === 0 &&
     s.kioskMode === DEFAULT_SETTINGS.kioskMode &&
-    s.leadCaptureEnabled === DEFAULT_SETTINGS.leadCaptureEnabled
+    s.leadCaptureEnabled === DEFAULT_SETTINGS.leadCaptureEnabled &&
+    s.pauseEnabled === DEFAULT_SETTINGS.pauseEnabled &&
+    s.pauseHotkey === DEFAULT_SETTINGS.pauseHotkey
   );
 }
 
@@ -87,7 +102,21 @@ export function normalizeSettings(raw: Partial<AppSettings> | null | undefined):
       typeof r.leadCaptureEnabled === 'boolean'
         ? r.leadCaptureEnabled
         : DEFAULT_SETTINGS.leadCaptureEnabled,
+    pauseEnabled:
+      typeof r.pauseEnabled === 'boolean' ? r.pauseEnabled : DEFAULT_SETTINGS.pauseEnabled,
+    pauseHotkey: normalizeHotkey(r.pauseHotkey),
   };
+}
+
+/**
+ * A single printable character. Modifier combinations are deliberately not
+ * supported: the hotkey has to be explainable on a one-line booth card, and
+ * anything a rep has to remember as a chord will not get used.
+ */
+export function normalizeHotkey(raw: unknown): string {
+  if (typeof raw !== 'string') return DEFAULT_SETTINGS.pauseHotkey;
+  const c = raw.trim().toLowerCase();
+  return /^[a-z0-9]$/.test(c) ? c : DEFAULT_SETTINGS.pauseHotkey;
 }
 
 function clampNumber(

@@ -294,6 +294,29 @@ Available in `content/vocabularies/`. A pack's own list wins over an import, so 
 
 ---
 
+## Game modes and options
+
+```json
+"rules": {
+  "mode": "time-attack",          // one session clock; the pool is drawn whole
+  "livesAllowed": 3,              // fail-out after 3 wrong answers
+  "hintsEnabled": true,           // per-round hints, charged scoring.penalty.hint
+  "adaptiveDifficulty": { "enabled": true, "raiseAfter": 2, "lowerAfter": 2 }
+},
+"timing": { "sessionSeconds": 120 }   // required when mode is time-attack
+```
+
+| Option | Effect |
+|---|---|
+| `mode: "time-attack"` | Session clock replaces `roundCount`. Runs during play and the bonus; **pauses during feedback** so reading is free. |
+| `livesAllowed` | Wrong answers cost a life; the run ends at zero. Hearts appear in the HUD. Omit for no lives. |
+| `hintsEnabled` | Shows a hint button for any round with a `hint`. Cost is stated up front and charged once. |
+| `adaptiveDifficulty` | After `raiseAfter` correct in a row, pulls a harder round forward; after `lowerAfter` wrong, an easier one. Only reorders what's ahead — the drawn set never changes. |
+
+**Pausing is not a pack setting.** It's per machine, in `#/admin/settings`, because it depends on whether the booth is staffed.
+
+---
+
 ## Rules that will save you a rewrite
 
 | Rule | Why |

@@ -13,6 +13,7 @@
 
 import { bonusOptionsFor, gradePrimary, shouldRunBonus } from './grading';
 import {
+  DEFAULT_EXPERT_MULTIPLIER,
   gradeBonusSelection,
   nextStreak,
   scoreBonus,
@@ -52,6 +53,30 @@ export interface RoundResult {
   bonus: BonusResult | null;
   hintUsed: boolean;
   streakAfter: number;
+
+  /* ---- replay data (E2.4), also the raw material for analytics (E2.8) ---- */
+
+  /** Where this round sat in the run, 1-based. */
+  position: number;
+  difficulty: Difficulty;
+  interaction: string;
+  renderer: string;
+  tags: string[];
+  /** Why the score came out the way it did — shown on the summary. */
+  breakdown: ScoreBreakdown;
+  /** Wall-clock at the moment the round resolved. */
+  resolvedAt: number;
+}
+
+export interface ScoreBreakdown {
+  base: number;
+  speedBonus: number;
+  streakMultiplier: number;
+  expertMultiplier: number;
+  penalty: number;
+  bonusPoints: number;
+  /** Fraction of the round clock still unused, 0–1. 0 for untimed rounds. */
+  timeRemainingFraction: number;
 }
 
 export interface SessionState {
@@ -76,9 +101,22 @@ export interface SessionState {
   lastGrade: { correct: boolean; partial: number } | null;
   bonusSelection: string[];
   hintUsed: boolean;
+  /** Set while the round's hint is on screen. E2.5. */
+  hintVisible: boolean;
   startedAt: number | null;
   endedAt: number | null;
+
+  /** time-attack: the whole-session clock. null in fixed-rounds. E2.1. */
+  sessionMsRemaining: number | null;
+  /** E2.7. Freezes every clock without unwinding any state. */
+  paused: boolean;
+  /** Milliseconds spent paused, so analytics can subtract it from duration. */
+  pausedMs: number;
+  /** Why the session ended, for the summary and analytics. */
+  endReason: EndReason | null;
 }
+
+export type EndReason = 'completed' | 'out-of-time' | 'out-of-lives' | 'abandoned';
 
 export type SessionAction =
   | { type: 'SELECT_GAME'; game: GameDef; seed: number }
@@ -88,6 +126,7 @@ export type SessionAction =
   | { type: 'TICK'; deltaMs: number; now: number }
   | { type: 'ANSWER'; response: unknown }
   | { type: 'USE_HINT' }
+  | { type: 'TOGGLE_PAUSE' }
   | { type: 'TOGGLE_BONUS_CHIP'; id: string }
   | { type: 'SUBMIT_BONUS' }
   | { type: 'SKIP_BONUS' }
@@ -113,8 +152,13 @@ export const initialSession: SessionState = {
   lastGrade: null,
   bonusSelection: [],
   hintUsed: false,
+  hintVisible: false,
   startedAt: null,
   endedAt: null,
+  sessionMsRemaining: null,
+  paused: false,
+  pausedMs: 0,
+  endReason: null,
 };
 
 /* ===== Reducer =========================================================== */
@@ -123,6 +167,7 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
   switch (action.type) {
     case 'SELECT_GAME': {
       const rounds = drawRounds(action.game, action.seed);
+      const timeAttack = action.game.rules.mode === 'time-attack';
       return {
         ...initialSession,
         phase: 'briefing',
@@ -131,6 +176,9 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         lives: action.game.rules.livesAllowed ?? null,
         presentation: 'side-by-side',
         baselineRevealed: true,
+        sessionMsRemaining: timeAttack
+          ? Math.max(0, (action.game.timing.sessionSeconds ?? 120) * 1000)
+          : null,
       };
     }
 
@@ -167,17 +215,34 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
 
     case 'ANSWER': {
       if (state.phase !== 'playing' || !state.game) return state;
+      if (state.paused) return state; // the round is hidden; nothing to answer
       if (!state.baselineRevealed) return state; // can't answer what you haven't seen
       return resolveRound(state, action.response, true);
     }
 
     case 'USE_HINT': {
-      if (state.phase !== 'playing') return state;
-      return { ...state, hintUsed: true };
+      if (state.phase !== 'playing' || state.paused) return state;
+      if (!state.game?.rules.hintsEnabled) return state;
+      const round = currentRound(state);
+      if (!round?.hint) return state;
+      // The penalty is charged once, however many times the hint is reopened.
+      return { ...state, hintUsed: true, hintVisible: true };
+    }
+
+    /**
+     * E2.7. Freezes every clock without unwinding state, so a rep can
+     * interrupt a player and resume exactly where they were. Deliberately
+     * unavailable on the summary — there is nothing running to pause.
+     */
+    case 'TOGGLE_PAUSE': {
+      const pausable =
+        state.phase === 'playing' || state.phase === 'bonus' || state.phase === 'countdown';
+      if (!pausable) return state;
+      return { ...state, paused: !state.paused };
     }
 
     case 'TOGGLE_BONUS_CHIP': {
-      if (state.phase !== 'bonus' || !state.game) return state;
+      if (state.phase !== 'bonus' || !state.game || state.paused) return state;
       const single = state.game.bonus.requireAll && state.game.bonus.kind === 'severity';
       if (single) {
         return { ...state, bonusSelection: [action.id] };
@@ -192,16 +257,19 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
     }
 
     case 'SUBMIT_BONUS':
-      return state.phase === 'bonus' ? resolveBonus(state, false) : state;
+      return state.phase === 'bonus' && !state.paused ? resolveBonus(state, false) : state;
 
     case 'SKIP_BONUS':
-      return state.phase === 'bonus' ? resolveBonus(state, true) : state;
+      return state.phase === 'bonus' && !state.paused ? resolveBonus(state, true) : state;
 
     case 'NEXT_ROUND': {
       if (state.phase !== 'feedback' || !state.game) return state;
       return advance(state, action.now);
     }
 
+    // Resets completely. Analytics records an abandoned run from the quit
+    // handler *before* dispatching this — keeping half a session alive in the
+    // reducer just so a later feature can read it would be the wrong trade.
     case 'ABANDON':
       return initialSession;
 
@@ -213,6 +281,30 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
 /* ===== Phase helpers ===================================================== */
 
 function tick(state: SessionState, deltaMs: number, now: number): SessionState {
+  if (state.paused) {
+    return { ...state, pausedMs: state.pausedMs + deltaMs };
+  }
+
+  // time-attack: the session clock runs during play and the bonus, but not
+  // during feedback — charging a player for reading the explanation would
+  // teach them to skip the only part that teaches anything.
+  if (
+    state.sessionMsRemaining !== null &&
+    (state.phase === 'playing' || state.phase === 'bonus')
+  ) {
+    const sessionLeft = state.sessionMsRemaining - deltaMs;
+    if (sessionLeft <= 0) {
+      return {
+        ...state,
+        sessionMsRemaining: 0,
+        phase: 'summary',
+        endedAt: now,
+        endReason: 'out-of-time',
+      };
+    }
+    state = { ...state, sessionMsRemaining: sessionLeft };
+  }
+
   if (state.phase === 'countdown') {
     const remaining = state.countdownRemaining - deltaMs;
     if (remaining > 0) return { ...state, countdownRemaining: remaining };
@@ -275,6 +367,11 @@ function resolveRound(state: SessionState, response: unknown, answered: boolean)
     lastGrade: grade,
   };
 
+  const expertMultiplier =
+    state.presentation === 'sequential'
+      ? (game.scoring.expertMultiplier ?? DEFAULT_EXPERT_MULTIPLIER)
+      : 1;
+
   const result: RoundResult = {
     roundId: round.id,
     correct: grade.correct,
@@ -286,6 +383,24 @@ function resolveRound(state: SessionState, response: unknown, answered: boolean)
     bonus: null,
     hintUsed: state.hintUsed,
     streakAfter,
+
+    // Replay data (E2.4) — enough to reconstruct why the score came out the
+    // way it did, and the raw material analytics aggregates (E2.8).
+    position: state.index + 1,
+    difficulty: round.difficulty,
+    interaction: round.interaction,
+    renderer: round.artifact.renderer,
+    tags: round.tags ?? [],
+    breakdown: {
+      base: score.base,
+      speedBonus: score.speedBonus,
+      streakMultiplier: score.streakMultiplier,
+      expertMultiplier,
+      penalty: score.penalty,
+      bonusPoints: 0,
+      timeRemainingFraction: msLimit > 0 ? state.msRemaining / msLimit : 0,
+    },
+    resolvedAt: Date.now(),
   };
 
   // The bonus is a follow-up to a call the player actually got right. Asking
@@ -327,6 +442,7 @@ function resolveBonus(state: SessionState, skipped: boolean): SessionState {
   results[results.length - 1] = {
     ...last,
     pointsAwarded: last.pointsAwarded + points,
+    breakdown: { ...last.breakdown, bonusPoints: points },
     bonus: {
       selected: selection,
       hits: grade.hits,
@@ -352,24 +468,81 @@ function advance(state: SessionState, now: number): SessionState {
 
   const outOfRounds = nextIndex >= state.rounds.length;
   const outOfLives = state.lives !== null && state.lives <= 0;
+  const outOfTime = state.sessionMsRemaining !== null && state.sessionMsRemaining <= 0;
 
-  if (outOfRounds || outOfLives) {
-    return { ...state, phase: 'summary', endedAt: now };
+  if (outOfRounds || outOfLives || outOfTime) {
+    return {
+      ...state,
+      phase: 'summary',
+      endedAt: now,
+      endReason: outOfLives ? 'out-of-lives' : outOfTime ? 'out-of-time' : 'completed',
+    };
   }
 
   const expert = state.presentation === 'sequential';
+  const rounds = adaptOrder(state, nextIndex);
 
   return {
     ...state,
     phase: 'playing',
+    rounds,
     index: nextIndex,
     lastResponse: undefined,
     lastGrade: null,
     bonusSelection: [],
     hintUsed: false,
+    hintVisible: false,
     baselineRevealed: !expert,
-    ...roundClock(game, state.rounds[nextIndex]),
+    ...roundClock(game, rounds[nextIndex]),
   };
+}
+
+/**
+ * Adaptive difficulty. E2.3.
+ *
+ * Reorders only the rounds still ahead of the player, swapping the one that
+ * best matches their current form into the next slot. The drawn set never
+ * changes, so `roundCount`, the seeded draw, and analytics all stay honest —
+ * a run is still the same rounds, just met in a different order.
+ *
+ * Off unless a pack enables it.
+ */
+function adaptOrder(state: SessionState, nextIndex: number): Round[] {
+  const cfg = state.game?.rules.adaptiveDifficulty;
+  if (!cfg?.enabled) return state.rounds;
+
+  const recent = state.results.slice(-Math.max(cfg.raiseAfter, cfg.lowerAfter));
+  if (recent.length === 0) return state.rounds;
+
+  const correctRun = trailingRun(state.results, true);
+  const wrongRun = trailingRun(state.results, false);
+
+  let want: Difficulty | null = null;
+  if (correctRun >= cfg.raiseAfter) want = 'hard';
+  else if (wrongRun >= cfg.lowerAfter) want = 'easy';
+  if (!want) return state.rounds;
+
+  const upcoming = state.rounds.slice(nextIndex);
+  const pick = upcoming.findIndex((r) => r.difficulty === want);
+  // Nothing of that difficulty left — leave the order alone rather than
+  // shuffling for the sake of it.
+  if (pick <= 0) return state.rounds;
+
+  const rounds = [...state.rounds];
+  const from = nextIndex + pick;
+  const [moved] = rounds.splice(from, 1);
+  rounds.splice(nextIndex, 0, moved);
+  return rounds;
+}
+
+/** Length of the trailing run of results matching `correct`. */
+function trailingRun(results: RoundResult[], correct: boolean): number {
+  let n = 0;
+  for (let i = results.length - 1; i >= 0; i--) {
+    if (results[i].correct === correct) n += 1;
+    else break;
+  }
+  return n;
 }
 
 /* ===== Round drawing ===================================================== */
@@ -388,6 +561,8 @@ export function drawRounds(game: GameDef, seed: number): Round[] {
 
   const ordered = game.rules.shuffleRounds ? weightedShuffle(pool, rng) : pool;
 
+  // time-attack draws everything and lets the session clock decide when the
+  // run ends, so a fast player is never cut short by roundCount.
   const count =
     game.rules.mode === 'fixed-rounds' && game.rules.roundCount
       ? Math.min(game.rules.roundCount, ordered.length)
@@ -483,9 +658,33 @@ export function bonusPointsTotal(state: SessionState): number {
   return state.results.reduce((sum, r) => sum + (r.bonus?.pointsAwarded ?? 0), 0);
 }
 
+/** Wall-clock spent playing, with paused time removed — otherwise a rep
+ *  interrupting a player would corrupt the leaderboard tie-break. */
 export function durationMs(state: SessionState): number {
   if (state.startedAt === null) return 0;
-  return Math.max(0, (state.endedAt ?? state.startedAt) - state.startedAt);
+  const elapsed = Math.max(0, (state.endedAt ?? state.startedAt) - state.startedAt);
+  return Math.max(0, elapsed - state.pausedMs);
+}
+
+/** Whole-session clock, or null in fixed-rounds. E2.1. */
+export function sessionSecondsLeft(state: SessionState): number | null {
+  return state.sessionMsRemaining === null ? null : Math.ceil(state.sessionMsRemaining / 1000);
+}
+
+/** True while any clock should be running. Pause and the un-dismissed Expert
+ *  baseline both hold it. */
+export function clockRunning(state: SessionState): boolean {
+  if (state.paused) return false;
+  if (state.phase === 'countdown') return true;
+  if (state.phase === 'playing') return state.baselineRevealed && state.msLimit > 0;
+  if (state.phase === 'bonus') return state.msLimit > 0;
+  return false;
+}
+
+/** The hint for the current round, when the pack allows hints and one exists. */
+export function availableHint(state: SessionState): string | null {
+  if (!state.game?.rules.hintsEnabled) return null;
+  return currentRound(state)?.hint ?? null;
 }
 
 export function isTimeWarning(state: SessionState, game: GameDef | null): boolean {

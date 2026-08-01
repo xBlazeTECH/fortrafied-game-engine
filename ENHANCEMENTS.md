@@ -54,13 +54,13 @@
 
 ## E2 — Engine core
 
-- [ ] 🥈 **E2.1** — `time-attack` mode — one session clock, unlimited rounds, score until it runs out.
-- [ ] 🥈 **E2.2** — `livesAllowed` fail-out mode for a sudden-death leaderboard.
-- [ ] 🥈 **E2.3** — Adaptive difficulty: draw harder rounds after a streak, easier after misses. Keeps both novices and experts engaged at the same machine.
-- [ ] 🥈 **E2.4** — Session replay data retained in memory so the summary can show *why* each round scored what it did.
-- [ ] 🥉 **E2.5** — Per-round `hint` support with its scoring penalty wired through.
+- [x] 🥈 **E2.1** — **`time-attack` mode** — one session clock (`timing.sessionSeconds`), the whole pool drawn, rounds served until the clock expires. The session clock **pauses during feedback**: charging a player for reading the explanation would teach them to skip the only part that teaches anything.
+- [x] 🥈 **E2.2** — **Lives / fail-out** — `rules.livesAllowed`, hearts in the HUD, and an `out-of-lives` end reason distinct from `completed`.
+- [x] 🥈 **E2.3** — **Adaptive difficulty**, opt-in per pack (`rules.adaptiveDifficulty`). Reorders only the *upcoming* rounds, so the drawn set, `roundCount`, and per-seed determinism are all unchanged — a run is the same rounds met in a different order, which keeps analytics honest.
+- [x] 🥈 **E2.4** — **Replay data on every result** — position, difficulty, interaction, renderer, tags, resolved-at, and a full `breakdown` (base, speed, streak ×, expert ×, penalty, bonus, time-remaining fraction). A test asserts the breakdown reconciles exactly with `pointsAwarded`. This is the raw material for E2.8.
+- [x] 🥉 **E2.5** — **Hints**, opt-in per pack (`rules.hintsEnabled`). The cost is stated on the button *before* the choice, and charged once however many times the hint is reopened.
 - [x] 🥉 **E2.6** — **Deterministic seeded shuffle already implemented** — `drawRounds(game, seed)` uses `mulberry32`, and the reducer is pure so a seed replays an exact round order (asserted in `session.test.ts`). What is missing is only *surfacing* the seed so a specific booth run can be replayed; folded into E2.8's session record.
-- [ ] 🥉 **E2.7** — Pause/resume for when a rep needs to interrupt a player mid-round.
+- [x] 🥉 **E2.7** — **Pause/resume**, configured **per machine** rather than per game (`pauseEnabled`, `pauseHotkey` in Settings) — whether a rep can interrupt a player depends on booth staffing, not on the game. Off by default; an unattended kiosk should not offer a way to freeze itself. The hotkey is live mid-round, the overlay is opaque so a paused round can't still be read, every clock stops, all input is refused, and `pausedMs` is subtracted from duration so an interruption never corrupts the leaderboard tie-break.
 - [ ] 🥈 **E2.8** — Aggregate local stats (no PII): most-missed rounds, most-missed indicators. **Real product insight** into where practitioners actually struggle.
 
 ## E3 — Interaction layer

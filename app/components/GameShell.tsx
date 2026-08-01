@@ -13,6 +13,12 @@ interface Props {
   clockRunning: boolean;
   current: number;
   total: number;
+  /** time-attack only. E2.1. */
+  sessionSecondsLeft: number | null;
+  /** Fail-out mode. null when the game has no lives. E2.2. */
+  lives: number | null;
+  livesAllowed: number | null;
+  paused: boolean;
   onQuit(): void;
 }
 
@@ -33,6 +39,10 @@ export default function GameShell({
   clockRunning,
   current,
   total,
+  sessionSecondsLeft,
+  lives,
+  livesAllowed,
+  paused,
   onQuit,
 }: Props) {
   const seconds = Math.ceil(msRemaining / 1000);
@@ -55,7 +65,7 @@ export default function GameShell({
 
       <div className="hud-center">
         <div
-          className={`hud-timer${warning ? ' is-warning' : ''}${!clockRunning ? ' is-paused' : ''}`}
+          className={`hud-timer${warning && !paused ? ' is-warning' : ''}${!clockRunning ? ' is-paused' : ''}`}
           role="timer"
           aria-live={warning ? 'assertive' : 'off'}
         >
@@ -78,10 +88,30 @@ export default function GameShell({
       </div>
 
       <div className="hud-right">
+        {sessionSecondsLeft !== null && (
+          <div className={`hud-session${sessionSecondsLeft <= 15 ? ' is-warning' : ''}`}>
+            <span className="hud-progress-label">Session</span>
+            <span className="hud-session-value">
+              {Math.floor(sessionSecondsLeft / 60)}:
+              {String(sessionSecondsLeft % 60).padStart(2, '0')}
+            </span>
+          </div>
+        )}
+
+        {lives !== null && livesAllowed !== null && (
+          <div className="hud-lives" aria-label={`${lives} of ${livesAllowed} lives left`}>
+            {Array.from({ length: livesAllowed }, (_, i) => (
+              <span key={i} className={`hud-life${i < lives ? '' : ' is-spent'}`} aria-hidden="true">
+                {i < lives ? '♥' : '♡'}
+              </span>
+            ))}
+          </div>
+        )}
+
         <div className="hud-progress">
           <span className="hud-progress-label">Round</span>
           <span className="hud-progress-value">
-            {current}/{total}
+            {sessionSecondsLeft !== null ? current : `${current}/${total}`}
           </span>
         </div>
 

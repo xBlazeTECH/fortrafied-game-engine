@@ -106,7 +106,7 @@ export function validatePack(raw: unknown): ValidationResult {
   }
 
   validateRules(game.rules, err);
-  validateTiming(game.timing, err);
+  validateTiming(game.timing, err, isRecord(game.rules) ? game.rules.mode : undefined);
   validateScoring(game.scoring, err);
   validateBonus(game.bonus, err);
   validateFeedback(game.feedback, err);
@@ -546,13 +546,36 @@ function validateRules(rules: unknown, err: (m: string) => void): void {
   if (rules.mode === 'fixed-rounds' && typeof rules.roundCount !== 'number') {
     err('game.rules.roundCount: required when mode is fixed-rounds');
   }
+  if (rules.hintsEnabled !== undefined && typeof rules.hintsEnabled !== 'boolean') {
+    err('game.rules.hintsEnabled: expected a boolean');
+  }
+  if (rules.adaptiveDifficulty !== undefined) {
+    const a = rules.adaptiveDifficulty;
+    if (!isRecord(a)) {
+      err('game.rules.adaptiveDifficulty: expected an object');
+    } else {
+      requireBool(a.enabled, 'game.rules.adaptiveDifficulty.enabled', err);
+      for (const k of ['raiseAfter', 'lowerAfter']) {
+        const v = a[k];
+        if (typeof v !== 'number' || !Number.isInteger(v) || v < 1) {
+          err(`game.rules.adaptiveDifficulty.${k}: expected an integer of at least 1`);
+        }
+      }
+    }
+  }
   if (typeof rules.roundCount === 'number' && rules.roundCount < 1) {
     err('game.rules.roundCount: must be at least 1');
   }
 }
 
-function validateTiming(timing: unknown, err: (m: string) => void): void {
+function validateTiming(timing: unknown, err: (m: string) => void, mode?: unknown): void {
   if (!isRecord(timing)) return err('game.timing: expected an object');
+  if (mode === 'time-attack') {
+    const s = timing.sessionSeconds;
+    if (typeof s !== 'number' || s <= 0) {
+      err('game.timing.sessionSeconds: required and above 0 when mode is time-attack');
+    }
+  }
   requireNonNegative(timing.perRoundSeconds, 'game.timing.perRoundSeconds', err);
   requireNonNegative(timing.warnAtSeconds, 'game.timing.warnAtSeconds', err);
   requireNonNegative(timing.countdownBeforeStart, 'game.timing.countdownBeforeStart', err);

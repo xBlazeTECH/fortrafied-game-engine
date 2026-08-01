@@ -43,18 +43,45 @@ export interface GameDef {
 }
 
 export interface GameRules {
+  /**
+   * `fixed-rounds` draws `roundCount` rounds and ends.
+   * `time-attack` runs one session clock (`timing.sessionSeconds`) and keeps
+   * serving rounds until it expires or the pool is exhausted. E2.1.
+   */
   mode: 'fixed-rounds' | 'time-attack';
   roundCount?: number;
   shuffleRounds: boolean;
   shuffleOptions: boolean;
   difficultyRamp: boolean;
+  /** Fail-out mode. Omit for no lives. E2.2. */
   livesAllowed?: number;
   /** Drift Happens: offers the Normal/Expert toggle on the briefing screen. */
   offersExpertMode?: boolean;
+  /** Per-round hints, at the cost of `scoring.penalty.hint`. E2.5. */
+  hintsEnabled?: boolean;
+  /** Steer the upcoming rounds toward the player's level. E2.3. */
+  adaptiveDifficulty?: AdaptiveDifficultyConfig;
+}
+
+/**
+ * Adaptive difficulty. E2.3.
+ *
+ * Reorders only the *upcoming* rounds — the drawn set is unchanged, so
+ * `roundCount` and per-seed determinism still hold. A novice and an expert at
+ * the same booth machine both stay engaged without either seeing a different
+ * pool.
+ */
+export interface AdaptiveDifficultyConfig {
+  enabled: boolean;
+  /** Consecutive correct answers before reaching for a harder round. */
+  raiseAfter: number;
+  /** Consecutive wrong answers before easing off. */
+  lowerAfter: number;
 }
 
 export interface TimingConfig {
   perRoundSeconds: number;
+  /** time-attack only: the whole-session clock. E2.1. */
   sessionSeconds?: number;
   warnAtSeconds: number;
   countdownBeforeStart: number;

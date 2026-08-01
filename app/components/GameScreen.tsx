@@ -4,12 +4,15 @@ import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { navigate } from '@/lib/router';
 import { resolveAccent } from '@/lib/engine/contrast';
 import {
+  availableHint,
   bonusChipIds,
+  clockRunning as isClockRunning,
   currentRound,
   initialSession,
   isTimeWarning,
   progress,
   sessionReducer,
+  sessionSecondsLeft,
 } from '@/lib/engine/session';
 import { streakMultiplierFor } from '@/lib/engine/scoring';
 import { useGameClock, useTimeout } from '@/lib/engine/timer';
@@ -18,6 +21,8 @@ import { usePacks } from './PackProvider';
 import type { GameDef } from '@/lib/engine/types';
 import BonusPhase from './BonusPhase';
 import BriefingScreen from './BriefingScreen';
+import HintPanel from './HintPanel';
+import PauseOverlay from './PauseOverlay';
 import FeedbackBar from './FeedbackBar';
 import GameShell from './GameShell';
 import RoundStage from './RoundStage';
@@ -52,38 +57,57 @@ export default function GameScreen({ game, packVersion }: Props) {
   const { current, total } = progress(state);
   const lastResult = state.results[state.results.length - 1] ?? null;
 
-  const clockRunning =
-    state.phase === 'countdown' ||
-    (state.phase === 'playing' && state.baselineRevealed && state.msLimit > 0) ||
-    (state.phase === 'bonus' && state.msLimit > 0);
+  const clockRunning = isClockRunning(state);
+  const hint = availableHint(state);
 
-  useGameClock(clockRunning, (deltaMs, now) => dispatch({ type: 'TICK', deltaMs, now }));
+  // The clock keeps ticking while paused so the reducer can accumulate
+  // pausedMs — durationMs() subtracts it, so an interruption never corrupts
+  // the leaderboard tie-break.
+  const clockActive = clockRunning || (state.paused && state.phase !== 'idle');
+  useGameClock(clockActive, (deltaMs, now) => dispatch({ type: 'TICK', deltaMs, now }));
 
   const quit = useCallback(() => {
     dispatch({ type: 'ABANDON' });
     navigate({ name: 'hub' });
   }, []);
 
-  // Esc abandons from anywhere in the session. SPEC §12.
+  // Esc abandons; the configured hotkey pauses. Both are always live during a
+  // session, which is the point of a pause key a rep can reach for. E2.7.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && state.phase !== 'bonus' && state.phase !== 'summary') quit();
+      const typing = (e.target as HTMLElement | null)?.closest('input, textarea');
+      if (typing) return;
+
+      if (e.key === 'Escape' && state.phase !== 'bonus' && state.phase !== 'summary') {
+        quit();
+        return;
+      }
+      if (
+        settings.pauseEnabled &&
+        e.key.toLowerCase() === settings.pauseHotkey &&
+        state.phase !== 'summary'
+      ) {
+        e.preventDefault();
+        dispatch({ type: 'TOGGLE_PAUSE' });
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [quit, state.phase]);
+  }, [quit, state.phase, settings.pauseEnabled, settings.pauseHotkey]);
 
   // Auto-advance out of feedback. revealMs of 0 means "wait for input".
   useTimeout(
     game.feedback.revealMs,
     () => dispatch({ type: 'NEXT_ROUND', now: Date.now() }),
-    state.phase === 'feedback',
+    state.phase === 'feedback' && !state.paused,
   );
 
   // Booth watchdog: an abandoned session must not hold the machine. Excludes
   // the summary, where someone may genuinely be typing their initials.
+  // A paused session is deliberately not idle — a rep has paused on purpose,
+  // and timing them out mid-conversation would be worse than useless.
   useIdleWatchdog(
-    state.phase !== 'idle' && state.phase !== 'summary',
+    state.phase !== 'idle' && state.phase !== 'summary' && !state.paused,
     settings.idleAbandonSeconds * 1000,
     quit,
   );
@@ -132,8 +156,20 @@ export default function GameScreen({ game, packVersion }: Props) {
         clockRunning={clockRunning}
         current={current}
         total={total}
+        sessionSecondsLeft={sessionSecondsLeft(state)}
+        lives={state.lives}
+        livesAllowed={game.rules.livesAllowed ?? null}
+        paused={state.paused}
         onQuit={quit}
       />
+
+      {state.paused && (
+        <PauseOverlay
+          hotkey={settings.pauseHotkey}
+          onResume={() => dispatch({ type: 'TOGGLE_PAUSE' })}
+          onQuit={quit}
+        />
+      )}
 
       {state.phase === 'countdown' ? (
         <div className="screen screen-center countdown">
@@ -158,6 +194,17 @@ export default function GameScreen({ game, packVersion }: Props) {
               onRevealBaseline={() => dispatch({ type: 'REVEAL_BASELINE' })}
               onToggleBonusLine={(id) => dispatch({ type: 'TOGGLE_BONUS_CHIP', id })}
             />
+
+            {hint && state.phase === 'playing' && (
+              <HintPanel
+                hint={hint}
+                used={state.hintUsed}
+                visible={state.hintVisible}
+                penalty={game.scoring.penalty.hint}
+                disabled={state.paused}
+                onReveal={() => dispatch({ type: 'USE_HINT' })}
+              />
+            )}
 
             {state.phase === 'bonus' && (
               <BonusPhase

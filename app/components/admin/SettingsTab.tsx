@@ -3,7 +3,7 @@
 import { isDefaultSettings } from '@/lib/engine/settings';
 import { usePacks } from '../PackProvider';
 import ConfirmButton from './ConfirmButton';
-import { Fieldset, FieldRow, NumberField, ToggleField } from './fields';
+import { Fieldset, FieldRow, NumberField, TextField, ToggleField } from './fields';
 
 /**
  * Machine behaviour, as opposed to content. These are per-laptop, so two
@@ -49,6 +49,24 @@ export default function SettingsTab() {
           value={settings.leadCaptureEnabled}
           onChange={(v) => updateSettings({ leadCaptureEnabled: v })}
         />
+      </Fieldset>
+
+      <Fieldset legend="Pause">
+        <ToggleField
+          label="Allow pausing mid-round"
+          hint="For a staffed booth where a rep may need to interrupt a player. Off by default — an unattended kiosk should not offer a way to freeze itself."
+          value={settings.pauseEnabled}
+          onChange={(v) => updateSettings({ pauseEnabled: v })}
+        />
+        {settings.pauseEnabled && (
+          <TextField
+            label="Pause hotkey"
+            hint="One letter or digit. Always live during a session, including mid-round."
+            maxLength={1}
+            value={settings.pauseHotkey.toUpperCase()}
+            onChange={(v) => updateSettings({ pauseHotkey: v })}
+          />
+        )}
       </Fieldset>
 
       <Fieldset legend="Games shown on this machine">
