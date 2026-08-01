@@ -17,6 +17,7 @@ export const KEYS = {
   leads: 'fge_leads',
   settings: 'fge_settings',
   overrides: 'fge_content_overrides',
+  analytics: 'fge_analytics',
 } as const;
 
 export type StorageKey = (typeof KEYS)[keyof typeof KEYS];

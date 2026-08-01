@@ -12,6 +12,7 @@ Three starter games — **Gone Phishing**, **Sensitive Situation**, and **Drift 
 | [MVP.md](MVP.md) | Task list for a working prototype |
 | [ENHANCEMENTS.md](ENHANCEMENTS.md) | Post-MVP task list |
 | [docs/AUTHORING.md](docs/AUTHORING.md) | How to write content — a worked example per interaction |
+| [docs/ANALYTICS.md](docs/ANALYTICS.md) | What gets measured, what each metric means, how to read the export |
 
 ## Commands
 
@@ -68,6 +69,8 @@ Note the `#`. Routing is hash-based so the app also works from `file://`, which 
 | Content | Edit game settings and rounds, with live validation and a raw-JSON editor |
 | Settings | Idle timeout, kiosk mode, per-game visibility, lead capture on/off |
 | Diagnostics | What loaded, from where, and anything that failed |
+
+**Analytics** live under Ops: per-round behavioural data aggregated into a content review queue, difficulty calibration, verdict bias, classification confusion, and most-missed tells — exportable as LLM-ready JSON with the field definitions travelling in the file. Anonymous by construction: no names, initials, or email addresses, enforced by test.
 
 Edits save to `localStorage` on that machine only — the deployed content can't be changed from the client. Whenever a machine is running edited content, an orange banner says so on every screen, with one-click **Revert**. **Download JSON** produces a committable pack so a good edit can become real for every booth.
 

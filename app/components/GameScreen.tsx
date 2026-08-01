@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useReducer } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import { navigate } from '@/lib/router';
 import { resolveAccent } from '@/lib/engine/contrast';
 import {
@@ -16,6 +16,7 @@ import {
 } from '@/lib/engine/session';
 import { streakMultiplierFor } from '@/lib/engine/scoring';
 import { useGameClock, useTimeout } from '@/lib/engine/timer';
+import { recordSession } from '@/lib/engine/analytics';
 import { useIdleWatchdog } from '@/lib/engine/useIdleWatchdog';
 import { usePacks } from './PackProvider';
 import type { GameDef } from '@/lib/engine/types';
@@ -53,6 +54,20 @@ export default function GameScreen({ game, packVersion }: Props) {
 
   const theme = useMemo(() => resolveAccent(game.accent), [game.accent]);
 
+  // One record per session, whichever way it ends. A ref because both the
+  // quit handler and the summary effect can reach this point.
+  const stateRef = useRef({ recorded: false, recordIfUnrecorded: (_reason: string) => {} });
+  stateRef.current.recordIfUnrecorded = (reason: string) => {
+    if (stateRef.current.recorded) return;
+    if (recordSession(state, game, packVersion, reason)) stateRef.current.recorded = true;
+  };
+
+  useEffect(() => {
+    if (state.phase === 'summary') {
+      stateRef.current.recordIfUnrecorded(state.endReason ?? 'completed');
+    }
+  }, [state.phase, state.endReason]);
+
   const round = currentRound(state);
   const { current, total } = progress(state);
   const lastResult = state.results[state.results.length - 1] ?? null;
@@ -66,7 +81,11 @@ export default function GameScreen({ game, packVersion }: Props) {
   const clockActive = clockRunning || (state.paused && state.phase !== 'idle');
   useGameClock(clockActive, (deltaMs, now) => dispatch({ type: 'TICK', deltaMs, now }));
 
+  // Record before dispatching: ABANDON resets the reducer, and an abandoned
+  // run is one of the few things only a booth can measure. Dropping those
+  // would make the data look rosier than reality.
   const quit = useCallback(() => {
+    stateRef.current.recordIfUnrecorded('abandoned');
     dispatch({ type: 'ABANDON' });
     navigate({ name: 'hub' });
   }, []);

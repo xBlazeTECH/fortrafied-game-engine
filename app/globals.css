@@ -1774,3 +1774,26 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
     border-bottom-width: 2px; border-radius: 5px;
     font-family: 'SF Mono', Menlo, monospace; font-size: 0.85rem; color: var(--text);
 }
+
+/* ===== admin analytics =================================================== */
+
+.admin-metrics {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin: 14px 0;
+}
+.admin-metric {
+    display: flex; flex-direction: column; gap: 2px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 14px;
+}
+.admin-metric-value { font-size: 1.6rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.admin-metric-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); }
+.admin-subhead {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--text-muted); font-weight: 700; margin: 18px 0 6px;
+}
+.admin-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-metric-chip {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 12px; font-size: 0.82rem;
+}

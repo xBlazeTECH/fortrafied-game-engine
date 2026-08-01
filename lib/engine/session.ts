@@ -48,6 +48,9 @@ export interface RoundResult {
   partial: number;
   answered: boolean;
   response: unknown;
+  /** The correct answer. Content, not user data — lets analytics build a
+   *  confusion matrix without re-loading the pack. */
+  expected: unknown;
   msElapsed: number;
   pointsAwarded: number;
   bonus: BonusResult | null;
@@ -103,6 +106,8 @@ export interface SessionState {
   hintUsed: boolean;
   /** Set while the round's hint is on screen. E2.5. */
   hintVisible: boolean;
+  /** The draw seed, kept so a specific run can be reproduced. E2.6. */
+  seed: number;
   startedAt: number | null;
   endedAt: number | null;
 
@@ -153,6 +158,7 @@ export const initialSession: SessionState = {
   bonusSelection: [],
   hintUsed: false,
   hintVisible: false,
+  seed: 0,
   startedAt: null,
   endedAt: null,
   sessionMsRemaining: null,
@@ -176,6 +182,7 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         lives: action.game.rules.livesAllowed ?? null,
         presentation: 'side-by-side',
         baselineRevealed: true,
+        seed: action.seed,
         sessionMsRemaining: timeAttack
           ? Math.max(0, (action.game.timing.sessionSeconds ?? 120) * 1000)
           : null,
@@ -378,6 +385,7 @@ function resolveRound(state: SessionState, response: unknown, answered: boolean)
     partial: grade.partial,
     answered,
     response,
+    expected: round.answer.primary,
     msElapsed: msLimit > 0 ? msLimit - state.msRemaining : 0,
     pointsAwarded: score.points,
     bonus: null,
