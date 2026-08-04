@@ -3,9 +3,9 @@
   "pack": {
     "id": "sensitive-situation",
     "name": "Sensitive Situation",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "author": "Fortrafied",
-    "updated": "2026-07-31",
+    "updated": "2026-08-04",
     "description": "Classify the file before the clock classifies you."
   },
   "game": {
@@ -365,7 +365,7 @@
         "bonusOptions": [
           "pci",
           "pii",
-          "financial",
+          "phi",
           "credentials"
         ],
         "explanation": {
@@ -768,8 +768,7 @@
         "answer": {
           "primary": "restricted",
           "bonus": [
-            "credentials",
-            "ip"
+            "credentials"
           ]
         },
         "bonusOptions": [
@@ -1251,7 +1250,7 @@
         },
         "bonusOptions": [
           "financial",
-          "pii",
+          "phi",
           "ip",
           "credentials"
         ],
@@ -1262,7 +1261,7 @@
             "Clause 9.3 explicitly binds both parties to secrecy on pricing",
             "Names a specific discount level against list",
             "Signed by named officers of both companies",
-            "No personal, payment, or health data anywhere in the agreement"
+            "No regulated personal, payment, or health data in the agreement"
           ]
         }
       },
@@ -1330,7 +1329,7 @@
               {
                 "x": 8,
                 "y": 29,
-                "text": "O 6.4"
+                "text": "Ø6.4"
               }
             ],
             "titleBlock": [
@@ -1405,6 +1404,1541 @@
             "Distribution D limits access to US DoD and contractors",
             "Proprietary CX-9 formulation and tolerances are also IP",
             "Shared org-wide in a tenant with 14 offshore accounts"
+          ]
+        }
+      },
+      {
+        "id": "ss-014",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "advisory",
+          "published",
+          "sounds-worse-than-it-is"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "doc",
+          "chrome": "microsoft",
+          "payload": {
+            "filename": "Contoso-Shield-Security-Advisory-2026-014.docx",
+            "title": "Security Advisory CSA-2026-014 — Contoso Shield 4.2",
+            "blocks": [
+              {
+                "kind": "para",
+                "text": "Contoso has released Shield 4.2.3 to address two vulnerabilities in the Shield endpoint agent. Customers running 4.2.0 to 4.2.2 should upgrade."
+              },
+              {
+                "kind": "table",
+                "columns": [
+                  "CVE",
+                  "Severity",
+                  "Affected",
+                  "Fixed in"
+                ],
+                "rows": [
+                  [
+                    "CVE-2026-31884",
+                    "High (7.8)",
+                    "4.2.0 – 4.2.2",
+                    "4.2.3"
+                  ],
+                  [
+                    "CVE-2026-31885",
+                    "Medium (5.4)",
+                    "4.2.0 – 4.2.2",
+                    "4.2.3"
+                  ]
+                ]
+              },
+              {
+                "kind": "para",
+                "text": "No exploitation has been observed. Full detail, including upgrade steps, is published at contoso.com/security/advisories."
+              }
+            ]
+          },
+          "metadata": {
+            "labels": [],
+            "properties": [
+              {
+                "label": "Status",
+                "value": "Published to contoso.com/security, 14 Oct 09:00"
+              },
+              {
+                "label": "Embargo",
+                "value": "Lifted 14 Oct"
+              },
+              {
+                "label": "Author",
+                "value": "Product Security"
+              },
+              {
+                "label": "Contains",
+                "value": "No exploit code, no customer data, no credentials"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "public",
+          "bonus": []
+        },
+        "bonusOptions": [
+          "credentials",
+          "ip",
+          "pii",
+          "financial"
+        ],
+        "explanation": {
+          "headline": "A published advisory is public by design",
+          "detail": "CVE identifiers, severity scores and affected versions read like attack material, and that is exactly why they are published: customers cannot patch what they are not told about. The embargo lifted a fortnight ago, and the document holds no exploit code and no customer data.",
+          "indicators": [
+            "Already published on the Contoso security page, embargo lifted",
+            "CVE records are public once assigned and disclosed",
+            "No exploit code, no credentials, no customer detail",
+            "Withholding it would delay the customers who need to act"
+          ]
+        }
+      },
+      {
+        "id": "ss-015",
+        "interaction": "classify",
+        "difficulty": "easy",
+        "tags": [
+          "deck",
+          "all-hands",
+          "internal"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "slides",
+          "chrome": "microsoft",
+          "payload": {
+            "filename": "All-Hands-Q3.pptx",
+            "slideNumber": 6,
+            "slideCount": 22,
+            "thumbnails": [
+              "Welcome",
+              "The quarter",
+              "Customers",
+              "People",
+              "Roadmap",
+              "Q&A"
+            ],
+            "footerMarking": "Internal Use Only",
+            "slide": {
+              "title": "How we are organised from January",
+              "bullets": [
+                "Platform and Data merge into one engineering group",
+                "Two new team leads, both announced last week",
+                "No change to reporting lines below team lead"
+              ],
+              "speakerNotes": "Cover this before the roadmap slide — it is the first thing people will ask about."
+            }
+          },
+          "metadata": {
+            "markings": {
+              "footer": "Internal Use Only"
+            },
+            "labels": [
+              {
+                "source": "purview",
+                "value": "Internal"
+              }
+            ],
+            "properties": [
+              {
+                "label": "Shared with",
+                "value": "all-staff@contoso.com"
+              },
+              {
+                "label": "Recording",
+                "value": "Posted to the internal video portal"
+              },
+              {
+                "label": "Contains personal data",
+                "value": "No"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "internal",
+          "bonus": []
+        },
+        "bonusOptions": [
+          "pii",
+          "financial",
+          "ip",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "Internal news, correctly marked",
+          "detail": "A reorganisation announced to every employee is not a secret, but competitors and recruiters both read it usefully, so it is not for publication either. No personal data, no figures, no customers. Internal is the level, and the footer and the Purview label both agree with it.",
+          "indicators": [
+            "Describes internal structure, not people, money, or customers",
+            "Already shared with every employee and recorded",
+            "No individual identified beyond an appointment already announced",
+            "Footer marking and sensitivity label both say Internal"
+          ]
+        }
+      },
+      {
+        "id": "ss-016",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "runbook",
+          "credentials",
+          "under-labeled"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "doc",
+          "chrome": "microsoft",
+          "payload": {
+            "filename": "RUNBOOK-payments-api-failover.docx",
+            "title": "Runbook — payments-api manual failover",
+            "headerMarking": "Internal Use Only",
+            "blocks": [
+              {
+                "kind": "heading",
+                "text": "4. Manual failover to the standby region"
+              },
+              {
+                "kind": "para",
+                "text": "Follow these steps only after the on-call engineer has confirmed the primary is unrecoverable."
+              },
+              {
+                "kind": "table",
+                "columns": [
+                  "Step",
+                  "Command or value"
+                ],
+                "rows": [
+                  [
+                    "1",
+                    "kubectl drain node/payments-a --ignore-daemonsets"
+                  ],
+                  [
+                    "2",
+                    "Bind the standby using svc-payments-failover / W1nterSt0rm!2026"
+                  ],
+                  [
+                    "3",
+                    "curl -s https://payments-api.contoso.internal/healthz"
+                  ]
+                ]
+              },
+              {
+                "kind": "para",
+                "text": "If step 2 fails, page the on-call platform engineer. Do not retry more than twice."
+              }
+            ]
+          },
+          "metadata": {
+            "markings": {
+              "header": "Internal Use Only",
+              "suspect": true
+            },
+            "properties": [
+              {
+                "label": "Sensitivity label",
+                "value": "None applied",
+                "suspect": true
+              },
+              {
+                "label": "Location",
+                "value": "Confluence > Platform > Runbooks (open to all staff)",
+                "suspect": true
+              },
+              {
+                "label": "Read by",
+                "value": "610 people, 1,842 views",
+                "suspect": true
+              },
+              {
+                "label": "Secrets vault",
+                "value": "Contoso runs a vault this account should live in"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "credentials"
+          ]
+        },
+        "bonusOptions": [
+          "credentials",
+          "pii",
+          "financial",
+          "ip"
+        ],
+        "explanation": {
+          "headline": "A live service-account password, pasted into a runbook",
+          "detail": "Everything else on the page is ordinary internal documentation. Step 2 is not: it is a working credential for the account in front of payments, readable by 610 people and carried into every copy, export and backup of the page. Internal is not so much wrong as beside the point.",
+          "indicators": [
+            "Step 2 contains a usable password, not a pointer to one",
+            "Open to all staff, and already read by 610 of them",
+            "No sensitivity label was ever applied",
+            "The credential belongs in the vault the company already runs"
+          ]
+        }
+      },
+      {
+        "id": "ss-017",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "m-and-a",
+          "inside-information",
+          "unlabeled"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "email",
+          "chrome": "microsoft",
+          "payload": {
+            "from": {
+              "display": "Helena Voss (Marchmont Advisory)",
+              "address": "h.voss@marchmont-advisory.com"
+            },
+            "to": "d.whitfield@contoso.com",
+            "cc": "project-harbour@contoso.com",
+            "subject": "Project Harbour — revised range ahead of Thursday",
+            "receivedAt": "Tue 21:14",
+            "externalBanner": true,
+            "body": "Dan,\n\nRevised range for Brightmore is £44–48m, with the earn-out structured over 24 months. Their board meets Thursday and we would want exclusivity signed before the announcement window on 8 December.\n\nThe model is attached. Please hold distribution to the Harbour list — Brightmore is listed and their people do not know.\n\nHelena",
+            "links": [],
+            "attachments": [
+              {
+                "name": "Harbour-model-v9.xlsx",
+                "size": "1.4 MB"
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Distribution",
+                "value": "project-harbour@contoso.com (6 members)"
+              },
+              {
+                "label": "Counterparty",
+                "value": "Brightmore PLC — publicly listed",
+                "suspect": true
+              },
+              {
+                "label": "Sensitivity label",
+                "value": "None applied",
+                "suspect": true
+              },
+              {
+                "label": "Encryption",
+                "value": "TLS in transit only",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "financial"
+          ]
+        },
+        "bonusOptions": [
+          "financial",
+          "pii",
+          "phi",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "Unannounced M&A involving a listed company",
+          "detail": "An offer range and a timetable for a public company, before any announcement, is inside information. Who may hold it is a legal question rather than a policy preference, and the answer is a named list of six people. Restricted — and neither the mail nor the model carries a label.",
+          "indicators": [
+            "Offer range and exclusivity timing ahead of the announcement window",
+            "The target is publicly listed, which makes this inside information",
+            "Confined to a named list of six by instruction, not by control",
+            "No sensitivity label on the message or the attached model"
+          ]
+        }
+      },
+      {
+        "id": "ss-018",
+        "interaction": "classify",
+        "difficulty": "easy",
+        "tags": [
+          "change-management",
+          "operational",
+          "internal"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "sheet",
+          "chrome": "microsoft",
+          "payload": {
+            "filename": "change-calendar-november.xlsx",
+            "sheetName": "November",
+            "tabs": [
+              "November",
+              "December",
+              "Frozen periods"
+            ],
+            "footerMarking": "Internal Use Only",
+            "columns": [
+              "Change",
+              "System",
+              "Window",
+              "Owner",
+              "Risk"
+            ],
+            "rows": [
+              [
+                "CHG-4471",
+                "payments-api",
+                "02 Nov 22:00–01:00",
+                "Platform",
+                "Medium"
+              ],
+              [
+                "CHG-4489",
+                "edge-fw-01",
+                "09 Nov 23:00–02:00",
+                "Network",
+                "High"
+              ],
+              [
+                "CHG-4502",
+                "Workday integration",
+                "16 Nov 20:00–22:00",
+                "People Ops",
+                "Low"
+              ],
+              [
+                "CHG-4517",
+                "Certificate rotation",
+                "23 Nov 21:00–23:00",
+                "Platform",
+                "Low"
+              ]
+            ],
+            "truncatedRows": 26
+          },
+          "metadata": {
+            "markings": {
+              "footer": "Internal Use Only"
+            },
+            "labels": [
+              {
+                "source": "dcs",
+                "value": "Internal",
+                "appliedAt": "2026-10-28",
+                "method": "Automatic"
+              }
+            ],
+            "properties": [
+              {
+                "label": "Shared with",
+                "value": "engineering@contoso.com (140 members)"
+              },
+              {
+                "label": "Contains personal data",
+                "value": "No"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "internal",
+          "bonus": []
+        },
+        "bonusOptions": [
+          "pii",
+          "financial",
+          "credentials",
+          "ip"
+        ],
+        "explanation": {
+          "headline": "Operational detail, correctly held at Internal",
+          "detail": "Maintenance windows tell an outsider when a system is being touched and whose name to borrow, so this does not belong outside the company. It also holds nothing personal, regulated, or commercially secret — pushing it to Confidential would wrap 140 engineers in friction for no gain.",
+          "indicators": [
+            "Change windows and owners are useful to an attacker, not damaging",
+            "No personal, payment, or health data in any column",
+            "Already shared with the 140 engineers who work from it",
+            "Label applied automatically and matching the content"
+          ]
+        }
+      },
+      {
+        "id": "ss-019",
+        "interaction": "classify",
+        "difficulty": "hard",
+        "tags": [
+          "financials",
+          "published",
+          "filed-accounts"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "pdf",
+          "payload": {
+            "filename": "Contoso-Annual-Report-2026.pdf",
+            "title": "Annual Report and Accounts 2026",
+            "page": 34,
+            "pageCount": 118,
+            "blocks": [
+              {
+                "kind": "heading",
+                "text": "Note 4 — Revenue by segment"
+              },
+              {
+                "kind": "para",
+                "text": "Revenue is disaggregated by reportable segment. Comparatives are restated for the transfer of managed detection into Managed services."
+              },
+              {
+                "kind": "table",
+                "columns": [
+                  "Segment",
+                  "2026 £m",
+                  "2025 £m",
+                  "Change"
+                ],
+                "rows": [
+                  [
+                    "Data protection",
+                    "148.2",
+                    "121.6",
+                    "+21.9%"
+                  ],
+                  [
+                    "Managed services",
+                    "62.7",
+                    "58.4",
+                    "+7.4%"
+                  ],
+                  [
+                    "Professional services",
+                    "19.1",
+                    "22.8",
+                    "−16.2%"
+                  ],
+                  [
+                    "Total",
+                    "230.0",
+                    "202.8",
+                    "+13.4%"
+                  ]
+                ]
+              },
+              {
+                "kind": "signature",
+                "name": "R. Okonjo",
+                "role": "Group Finance Director",
+                "date": "2026-09-18"
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Status",
+                "value": "Filed at Companies House, 22 September 2026"
+              },
+              {
+                "label": "Published",
+                "value": "contoso.com/investors"
+              },
+              {
+                "label": "Audit opinion",
+                "value": "Unqualified, signed off"
+              },
+              {
+                "label": "Sensitivity label",
+                "value": "None applied"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "public",
+          "bonus": []
+        },
+        "bonusOptions": [
+          "financial",
+          "pii",
+          "ip",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "Filed accounts are the definition of published",
+          "detail": "Revenue by segment reads as commercially sensitive, and before filing it was. This version was filed at Companies House in September and sits on the investor page. Classification follows what has happened to a document, not how important the numbers feel.",
+          "indicators": [
+            "Filed at Companies House and published on the investor site",
+            "Audited and signed off — this is the version everyone can read",
+            "The forecast behind these numbers would be Confidential; the filed result is not",
+            "No sensitivity label, which is correct here rather than an oversight"
+          ]
+        }
+      },
+      {
+        "id": "ss-020",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "database",
+          "support-tickets",
+          "scale"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "db-table",
+          "payload": {
+            "connection": "reporting-db-02.contoso.internal",
+            "database": "servicedesk",
+            "query": "SELECT ticket_id, requester, email, subject, status\n  FROM tickets\n  WHERE opened_at > '2026-10-01' LIMIT 4;",
+            "columns": [
+              {
+                "name": "ticket_id",
+                "type": "int"
+              },
+              {
+                "name": "requester",
+                "type": "varchar(120)"
+              },
+              {
+                "name": "email",
+                "type": "varchar(160)"
+              },
+              {
+                "name": "subject",
+                "type": "text"
+              },
+              {
+                "name": "status",
+                "type": "varchar(24)"
+              }
+            ],
+            "rows": [
+              [
+                "118402",
+                "Jonathan Hall",
+                "j.hall@aldridge.co.uk",
+                "Shared mailbox missing after return from leave",
+                "closed"
+              ],
+              [
+                "118417",
+                "Sarah Brightmore",
+                "s.brightmore@brightmore.com",
+                "Mailbox quota increase for the finance archive",
+                "closed"
+              ],
+              [
+                "118420",
+                "Nadia Okafor",
+                "n.okafor@contoso.com",
+                "Duplicate laptop build request",
+                "open"
+              ],
+              [
+                "118433",
+                "Peter Castleton",
+                "ap@castleton.io",
+                "Invoice portal shows the wrong VAT rate",
+                "open"
+              ]
+            ],
+            "rowCount": 41208,
+            "executedIn": "63 ms"
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Destination",
+                "value": "Exported to a personal Power BI workspace",
+                "suspect": true
+              },
+              {
+                "label": "Sensitivity label",
+                "value": "None applied",
+                "suspect": true
+              },
+              {
+                "label": "Fields",
+                "value": "No national identifiers, no payment data"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "confidential",
+          "bonus": [
+            "pii"
+          ]
+        },
+        "bonusOptions": [
+          "pii",
+          "pci",
+          "phi",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "41,208 named people and what they asked for help with",
+          "detail": "Names and work addresses for tens of thousands of customers and staff, each attached to a problem they had. There are no national identifiers or payment fields, which keeps it below Restricted — but it is a spear-phishing script written for you, and it has just been exported into a personal workspace.",
+          "indicators": [
+            "Every row identifies a person and something specific about them",
+            "Volume is what makes it valuable: 41,208 tickets",
+            "No national ID or payment data, so it sits below Restricted",
+            "Exported to a personal Power BI workspace with no label applied"
+          ]
+        }
+      },
+      {
+        "id": "ss-021",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "test-data",
+          "pii",
+          "environment-sprawl"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "csv",
+          "payload": {
+            "filename": "test_fixtures_customers_seed.csv",
+            "generatedBy": "Copied from production for QA seeding · 27 Oct 2026",
+            "rowCount": 9412,
+            "content": "id,first_name,last_name,dob,national_insurance,email,postcode\n10024,Jonathan,Hall,1978-04-11,QQ123456C,j.hall@aldridge.co.uk,M20 3QW\n10025,Sarah,Brightmore,1985-09-02,QQ784512A,s.brightmore@brightmore.com,SK9 5AF\n10026,Nadia,Okafor,1989-06-14,QQ905613B,n.okafor@contoso.com,M14 6JL"
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Environment",
+                "value": "test-eu-2 — shared admin, no access review",
+                "suspect": true
+              },
+              {
+                "label": "Sensitivity label",
+                "value": "None applied",
+                "suspect": true
+              },
+              {
+                "label": "Retention",
+                "value": "Test environments are outside the deletion schedule",
+                "suspect": true
+              },
+              {
+                "label": "Source",
+                "value": "Production customer table, unmasked",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "pii"
+          ]
+        },
+        "bonusOptions": [
+          "pii",
+          "pci",
+          "credentials",
+          "ip"
+        ],
+        "explanation": {
+          "headline": "Calling it test data does not make it test data",
+          "detail": "These are real customers, with real dates of birth, real national insurance numbers and real postcodes. The test environment has shared admin access, no access review, and sits outside the deletion schedule, so this copy outlives the record it came from. Classification follows the rows, never the filename.",
+          "indicators": [
+            "National insurance numbers and dates of birth for 9,412 real people",
+            "Copied unmasked from production into an environment with shared admin",
+            "Excluded from retention, so it is never deleted",
+            "The filename is the only thing here that says 'test'"
+          ]
+        }
+      },
+      {
+        "id": "ss-022",
+        "interaction": "classify",
+        "difficulty": "hard",
+        "tags": [
+          "cad",
+          "unreleased",
+          "not-export-controlled"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "cad",
+          "payload": {
+            "application": "Fusion 360",
+            "filename": "CH-220_hinge_assembly_rev-D.f3d",
+            "drawingNumber": "CH-220",
+            "revision": "D",
+            "geometry": [
+              {
+                "kind": "rect",
+                "x": 20,
+                "y": 16,
+                "w": 60,
+                "h": 22
+              },
+              {
+                "kind": "rect",
+                "x": 28,
+                "y": 22,
+                "w": 44,
+                "h": 10
+              },
+              {
+                "kind": "circle",
+                "cx": 32,
+                "cy": 27,
+                "r": 4.1
+              },
+              {
+                "kind": "circle",
+                "cx": 68,
+                "cy": 27,
+                "r": 4.1
+              },
+              {
+                "kind": "line",
+                "x1": 20,
+                "y1": 46,
+                "x2": 80,
+                "y2": 46
+              }
+            ],
+            "dimensions": [
+              {
+                "x": 44,
+                "y": 50,
+                "text": "142.00 ±0.05"
+              },
+              {
+                "x": 9,
+                "y": 29,
+                "text": "Ø8.2"
+              }
+            ],
+            "titleBlock": [
+              {
+                "label": "Programme",
+                "value": "Contoso Hub 2 — unannounced"
+              },
+              {
+                "label": "Export control",
+                "value": "None — commercial item"
+              },
+              {
+                "label": "Material",
+                "value": "Zn die-cast, PA66-GF30 bushing"
+              },
+              {
+                "label": "Announcement",
+                "value": "3 March 2027"
+              }
+            ],
+            "notes": [
+              "1. All dimensions in millimetres.",
+              "2. Hinge cycle life 60,000 — see TR-5120.",
+              "3. Not for supplier distribution before announcement."
+            ]
+          },
+          "metadata": {
+            "labels": [
+              {
+                "source": "purview",
+                "value": "Confidential",
+                "appliedAt": "2026-09-30",
+                "method": "Manual"
+              }
+            ],
+            "properties": [
+              {
+                "label": "Shared with",
+                "value": "mechanical-team@contoso.com (11 members)"
+              },
+              {
+                "label": "Supplier access",
+                "value": "None until announcement"
+              },
+              {
+                "label": "Export screening",
+                "value": "Completed — no controlled technology"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "confidential",
+          "bonus": [
+            "ip"
+          ]
+        },
+        "bonusOptions": [
+          "ip",
+          "itar-cui",
+          "pii",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "Unreleased design work, with nothing export-controlled about it",
+          "detail": "A drawing is not automatically Restricted. This is a door hinge for a consumer product: commercially damaging four months before announcement, and of no interest to a regulator. The title block says as much, and the export screening has already been done.",
+          "indicators": [
+            "Title block states no export control — this is a commercial item",
+            "Unannounced product design is intellectual property, not regulated data",
+            "Held to eleven engineers, with suppliers excluded until launch",
+            "The Purview label of Confidential matches what the content actually is"
+          ]
+        }
+      },
+      {
+        "id": "ss-023",
+        "interaction": "classify",
+        "difficulty": "easy",
+        "tags": [
+          "hr",
+          "right-to-work",
+          "identity-documents"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "record",
+          "flavor": "hr",
+          "payload": {
+            "system": "Workday — Onboarding Documents",
+            "recordId": "EMP-004512",
+            "status": "Pending start",
+            "subject": "Tomás Reyes",
+            "sections": [
+              {
+                "title": "Identity documents",
+                "fields": [
+                  {
+                    "label": "Passport number",
+                    "value": "ESP PAB482915",
+                    "sensitive": true
+                  },
+                  {
+                    "label": "Date of birth",
+                    "value": "1994-11-30",
+                    "sensitive": true
+                  },
+                  {
+                    "label": "Nationality",
+                    "value": "Spanish",
+                    "sensitive": true
+                  },
+                  {
+                    "label": "Right-to-work share code",
+                    "value": "W9J 4KD 2Q1",
+                    "sensitive": true
+                  }
+                ]
+              },
+              {
+                "title": "Onboarding",
+                "fields": [
+                  {
+                    "label": "Start date",
+                    "value": "2026-11-17"
+                  },
+                  {
+                    "label": "Role",
+                    "value": "Data Engineer"
+                  },
+                  {
+                    "label": "Manager",
+                    "value": "P. Raman"
+                  }
+                ]
+              }
+            ],
+            "notes": "Right-to-work check completed 28 Oct. Scanned passport attached to this record."
+          },
+          "metadata": {
+            "labels": [
+              {
+                "source": "dcs",
+                "value": "Restricted",
+                "sublabel": "HR",
+                "appliedAt": "2026-10-28",
+                "method": "Automatic"
+              }
+            ],
+            "properties": [
+              {
+                "label": "Access",
+                "value": "People Ops role-based, audited"
+              },
+              {
+                "label": "Retention",
+                "value": "Deleted two years after leaving"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "pii"
+          ]
+        },
+        "bonusOptions": [
+          "pii",
+          "financial",
+          "phi",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "Passport, date of birth and nationality on one screen",
+          "detail": "Identity documents are the complete set an impersonator needs. The right-to-work evidence is held only because the statutory check requires it, which is a lawful basis that stretches no further than that. Restricted, and the handling around it is right: automatic label, audited access, a retention date already set.",
+          "indicators": [
+            "Passport number and date of birth together identify a person absolutely",
+            "Right-to-work evidence is kept for the statutory check and nothing else",
+            "Correctly labelled Restricted, with audited role-based access",
+            "Retention is bounded rather than indefinite"
+          ]
+        }
+      },
+      {
+        "id": "ss-024",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "chat",
+          "credentials",
+          "incident"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "chat",
+          "chrome": "slack",
+          "payload": {
+            "channel": "incident-4471",
+            "workspace": "contoso.slack.com",
+            "messages": [
+              {
+                "author": "Rachel Keane",
+                "initials": "RK",
+                "time": "02:14",
+                "text": "Runbook step 2 is failing. Is the failover service account still valid?"
+              },
+              {
+                "author": "Tom Nowak",
+                "initials": "TN",
+                "time": "02:16",
+                "text": "Yes — svc-payments-failover / W1nterSt0rm!2026. I'll rotate it in the morning."
+              },
+              {
+                "author": "Rachel Keane",
+                "initials": "RK",
+                "time": "02:31",
+                "text": "In, thanks. Failover complete, adding it to the timeline.",
+                "self": true
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Channel",
+                "value": "38 members, not private",
+                "suspect": true
+              },
+              {
+                "label": "Message age",
+                "value": "11 days",
+                "suspect": true
+              },
+              {
+                "label": "Rotation",
+                "value": "Credential still in use",
+                "suspect": true
+              },
+              {
+                "label": "Retention",
+                "value": "Retained indefinitely; exported into the incident pack",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "credentials"
+          ]
+        },
+        "bonusOptions": [
+          "credentials",
+          "pii",
+          "financial",
+          "phi"
+        ],
+        "explanation": {
+          "headline": "A working password, in a channel with 38 members",
+          "detail": "The password is the classification — everything around it is ordinary incident chatter. Chat feels transient and is not: retained indefinitely, indexed, already exported into the incident report pack, and readable by everyone in the channel plus anyone added later. \"I'll rotate it in the morning\" was eleven days ago.",
+          "indicators": [
+            "A usable credential, not a reference to one",
+            "38 members today, plus everyone added to the channel tomorrow",
+            "Retained indefinitely and already copied into the incident pack",
+            "The promised rotation has not happened"
+          ]
+        }
+      },
+      {
+        "id": "ss-025",
+        "interaction": "classify",
+        "difficulty": "hard",
+        "tags": [
+          "phi",
+          "re-identification",
+          "pseudonymised"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "sheet",
+          "chrome": "microsoft",
+          "payload": {
+            "filename": "cardiology-audit-2026-anonymised.xlsx",
+            "sheetName": "Sample",
+            "tabs": [
+              "Sample",
+              "Method",
+              "Key"
+            ],
+            "footerMarking": "Anonymised — Internal Use Only",
+            "columns": [
+              "Case ref",
+              "Age",
+              "Postcode",
+              "Admitted",
+              "Diagnosis",
+              "Outcome"
+            ],
+            "rows": [
+              [
+                "A-0114",
+                "62",
+                "M20 3QW",
+                "2026-03-04",
+                "NSTEMI",
+                "Discharged day 3"
+              ],
+              [
+                "A-0115",
+                "81",
+                "SK9 5AF",
+                "2026-03-06",
+                "Aortic dissection",
+                "Transferred"
+              ],
+              [
+                "A-0116",
+                "29",
+                "M14 6JL",
+                "2026-03-09",
+                "Brugada syndrome",
+                "Referred for ICD"
+              ],
+              [
+                "A-0117",
+                "74",
+                "M20 3QW",
+                "2026-03-11",
+                "NSTEMI",
+                "Deceased"
+              ]
+            ],
+            "truncatedRows": 388
+          },
+          "metadata": {
+            "markings": {
+              "footer": "Anonymised — Internal Use Only",
+              "suspect": true
+            },
+            "properties": [
+              {
+                "label": "Third tab",
+                "value": "'Key' maps case refs to hospital numbers",
+                "suspect": true
+              },
+              {
+                "label": "Postcode",
+                "value": "Full unit postcode — around 15 households",
+                "suspect": true
+              },
+              {
+                "label": "Sensitivity label",
+                "value": "None applied",
+                "suspect": true
+              },
+              {
+                "label": "Shared with",
+                "value": "Audit group (12) and a university partner",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "restricted",
+          "bonus": [
+            "phi",
+            "pii"
+          ]
+        },
+        "bonusOptions": [
+          "phi",
+          "pii",
+          "financial",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "Pseudonymised is not anonymised",
+          "detail": "Names were removed and nothing else was. A full unit postcode covers roughly fifteen households; add an age, an admission date and a rare diagnosis and one individual falls out of it. The workbook also carries the key that maps every case reference back to a hospital number, on its third tab.",
+          "indicators": [
+            "Full unit postcode plus age plus admission date re-identifies a person",
+            "A rare diagnosis narrows the population to almost nobody",
+            "The 'Key' tab maps case references straight back to hospital numbers",
+            "The footer claims Anonymised; no sensitivity label was ever applied"
+          ]
+        }
+      },
+      {
+        "id": "ss-026",
+        "interaction": "classify",
+        "difficulty": "easy",
+        "tags": [
+          "wiki",
+          "process",
+          "internal"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "doc",
+          "chrome": "google",
+          "payload": {
+            "filename": "Requesting a laptop",
+            "title": "Requesting a laptop or a replacement",
+            "blocks": [
+              {
+                "kind": "heading",
+                "text": "How to request one"
+              },
+              {
+                "kind": "bullets",
+                "items": [
+                  "Raise a ticket in ServiceNow under Hardware > Laptop",
+                  "The standard build ships within five working days",
+                  "Replacements need your manager's approval on the ticket"
+                ]
+              },
+              {
+                "kind": "heading",
+                "text": "Lost or damaged"
+              },
+              {
+                "kind": "para",
+                "text": "Report a lost or stolen device to the service desk immediately on extension 4471, then raise the ticket. Do not wait until the next working day."
+              }
+            ]
+          },
+          "metadata": {
+            "labels": [
+              {
+                "source": "google-drive",
+                "value": "Internal"
+              }
+            ],
+            "properties": [
+              {
+                "label": "Owner",
+                "value": "IT Service Management"
+              },
+              {
+                "label": "Shared with",
+                "value": "Anyone at contoso.com with the link"
+              },
+              {
+                "label": "Contains personal data",
+                "value": "No"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "internal",
+          "bonus": []
+        },
+        "bonusOptions": [
+          "pii",
+          "credentials",
+          "financial",
+          "ip"
+        ],
+        "explanation": {
+          "headline": "A process page, and nothing more",
+          "detail": "It describes how to ask for a laptop. There is no personal data, nothing regulated, and no commercial detail — but it names an internal extension and describes internal process, so it is not for publication either. Internal is the whole answer, and the pull towards something higher is the point of the round.",
+          "indicators": [
+            "Describes process, not people, money, or products",
+            "Names an internal extension, which is why it is not Public",
+            "No regulated or commercial data anywhere on the page",
+            "Drive label and sharing scope both match Internal"
+          ]
+        }
+      },
+      {
+        "id": "ss-027",
+        "interaction": "classify",
+        "difficulty": "hard",
+        "tags": [
+          "redaction-failure",
+          "contract",
+          "external-share"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "contract",
+          "payload": {
+            "filename": "MSA-Brightmore-redacted-for-Castleton.pdf",
+            "title": "Master Services Agreement — redacted extract",
+            "parties": [
+              "Contoso Ltd",
+              "Brightmore PLC"
+            ],
+            "effectiveDate": "1 September 2026",
+            "headerMarking": "Redacted copy — provided to Castleton Group",
+            "clauses": [
+              {
+                "number": "4.1",
+                "heading": "Fees",
+                "text": "The Customer shall pay the Charges set out in Schedule 2 within 30 days of invoice. Schedule 2 reflects a discount of ███ against list."
+              },
+              {
+                "number": "9.3",
+                "heading": "Confidentiality",
+                "highlight": true,
+                "text": "Neither party shall disclose the commercial terms of this Agreement, including pricing and discount levels, to any third party without prior written consent."
+              },
+              {
+                "number": "14.1",
+                "heading": "Service credits",
+                "text": "Availability below ██████ in any calendar month entitles the Customer to a service credit of ███ of the monthly Charge."
+              }
+            ],
+            "signatures": [
+              {
+                "name": "D. Whitfield",
+                "role": "CFO",
+                "org": "Contoso",
+                "date": "2026-08-28"
+              }
+            ]
+          },
+          "metadata": {
+            "markings": {
+              "header": "Redacted copy — provided to Castleton Group"
+            },
+            "properties": [
+              {
+                "label": "Redaction method",
+                "value": "Black rectangles drawn as PDF annotations",
+                "suspect": true
+              },
+              {
+                "label": "Text layer",
+                "value": "Intact — select-all recovers every hidden value",
+                "suspect": true
+              },
+              {
+                "label": "Recipient",
+                "value": "Castleton Group — a prospect, not a party",
+                "suspect": true
+              },
+              {
+                "label": "Sensitivity label",
+                "value": "None applied",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "confidential",
+          "bonus": [
+            "financial"
+          ]
+        },
+        "bonusOptions": [
+          "financial",
+          "phi",
+          "ip",
+          "credentials"
+        ],
+        "explanation": {
+          "headline": "The black boxes are drawn on top of readable text",
+          "detail": "Redaction that hides rather than removes hides nothing: the rectangles are annotations sitting above an intact text layer, and select-all recovers Brightmore's discount and service credits. Clause 9.3 — still perfectly legible — is the clause this copy breaches, and it has already gone to a prospect.",
+          "indicators": [
+            "Redactions are annotations, not deletions; the values are still in the file",
+            "Clause 9.3 forbids disclosing exactly what the boxes are covering",
+            "Already sent to Castleton Group, who are not a party to the agreement",
+            "No sensitivity label on a document being shared outside the company"
+          ]
+        }
+      },
+      {
+        "id": "ss-028",
+        "interaction": "classify",
+        "difficulty": "medium",
+        "tags": [
+          "over-labeled",
+          "developer-docs",
+          "published"
+        ],
+        "prompt": {
+          "instruction": "How should this be classified?",
+          "bonusInstruction": "What sensitive data does it contain?"
+        },
+        "artifact": {
+          "renderer": "doc",
+          "chrome": "microsoft",
+          "payload": {
+            "filename": "Shield-API-v3-reference.docx",
+            "title": "Contoso Shield API v3 — Reference",
+            "footerMarking": "Internal Use Only",
+            "blocks": [
+              {
+                "kind": "heading",
+                "text": "Authentication"
+              },
+              {
+                "kind": "para",
+                "text": "Every request carries a bearer token issued by POST /oauth/token. Tokens expire after 3600 seconds and are refreshed with the same client credentials."
+              },
+              {
+                "kind": "heading",
+                "text": "GET /v3/classifications"
+              },
+              {
+                "kind": "table",
+                "columns": [
+                  "Parameter",
+                  "Type",
+                  "Required"
+                ],
+                "rows": [
+                  [
+                    "tenant_id",
+                    "string",
+                    "yes"
+                  ],
+                  [
+                    "include_archived",
+                    "boolean",
+                    "no"
+                  ],
+                  [
+                    "page_size",
+                    "integer",
+                    "no"
+                  ]
+                ]
+              },
+              {
+                "kind": "para",
+                "text": "The full reference, with worked examples, is at developer.contoso.com/shield/v3."
+              }
+            ]
+          },
+          "metadata": {
+            "markings": {
+              "footer": "Internal Use Only",
+              "suspect": true
+            },
+            "properties": [
+              {
+                "label": "Status",
+                "value": "Published at developer.contoso.com since March 2026"
+              },
+              {
+                "label": "Contains",
+                "value": "No tokens, keys, or non-public endpoints"
+              },
+              {
+                "label": "Sensitivity label",
+                "value": "None applied"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "public",
+          "bonus": []
+        },
+        "bonusOptions": [
+          "credentials",
+          "ip",
+          "pii",
+          "financial"
+        ],
+        "explanation": {
+          "headline": "It is the public developer documentation, in a Word file",
+          "detail": "The footer survived from an early draft. Nothing on the page is secret: the endpoints, the parameters and the one-hour token lifetime are all on developer.contoso.com, because customers cannot integrate otherwise. Describing how authentication works is not the same as holding a credential.",
+          "indicators": [
+            "The same content is published at developer.contoso.com",
+            "Describes the token flow but contains no token, key, or secret",
+            "The footer marking contradicts the document's own published status",
+            "Marking published documentation Internal teaches staff to ignore footers"
           ]
         }
       }

@@ -17,6 +17,7 @@ How to write a round that a security practitioner won't roll their eyes at, and 
 - [Metadata: the best content in the game](#metadata-the-best-content-in-the-game)
 - [Shared vocabularies](#shared-vocabularies)
 - [Round weighting](#round-weighting)
+- [Deliberate misspellings](#deliberate-misspellings)
 - [Rules that will save you a rewrite](#rules-that-will-save-you-a-rewrite)
 - [Workflow](#workflow)
 
@@ -314,6 +315,41 @@ Available in `content/vocabularies/`. A pack's own list wins over an import, so 
 ```
 
 `weight: 0` retires a round that reviewed badly without throwing away the work. Validation errors if *every* round is benched.
+
+---
+
+## Deliberate misspellings
+
+Phishing content sometimes needs to be badly written, because bad writing is a tell. `npm run check:spelling` splits every pack into two zones so that can happen without also letting real typos ship:
+
+| Zone | Who is talking | Rule |
+|---|---|---|
+| `artifact.payload` | the attacker | may contain mistakes, **if the round declares them** |
+| everything else — `prompt`, `explanation`, `hint`, `vocabulary`, pack metadata | Fortra | must be clean, no exceptions |
+
+Declare them on the round, next to the artifact they belong to:
+
+```json
+{
+  "id": "gp-016",
+  "lint": {
+    "intentionalTypos": ["you're renewal", "sucessfully", "12 month's", "Recieved"],
+    "note": "The mistakes are the round content — poor-spelling-grammar is a graded tell."
+  }
+}
+```
+
+`lint` is the JSON equivalent of *[sic]*: it marks the mistake as quoted rather than committed, and it puts the claim in the diff where a reviewer sees it. The engine and the pack validator both ignore the block.
+
+Three rules make the declaration honest:
+
+- **Declare exactly what the checker reports.** It reports phrases as phrases — `"12 month's"`, not `"month's"` — because the grammar rules match across words.
+- **A stale declaration is an error.** Remove the typo from the artifact and the checker fails until the declaration goes too, so the *[sic]* can never outlive the thing it excused.
+- **The explanation may quote the mistake, in quotation marks.** `"sucessfully" — no billing system writes like this` passes; the same word unquoted in Fortra's own voice does not.
+
+If the misspelling is a tell, make it *gradeable* rather than decorative: put `poor-spelling-grammar` in `answer.bonus` so a player earns something for noticing it.
+
+The word list in `scripts/check-spelling.mjs` is a list of wrong spellings, not a dictionary of right ones — that keeps the check dependency-free, and stops it flagging every hostname, product and surname in the packs. Add to it when a mistake gets past review.
 
 ---
 

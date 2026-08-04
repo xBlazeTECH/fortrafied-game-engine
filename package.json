@@ -18,8 +18,9 @@
     "lint:tokens": "node scripts/lint-css-tokens.mjs",
     "new:pack": "node scripts/new-pack.mjs",
     "new:artifact": "node scripts/new-artifact.mjs",
-    "check": "npm run validate && npm run check:docs && npm run lint:tokens && npm test && npx tsc --noEmit",
-    "check:docs": "node --import ./scripts/register-hooks.mjs scripts/check-docs.mjs"
+    "check": "npm run validate && npm run check:spelling && npm run check:docs && npm run lint:tokens && npm test && npx tsc --noEmit",
+    "check:docs": "node --import ./scripts/register-hooks.mjs scripts/check-docs.mjs",
+    "check:spelling": "node scripts/check-spelling.mjs"
   },
   "dependencies": {
     "next": "15.5.22",

@@ -40,6 +40,7 @@ npm run package         # zip the booth bundle into dist/
 
 npm run check           # everything CI runs: validate + docs + token lint + tests + typecheck
 npm run check:docs      # validate every JSON example in the authoring guide
+npm run check:spelling  # spellcheck packs; artifact typos must be declared
 npm run check:versions  # fail if a pack changed without a version bump
 npm run lint:tokens     # flag components re-typing a design token as raw hex
 npm run new:pack -- <id> "<Title>"              # scaffold a content pack

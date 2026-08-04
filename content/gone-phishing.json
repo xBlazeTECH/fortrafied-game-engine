@@ -3,9 +3,9 @@
   "pack": {
     "id": "gone-phishing",
     "name": "Gone Phishing",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "author": "Fortrafied",
-    "updated": "2026-07-31",
+    "updated": "2026-08-04",
     "description": "Spot the phish before the clock runs out."
   },
   "game": {
@@ -160,6 +160,16 @@
           "id": "too-good-to-be-true",
           "label": "Too Good To Be True",
           "description": "An offer calibrated to make you stop checking."
+        },
+        {
+          "id": "oauth-consent",
+          "label": "OAuth Consent Grab",
+          "description": "An app asking for standing access to your data, instead of your password."
+        },
+        {
+          "id": "poor-spelling-grammar",
+          "label": "Spelling & Grammar",
+          "description": "Mistakes a real brand's systems would not ship."
         }
       ]
     },
@@ -192,7 +202,7 @@
             "links": [
               {
                 "text": "Verify my account now",
-                "href": "https://ms365-secure.co/verify?id=8823&u=you%40contoso.com"
+                "href": "https://ms-365-secure.co/verify?id=8823&u=you%40contoso.com"
               }
             ],
             "attachments": []
@@ -578,13 +588,15 @@
           "bonus": [
             "unusual-payment-request",
             "urgent-language",
-            "spoofed-sender"
+            "spoofed-sender",
+            "lookalike-domain"
           ]
         },
         "bonusOptions": [
           "unusual-payment-request",
           "urgent-language",
           "spoofed-sender",
+          "lookalike-domain",
           "macro-attachment",
           "qr-code-lure",
           "mfa-fatigue",
@@ -834,11 +846,1243 @@
           "indicators": [
             "Asks for your password directly — no legitimate process does",
             "Callback number supplied by the caller, absent from the directory",
-            "Withheld caller ID for an supposedly internal security team",
+            "Withheld caller ID for a supposedly internal security team",
             "Account-disable threat manufactures the deadline"
           ]
         },
         "hint": "Who supplied the number you would be calling back?"
+      },
+      {
+        "id": "gp-010",
+        "interaction": "verdict",
+        "difficulty": "easy",
+        "tags": [
+          "credential-phish",
+          "payroll",
+          "link-mismatch"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "email",
+          "chrome": "microsoft",
+          "payload": {
+            "from": {
+              "display": "Contoso Payroll",
+              "address": "payroll@contoso-payroll.info"
+            },
+            "to": "you@contoso.com",
+            "subject": "Your March payslip is ready to view",
+            "receivedAt": "Thu 07:58",
+            "externalBanner": true,
+            "body": "Dear Employee,\n\nYour payslip for March is now available in the Employee Portal.\n\nSign in with your Contoso credentials to view or download it. Payslips remain available for 12 months.",
+            "links": [
+              {
+                "text": "https://portal.contoso.com/payslips",
+                "href": "https://contoso-payroll.info/sso/login?next=%2Fpayslips"
+              }
+            ],
+            "attachments": []
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Reply-To",
+                "value": "hr-desk@contoso-payroll.info",
+                "suspect": true
+              },
+              {
+                "label": "SPF",
+                "value": "softfail",
+                "suspect": true
+              },
+              {
+                "label": "DKIM",
+                "value": "none",
+                "suspect": true
+              },
+              {
+                "label": "Domain registered",
+                "value": "6 days ago",
+                "suspect": true
+              },
+              {
+                "label": "Payroll platform",
+                "value": "Contoso payslips are issued in Workday"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "link-mismatch",
+            "lookalike-domain",
+            "credential-request",
+            "generic-greeting"
+          ]
+        },
+        "bonusOptions": [
+          "link-mismatch",
+          "lookalike-domain",
+          "credential-request",
+          "generic-greeting",
+          "urgent-language",
+          "unexpected-attachment",
+          "qr-code-lure",
+          "mfa-fatigue",
+          "callback-request"
+        ],
+        "explanation": {
+          "headline": "The link text and the link destination are different domains",
+          "detail": "The text reads portal.contoso.com; the destination is contoso-payroll.info, registered last week. There is no deadline and no threat here — a phish does not need urgency when the subject line is something you were going to open anyway.",
+          "indicators": [
+            "Displayed link and actual destination are different domains",
+            "contoso-payroll.info is not a Contoso domain — payslips live in Workday",
+            "SPF softfail and no DKIM signature",
+            "\"Dear Employee\" on a message about your own pay"
+          ]
+        },
+        "hint": "Read the link text, then read where the link actually goes."
+      },
+      {
+        "id": "gp-011",
+        "interaction": "verdict",
+        "difficulty": "easy",
+        "tags": [
+          "legitimate",
+          "otp",
+          "sms"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?"
+        },
+        "artifact": {
+          "renderer": "sms",
+          "chrome": "ios",
+          "payload": {
+            "sender": "Contoso",
+            "receivedAt": "Today 09:02",
+            "messages": [
+              {
+                "from": "them",
+                "text": "Contoso: 481902 is your one-time sign-in code. It expires in 10 minutes. We will never ask you for this code by phone, email or chat."
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Sender",
+                "value": "Registered alphanumeric sender ID, not a mobile number"
+              },
+              {
+                "label": "Links",
+                "value": "None"
+              },
+              {
+                "label": "Context",
+                "value": "You started a sign-in 20 seconds ago"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "legitimate",
+          "bonus": []
+        },
+        "explanation": {
+          "headline": "Nothing to click, nothing to reply to",
+          "detail": "A one-time code you asked for, from a registered sender ID, with no link and no request. The warning line is the part worth remembering: the code is only ever typed into the sign-in screen you opened yourself. Anyone who phones to collect it is the attack.",
+          "indicators": [
+            "You initiated the sign-in seconds earlier",
+            "Registered alphanumeric sender ID rather than a personal mobile number",
+            "No link, no attachment, nothing to reply to",
+            "States outright that it will never be requested from you"
+          ]
+        },
+        "hint": "Did you ask for this, and is there anything here to act on?"
+      },
+      {
+        "id": "gp-012",
+        "interaction": "verdict",
+        "difficulty": "medium",
+        "tags": [
+          "oauth-consent",
+          "slack",
+          "third-party-app"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "chat",
+          "chrome": "slack",
+          "payload": {
+            "channel": "contoso-it-helpdesk",
+            "workspace": "contoso.slack.com",
+            "messages": [
+              {
+                "author": "Contoso IT Helpdesk",
+                "initials": "IT",
+                "time": "11:47",
+                "external": true,
+                "text": "Heads up — we're migrating workspace backups this week. Everyone needs to authorise the backup assistant so your files and message history are captured. Accounts not authorised by 18:00 today will be excluded from the backup.",
+                "link": {
+                  "text": "Authorise Slack Backup Assistant",
+                  "href": "https://slack-workspace-verify.app/oauth/authorize?scope=files:read,channels:history,users:read"
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Participant",
+                "value": "Slack Connect — external organisation",
+                "suspect": true
+              },
+              {
+                "label": "Joined workspace",
+                "value": "4 minutes ago",
+                "suspect": true
+              },
+              {
+                "label": "App publisher",
+                "value": "Unverified, submitted 29 Oct 2026",
+                "suspect": true
+              },
+              {
+                "label": "Requested scopes",
+                "value": "Read every file and every channel message",
+                "suspect": true
+              },
+              {
+                "label": "IT change record",
+                "value": "No backup migration is scheduled"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "oauth-consent",
+            "spoofed-sender",
+            "new-thin-account",
+            "urgent-language"
+          ]
+        },
+        "bonusOptions": [
+          "oauth-consent",
+          "spoofed-sender",
+          "new-thin-account",
+          "urgent-language",
+          "credential-request",
+          "macro-attachment",
+          "qr-code-lure",
+          "shortened-url",
+          "mfa-fatigue"
+        ],
+        "explanation": {
+          "headline": "It never asks for a password, and it does not need one",
+          "detail": "Consent phishing takes an OAuth token instead of a credential. Approve it and the app reads every file and message continuously, from its own infrastructure — no password to change, no session to revoke, and MFA never enters the picture. The account asking joined the workspace four minutes ago.",
+          "indicators": [
+            "Grants standing access to files and message history, not a login",
+            "External Slack Connect account wearing an IT Helpdesk name",
+            "Publisher unverified, app submitted days ago",
+            "18:00 deadline, for a migration that is not in the change record"
+          ]
+        },
+        "hint": "What exactly are you approving, and what does it get afterwards?"
+      },
+      {
+        "id": "gp-013",
+        "interaction": "verdict",
+        "difficulty": "easy",
+        "tags": [
+          "legitimate",
+          "teams",
+          "internal"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?"
+        },
+        "artifact": {
+          "renderer": "chat",
+          "chrome": "teams",
+          "payload": {
+            "channel": "platform-team",
+            "workspace": "Contoso",
+            "messages": [
+              {
+                "author": "Priya Raman",
+                "initials": "PR",
+                "time": "10:12",
+                "text": "Morning — Q3 capacity numbers are in the usual folder. I've put the summary on page one so nobody has to read all forty pages. No rush, we're not reviewing it until Thursday.",
+                "link": {
+                  "text": "Q3 capacity review",
+                  "href": "https://contoso.sharepoint.com/sites/platform/Shared Documents/Q3-capacity-review.docx"
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Participant",
+                "value": "priya.raman@contoso.com (internal)"
+              },
+              {
+                "label": "In this chat since",
+                "value": "19 Feb 2024"
+              },
+              {
+                "label": "Prior messages",
+                "value": "1,284"
+              },
+              {
+                "label": "Link destination",
+                "value": "contoso.sharepoint.com — your own tenant"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "legitimate",
+          "bonus": []
+        },
+        "explanation": {
+          "headline": "A tenant link, an internal colleague, and no deadline",
+          "detail": "The link stays inside contoso.sharepoint.com, so it cannot become a sign-in page for anyone else's domain. Priya has been in this chat for two years and 1,284 messages. Nothing is asked for and nothing expires — \"no rush\" is the opposite of what an attacker writes.",
+          "indicators": [
+            "Internal participant with two years of history in the channel",
+            "Link resolves inside your own SharePoint tenant",
+            "No attachment, no credential, no payment",
+            "States explicitly that it is not urgent"
+          ]
+        },
+        "hint": "Where does that link actually land?"
+      },
+      {
+        "id": "gp-014",
+        "interaction": "verdict",
+        "difficulty": "hard",
+        "tags": [
+          "legitimate",
+          "invoice",
+          "supplier"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?"
+        },
+        "artifact": {
+          "renderer": "email",
+          "chrome": "microsoft",
+          "payload": {
+            "from": {
+              "display": "Jonathan Hall (Aldridge Ltd)",
+              "address": "j.hall@aldridge.co.uk"
+            },
+            "to": "accounts-payable@contoso.com",
+            "subject": "Invoice AL-88214 against PO 4471-C — 30 day terms",
+            "receivedAt": "Mon 10:06",
+            "externalBanner": true,
+            "body": "Hi Accounts Payable,\n\nInvoice AL-88214 is attached, raised against PO 4471-C at the rates in Schedule 2. Terms are 30 days as usual, so it falls due on 2 December.\n\nOur bank details are unchanged and are the ones already on your supplier record. If anyone ever tells you they have changed, please ring me on the number in that record before you pay anything.\n\nJonathan",
+            "links": [],
+            "attachments": [
+              {
+                "name": "Invoice-AL-88214.pdf",
+                "size": "88 KB"
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "SPF",
+                "value": "pass (aldridge.co.uk)"
+              },
+              {
+                "label": "DKIM",
+                "value": "pass (d=aldridge.co.uk)"
+              },
+              {
+                "label": "DMARC",
+                "value": "pass"
+              },
+              {
+                "label": "Reply-To",
+                "value": "j.hall@aldridge.co.uk"
+              },
+              {
+                "label": "Bank details",
+                "value": "Match the supplier record on file"
+              },
+              {
+                "label": "Prior invoices",
+                "value": "34 from this address since 2022"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "legitimate",
+          "bonus": []
+        },
+        "explanation": {
+          "headline": "External, about money, and still genuine",
+          "detail": "External plus invoice is not a verdict. What makes payment fraud payment fraud is a change — new bank details, a new contact, a deadline that discourages a phone call. Here nothing changed, the terms match the purchase order, and the sender volunteers the verification step an attacker would need you to skip.",
+          "indicators": [
+            "Bank details unchanged and matching the supplier record",
+            "Quotes a real purchase order and the contracted rates",
+            "Authenticated end to end from the supplier's own domain",
+            "Tells you to ring the number on file if details ever appear to change"
+          ]
+        },
+        "hint": "Compare it with the last invoice. What is actually different?"
+      },
+      {
+        "id": "gp-015",
+        "interaction": "verdict",
+        "difficulty": "medium",
+        "tags": [
+          "quishing",
+          "qr",
+          "mfa-enrolment"
+        ],
+        "prompt": {
+          "instruction": "Scan it, or not?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "qr-prompt",
+          "payload": {
+            "medium": "PDF attached to an email signed \"Contoso IT\"",
+            "branding": "Contoso IT",
+            "heading": "Re-enrol your authenticator",
+            "body": "Our authentication provider has migrated. Scan this code with your phone camera to re-enrol Microsoft Authenticator. Accounts not re-enrolled by Friday will lose access to email.",
+            "claimedDestination": "aka.ms/mfasetup",
+            "payloadUrl": "https://fortrafied.com/qr-demo",
+            "footer": "This code is unique to you. Do not forward it."
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Encoded destination",
+                "value": "mfa-contoso.authsecure.io/enrol",
+                "suspect": true
+              },
+              {
+                "label": "Sender",
+                "value": "it-notifications@contoso-hr.net (external)",
+                "suspect": true
+              },
+              {
+                "label": "Attachment",
+                "value": "PDF containing one image and no text",
+                "suspect": true
+              },
+              {
+                "label": "IT change record",
+                "value": "No authentication migration is scheduled"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "qr-code-lure",
+            "link-mismatch",
+            "lookalike-domain",
+            "urgent-language"
+          ]
+        },
+        "bonusOptions": [
+          "qr-code-lure",
+          "link-mismatch",
+          "lookalike-domain",
+          "urgent-language",
+          "macro-attachment",
+          "mfa-fatigue",
+          "unknown-sender-number",
+          "callback-request",
+          "too-good-to-be-true"
+        ],
+        "explanation": {
+          "headline": "Re-enrolling an authenticator is exactly what an attacker wants",
+          "detail": "A QR inside a flat image defeats link scanning, and scanning it moves you to a personal phone with none of the controls on your laptop. The printed claim is aka.ms; the code encodes authsecure.io. Enrol there and the attacker holds a second factor for your account.",
+          "indicators": [
+            "Printed destination and encoded destination are different domains",
+            "Sent from contoso-hr.net, which is not a Contoso domain",
+            "A PDF of one image has nothing for a scanner to read",
+            "Friday deadline for a migration that is not in the change record"
+          ]
+        },
+        "hint": "What does the code encode, and what does the page under it end up holding?"
+      },
+      {
+        "id": "gp-016",
+        "interaction": "verdict",
+        "difficulty": "medium",
+        "tags": [
+          "callback-phishing",
+          "fake-invoice",
+          "typos-intentional"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "lint": {
+          "intentionalTypos": [
+            "you're renewal",
+            "sucessfully",
+            "12 month's",
+            "Recieved"
+          ],
+          "note": "The mistakes in this artifact are the round content — poor-spelling-grammar is a graded tell. The explanation quotes them, which check-spelling allows because they are in quotation marks."
+        },
+        "artifact": {
+          "renderer": "email",
+          "chrome": "microsoft",
+          "payload": {
+            "from": {
+              "display": "Billing Department",
+              "address": "no-reply@invoice-desk-services.com"
+            },
+            "to": "you@contoso.com",
+            "subject": "Order confirmation — annual renewal £489.99",
+            "receivedAt": "Sat 06:31",
+            "externalBanner": true,
+            "body": "Dear Customer,\n\nThank you for you're renewal. Your PC Protection Plus subscription has been sucessfully renewed for 12 month's at a cost of £489.99, which will be debited within 24 hours.\n\nIf you did not authorise this transaction, please contact our cancellation department on 0800 090 1147 within 24 hours to arrange a full refund.\n\nRecieved in error? Our agents are available 24/7.",
+            "links": [],
+            "attachments": []
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Links",
+                "value": "None"
+              },
+              {
+                "label": "Attachments",
+                "value": "None"
+              },
+              {
+                "label": "Order number",
+                "value": "Not quoted anywhere in the message",
+                "suspect": true
+              },
+              {
+                "label": "0800 090 1147",
+                "value": "Not registered to any trading company",
+                "suspect": true
+              },
+              {
+                "label": "Subscription",
+                "value": "No such product on any Contoso card"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "callback-request",
+            "poor-spelling-grammar",
+            "urgent-language",
+            "generic-greeting"
+          ]
+        },
+        "bonusOptions": [
+          "callback-request",
+          "poor-spelling-grammar",
+          "urgent-language",
+          "generic-greeting",
+          "link-mismatch",
+          "shortened-url",
+          "macro-attachment",
+          "qr-code-lure",
+          "credential-request"
+        ],
+        "explanation": {
+          "headline": "No link and no attachment — the phone number is the payload",
+          "detail": "Stripping out links and files is deliberate: there is nothing for a mail gateway to scan or block. The refund call is the attack. It ends with remote-access software on your machine and a transfer you authorise yourself, which is why the charge is large enough to alarm you but small enough to be plausible.",
+          "indicators": [
+            "The only action available is calling a number the message supplies",
+            "\"you're renewal\", \"sucessfully\", \"12 month's\" — no billing system writes like this",
+            "No order number, for an order confirmation",
+            "24-hour refund window, sent at 06:31 on a Saturday"
+          ]
+        },
+        "hint": "What is the only thing in this message you can actually act on?"
+      },
+      {
+        "id": "gp-017",
+        "interaction": "verdict",
+        "difficulty": "hard",
+        "tags": [
+          "subdomain-deception",
+          "url-parsing",
+          "vpn"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "email",
+          "chrome": "microsoft",
+          "payload": {
+            "from": {
+              "display": "Contoso IT Service Desk",
+              "address": "servicedesk@contoso.com.mailer-vault.net"
+            },
+            "to": "you@contoso.com",
+            "subject": "Action needed: your VPN certificate expires today",
+            "receivedAt": "Wed 08:44",
+            "externalBanner": true,
+            "body": "Your VPN client certificate expires at 17:00 today. Sessions will drop and you will be unable to reconnect until it is renewed.\n\nRenew now using the self-service portal:",
+            "links": [
+              {
+                "text": "https://vpn.contoso.com/renew",
+                "href": "https://contoso.com.mailer-vault.net/vpn/renew?u=you%40contoso.com"
+              }
+            ],
+            "attachments": []
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "SPF",
+                "value": "pass (mailer-vault.net)"
+              },
+              {
+                "label": "DKIM",
+                "value": "pass (d=mailer-vault.net)"
+              },
+              {
+                "label": "DMARC",
+                "value": "pass (aligned with mailer-vault.net)"
+              },
+              {
+                "label": "Registrable domain",
+                "value": "mailer-vault.net — 'contoso.com' is only a subdomain label",
+                "suspect": true
+              },
+              {
+                "label": "Certificate",
+                "value": "Your VPN certificate is valid until 14 May 2027"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "lookalike-domain",
+            "link-mismatch",
+            "credential-request",
+            "urgent-language"
+          ]
+        },
+        "bonusOptions": [
+          "lookalike-domain",
+          "link-mismatch",
+          "credential-request",
+          "urgent-language",
+          "auth-failure",
+          "qr-code-lure",
+          "macro-attachment",
+          "unknown-sender-number",
+          "reply-to-mismatch"
+        ],
+        "explanation": {
+          "headline": "Read a domain right to left — the real one is always last",
+          "detail": "In contoso.com.mailer-vault.net the domain is mailer-vault.net. Everything to the left of it is text the attacker chose. SPF, DKIM and DMARC all pass, because they authenticate mailer-vault.net, which genuinely did send this. Authentication proves who sent a message; it never proves they are who you want them to be.",
+          "indicators": [
+            "The registrable domain is mailer-vault.net, not contoso.com",
+            "Displayed link and destination are different domains",
+            "All three authentication checks pass — for the attacker's own domain",
+            "Your certificate does not actually expire for another six months"
+          ]
+        },
+        "hint": "Which two labels of that address are the domain, and which are decoration?"
+      },
+      {
+        "id": "gp-018",
+        "interaction": "verdict",
+        "difficulty": "medium",
+        "tags": [
+          "legitimate",
+          "mfa",
+          "number-matching"
+        ],
+        "prompt": {
+          "instruction": "Approve this, or not?"
+        },
+        "artifact": {
+          "renderer": "mfa-push",
+          "payload": {
+            "app": "Contoso Authenticator",
+            "account": "you@contoso.com",
+            "location": "Manchester, United Kingdom",
+            "ipAddress": "82.14.6.201",
+            "device": "Windows 11 · Edge",
+            "requestedAt": "09:02",
+            "attemptNumber": 1,
+            "totalAttempts": 1,
+            "numberMatch": "47"
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Sign-in initiated",
+                "value": "09:02, from the machine in front of you"
+              },
+              {
+                "label": "Number matching",
+                "value": "Enabled — 47 is displayed on the sign-in screen"
+              },
+              {
+                "label": "Prompts today",
+                "value": "This is the first"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "legitimate",
+          "bonus": []
+        },
+        "explanation": {
+          "headline": "One prompt, your city, and a number only your screen shows",
+          "detail": "Number matching is the control that makes push fatigue fail: approving requires reading a two-digit number off the sign-in screen you opened. An attacker holding your password can trigger the prompt, but cannot tell you what number to type. One request, from where you are, at a moment you were signing in.",
+          "indicators": [
+            "You started this sign-in seconds earlier",
+            "Number matching means approval needs something only you can see",
+            "One prompt, not a stream of them",
+            "Location, device and time all match where you actually are"
+          ]
+        },
+        "hint": "Where would you get that number if you hadn't started the sign-in?"
+      },
+      {
+        "id": "gp-019",
+        "interaction": "verdict",
+        "difficulty": "hard",
+        "tags": [
+          "thread-hijack",
+          "bec",
+          "compromised-mailbox"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "email",
+          "chrome": "microsoft",
+          "payload": {
+            "from": {
+              "display": "Jonathan Hall",
+              "address": "j.hall@aldridge.co.uk"
+            },
+            "to": "accounts-payable@contoso.com",
+            "subject": "RE: Invoice AL-88214 against PO 4471-C — 30 day terms",
+            "receivedAt": "Thu 16:52",
+            "externalBanner": true,
+            "body": "Apologies for the confusion — please ignore the remittance details on AL-88214. We moved banking provider last week and the old account is now closed.\n\nUpdated remittance advice attached. Could you push it through today so it lands before our quarter end?\n\nJonathan\n\n> On Mon 10:06, Jonathan Hall wrote:\n> Invoice AL-88214 is attached, raised against PO 4471-C at the rates in Schedule 2.",
+            "links": [],
+            "attachments": [
+              {
+                "name": "Aldridge-remittance-updated.pdf",
+                "size": "212 KB"
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "SPF",
+                "value": "pass (aldridge.co.uk)"
+              },
+              {
+                "label": "DKIM",
+                "value": "pass (d=aldridge.co.uk)"
+              },
+              {
+                "label": "DMARC",
+                "value": "pass"
+              },
+              {
+                "label": "Reply-To",
+                "value": "j.hall@aldridge-finance.co",
+                "suspect": true
+              },
+              {
+                "label": "Sending IP",
+                "value": "Geolocates outside Aldridge's operating countries",
+                "suspect": true
+              },
+              {
+                "label": "Bank details",
+                "value": "Do not match the supplier record",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "reply-to-mismatch",
+            "unusual-payment-request",
+            "lookalike-domain",
+            "urgent-language"
+          ]
+        },
+        "bonusOptions": [
+          "reply-to-mismatch",
+          "unusual-payment-request",
+          "lookalike-domain",
+          "urgent-language",
+          "auth-failure",
+          "spoofed-sender",
+          "macro-attachment",
+          "qr-code-lure",
+          "callback-request"
+        ],
+        "explanation": {
+          "headline": "The mailbox is real. The reply address is not.",
+          "detail": "This is a reply inside a thread you started, from Jonathan's actual mailbox, so nothing is spoofed and every authentication check passes — his account was taken over. The Reply-To points at aldridge-finance.co, so your reply and every message after it reaches the attacker instead of Aldridge.",
+          "indicators": [
+            "Reply-To is a different domain from the From address",
+            "Bank details changing mid-thread is the highest-value fraud signal there is",
+            "Quarter-end deadline exists to prevent a call to the number on file",
+            "Authentication passes perfectly — a compromised mailbox always does"
+          ]
+        },
+        "hint": "If you hit reply, where does your message actually go?"
+      },
+      {
+        "id": "gp-020",
+        "interaction": "verdict",
+        "difficulty": "medium",
+        "tags": [
+          "executive-impersonation",
+          "gift-card",
+          "smishing"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "sms",
+          "chrome": "ios",
+          "payload": {
+            "sender": "+44 7700 900456",
+            "senderLabel": "Unknown",
+            "receivedAt": "Today 14:05",
+            "messages": [
+              {
+                "from": "them",
+                "text": "Hi, it's Dan Whitfield. I'm stuck in the board session and can't take calls. Are you at your desk?"
+              },
+              {
+                "from": "me",
+                "text": "Yes — what do you need?"
+              },
+              {
+                "from": "them",
+                "text": "I need six £100 gift cards for the team awards this afternoon. Buy them, scratch off the backs and text me photos of the codes. I'll approve the expense tonight. Keep it between us until the announcement."
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Number",
+                "value": "Not the number in Dan Whitfield's directory entry",
+                "suspect": true
+              },
+              {
+                "label": "Saved contact",
+                "value": "None",
+                "suspect": true
+              },
+              {
+                "label": "Expense process",
+                "value": "Card purchases require a purchase order first"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "unknown-sender-number",
+            "spoofed-sender",
+            "unusual-payment-request",
+            "urgent-language"
+          ]
+        },
+        "bonusOptions": [
+          "unknown-sender-number",
+          "spoofed-sender",
+          "unusual-payment-request",
+          "urgent-language",
+          "shortened-url",
+          "link-mismatch",
+          "macro-attachment",
+          "qr-code-lure",
+          "auth-failure"
+        ],
+        "explanation": {
+          "headline": "Gift cards are irreversible, which is the entire point",
+          "detail": "The first message asks for nothing. That is the technique: a reply proves the number is live and the person is willing to help, and only then does the request arrive. A photographed gift-card code is spent within minutes and cannot be recalled by anyone.",
+          "indicators": [
+            "Opens with a harmless question purely to secure a reply",
+            "A mobile number that is not the one in the directory",
+            "Payment method chosen because it cannot be reversed",
+            "\"Keep it between us\" removes the one check that would catch it"
+          ]
+        },
+        "hint": "Why does the first message ask for nothing at all?"
+      },
+      {
+        "id": "gp-021",
+        "interaction": "verdict",
+        "difficulty": "easy",
+        "tags": [
+          "cloned-profile",
+          "linkedin",
+          "reconnaissance"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "social",
+          "payload": {
+            "kind": "connection",
+            "sender": {
+              "name": "Priya Raman",
+              "headline": "People Operations at Contoso",
+              "initials": "PR",
+              "connectionDegree": "2nd",
+              "mutualConnections": 3,
+              "accountAge": "since 2026"
+            },
+            "subject": "Priya Raman would like to connect",
+            "receivedAt": "1d",
+            "body": "Hi! I lost access to my old account and I'm rebuilding my network. Please accept — and could you send me your work email and mobile so I can update the People Ops contact sheet? Thanks!"
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Existing connection",
+                "value": "You have been connected to Priya Raman since 2021",
+                "suspect": true
+              },
+              {
+                "label": "Profile photo",
+                "value": "Identical to the existing profile",
+                "suspect": true
+              },
+              {
+                "label": "Account created",
+                "value": "October 2026",
+                "suspect": true
+              },
+              {
+                "label": "Employment history",
+                "value": "One entry, no dates",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "new-thin-account",
+            "spoofed-sender"
+          ]
+        },
+        "bonusOptions": [
+          "new-thin-account",
+          "spoofed-sender",
+          "urgent-language",
+          "credential-request",
+          "macro-attachment",
+          "too-good-to-be-true"
+        ],
+        "explanation": {
+          "headline": "You are already connected to the real Priya",
+          "detail": "Cloning a profile costs nothing: same photo, same headline, a fresh account. It is not after a password. It is after your mobile number and work email, which are the raw material for the text message and the invoice that arrive next week.",
+          "indicators": [
+            "A connection to this person already exists, from 2021",
+            "Account created this year with one undated job entry",
+            "The photo is copied from the genuine profile",
+            "Asks for contact details rather than anything that looks secret"
+          ]
+        },
+        "hint": "Do you already know this person here?"
+      },
+      {
+        "id": "gp-022",
+        "interaction": "verdict",
+        "difficulty": "hard",
+        "tags": [
+          "legitimate",
+          "service-desk",
+          "voicemail"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?"
+        },
+        "artifact": {
+          "renderer": "voicemail",
+          "payload": {
+            "from": "+44 161 496 0114",
+            "callerName": "Contoso Service Desk",
+            "mailbox": "x4471",
+            "receivedAt": "Today 15:22",
+            "duration": "0:31",
+            "confidence": "auto-transcribed, 94% confidence",
+            "transcript": "Hi, this is Aaron on the Contoso service desk, calling about ticket INC-118420. A second laptop build request has come through in your name and I'd like to check whether that was you before I cancel the duplicate. Nothing needs doing today. If you'd rather not call this number back, the service desk extension is in the intranet directory, or you can just reply on the ticket in ServiceNow. Thanks."
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Number",
+                "value": "Matches the service desk entry in the Contoso directory"
+              },
+              {
+                "label": "Ticket",
+                "value": "INC-118420 exists and is assigned to Aaron Blake"
+              },
+              {
+                "label": "Requested",
+                "value": "No credential, no payment, no deadline"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "legitimate",
+          "bonus": []
+        },
+        "explanation": {
+          "headline": "It offers you two ways to check it that it does not control",
+          "detail": "The tell in a vishing call is that every route back runs through the caller. This one does the opposite: look the extension up yourself, or answer on a ticket that already exists. Nothing is asked for, nothing expires, and the worst case if you ignore it is a duplicate laptop order.",
+          "indicators": [
+            "Names a ticket you can verify without using anything the caller gave you",
+            "Points you at the directory rather than only at this number",
+            "Asks for no password, no code, and no payment",
+            "States outright that nothing needs doing today"
+          ]
+        },
+        "hint": "Could you confirm this without using anything the caller supplied?"
+      },
+      {
+        "id": "gp-023",
+        "interaction": "verdict",
+        "difficulty": "medium",
+        "tags": [
+          "calendar-invite",
+          "teams-lookalike",
+          "credential-phish"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "email",
+          "chrome": "microsoft",
+          "payload": {
+            "from": {
+              "display": "Microsoft Teams",
+              "address": "noreply@teams-meetings-invite.com"
+            },
+            "to": "you@contoso.com",
+            "subject": "Updated: Q3 compensation review — 30 minutes",
+            "receivedAt": "Tue 14:58",
+            "externalBanner": true,
+            "body": "Your meeting has been rescheduled.\n\nWhen: Today, 16:00 — 16:30\nOrganiser: HR Business Partner\n\nPlease confirm attendance before 15:30 by joining from your browser.",
+            "links": [
+              {
+                "text": "Join Microsoft Teams meeting",
+                "href": "https://teams-meetings-invite.com/j/8821004?e=you%40contoso.com"
+              }
+            ],
+            "attachments": [
+              {
+                "name": "invite.ics",
+                "size": "4 KB"
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "Calendar",
+                "value": "Invite auto-added by tenant policy",
+                "suspect": true
+              },
+              {
+                "label": "Organiser",
+                "value": "Does not resolve in the Contoso directory",
+                "suspect": true
+              },
+              {
+                "label": "SPF",
+                "value": "pass (teams-meetings-invite.com)"
+              },
+              {
+                "label": "Genuine Teams joins",
+                "value": "Begin teams.microsoft.com/l/meetup-join"
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "lookalike-domain",
+            "link-mismatch",
+            "credential-request",
+            "urgent-language"
+          ]
+        },
+        "bonusOptions": [
+          "lookalike-domain",
+          "link-mismatch",
+          "credential-request",
+          "urgent-language",
+          "auth-failure",
+          "macro-attachment",
+          "qr-code-lure",
+          "unknown-sender-number",
+          "mfa-fatigue"
+        ],
+        "explanation": {
+          "headline": "A compensation meeting nobody scheduled, on a domain nobody owns",
+          "detail": "Calendar invites are attractive because the tenant adds them for you — the lure is sitting in your day before you open anything. Real Teams joins start at teams.microsoft.com. This one is a sign-in page on a domain registered for the campaign, and the subject is chosen so you click before you check.",
+          "indicators": [
+            "Sender domain is teams-meetings-invite.com, not microsoft.com",
+            "Link text says Teams; the destination does not",
+            "The invite added itself to your calendar without you accepting",
+            "SPF passes — for the attacker's domain, which proves nothing about the brand"
+          ]
+        },
+        "hint": "Where do genuine Teams meeting links start?"
+      },
+      {
+        "id": "gp-024",
+        "interaction": "verdict",
+        "difficulty": "hard",
+        "tags": [
+          "internal-compromise",
+          "html-attachment",
+          "no-classic-tells"
+        ],
+        "prompt": {
+          "instruction": "Phish or legit?",
+          "bonusInstruction": "Which tells did you spot?"
+        },
+        "artifact": {
+          "renderer": "email",
+          "chrome": "microsoft",
+          "payload": {
+            "from": {
+              "display": "Rachel Keane",
+              "address": "rachel.keane@contoso.com"
+            },
+            "to": "you@contoso.com",
+            "subject": "Signed copy — cast an eye over this before it goes back",
+            "receivedAt": "Wed 09:36",
+            "externalBanner": false,
+            "body": "Hi,\n\nCan you check the signed version before I send it back to their legal team? It's attached rather than the usual link — SharePoint was throwing errors for me this morning.\n\nRachel",
+            "links": [],
+            "attachments": [
+              {
+                "name": "MSA-Brightmore-signed.htm",
+                "size": "38 KB"
+              }
+            ]
+          },
+          "metadata": {
+            "properties": [
+              {
+                "label": "SPF",
+                "value": "pass (contoso.com internal relay)"
+              },
+              {
+                "label": "DKIM",
+                "value": "pass (d=contoso.com)"
+              },
+              {
+                "label": "DMARC",
+                "value": "pass"
+              },
+              {
+                "label": "Sender",
+                "value": "rachel.keane@contoso.com (internal, authenticated)"
+              },
+              {
+                "label": "Mailbox rule created",
+                "value": "Today 06:14 — move messages containing 'invoice' to RSS Feeds",
+                "suspect": true
+              },
+              {
+                "label": "Sign-ins today",
+                "value": "Manchester 08:41, Lagos 06:09",
+                "suspect": true
+              },
+              {
+                "label": "Attachment type",
+                "value": ".htm — renders a sign-in form from local disk",
+                "suspect": true
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": "suspicious",
+          "bonus": [
+            "unexpected-attachment",
+            "credential-request"
+          ]
+        },
+        "bonusOptions": [
+          "unexpected-attachment",
+          "credential-request",
+          "auth-failure",
+          "spoofed-sender",
+          "lookalike-domain",
+          "urgent-language"
+        ],
+        "explanation": {
+          "headline": "Every classic tell is absent, because the account is genuine",
+          "detail": "Authentication passes, there is no external banner and no deadline — Rachel's mailbox was taken over at 06:14 this morning. The evidence is in the account, not the wording: a new rule hiding invoice replies, and sign-ins from two continents. The .htm opens a Microsoft sign-in page from your own disk, so there is no link for a gateway to inspect.",
+          "indicators": [
+            "A mailbox rule created today that hides replies mentioning invoices",
+            "Sign-ins from Manchester and Lagos within three hours",
+            ".htm renders locally — nothing crosses the network for a scanner to see",
+            "The excuse routes you off SharePoint, where the access would have been logged"
+          ]
+        },
+        "hint": "The message is clean. What does the account look like?"
       }
     ]
   }

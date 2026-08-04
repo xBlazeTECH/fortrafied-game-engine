@@ -432,9 +432,12 @@ async function adminChecks(session) {
   check(await exists(session, '.admin-savebar'), 'content editor loaded');
 
   // Edit -> save -> verify it reaches the hub -> revert. The whole point.
+  // The field is found by its label, not by the copy it happens to hold —
+  // rewording a tagline in a content pack must not break the smoke test.
   await session.eval(`(() => {
-    const input = [...document.querySelectorAll('.afield-input')]
-      .find(e => e.value && e.value.includes('Real inbox'));
+    const field = [...document.querySelectorAll('.afield')]
+      .find(f => f.querySelector('.afield-label')?.innerText.startsWith('Tagline'));
+    const input = field?.querySelector('.afield-input');
     if (!input) return false;
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
     setter.call(input, 'SMOKE TEST TAGLINE');

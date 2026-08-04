@@ -3,17 +3,17 @@
   "pack": {
     "id": "drift-happens",
     "name": "Drift Happens",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "author": "Fortrafied",
-    "updated": "2026-07-31",
+    "updated": "2026-08-04",
     "description": "Two configs. Several changes. One of them will get you owned."
   },
   "game": {
     "id": "drift-happens",
     "title": "Drift Happens",
-    "tagline": "Several changes. One gets you owned.",
+    "tagline": "Can you spot the change that introduces risk?",
     "howToPlay": [
-      "Compare the known-good baseline against what’s running now",
+      "Compare the known-good baseline against what's running now",
       "Tap the line that introduces risk — most changes are harmless",
       "Then tap every other line that changed, for extra credit"
     ],
@@ -485,7 +485,7 @@
               },
               {
                 "id": "l4",
-                "text": "\"Principal\": {\"AWS\": \"arn:aws:iam::4471:role/finance-reader\"},",
+                "text": "\"Principal\": {\"AWS\": \"arn:aws:iam::044715582910:role/finance-reader\"},",
                 "depth": 1
               },
               {
@@ -495,16 +495,31 @@
               },
               {
                 "id": "l6",
-                "text": "\"Resource\": \"arn:aws:s3:::contoso-customer-exports/*\",",
+                "text": "\"Resource\": [",
                 "depth": 1
               },
               {
                 "id": "l7",
+                "text": "\"arn:aws:s3:::contoso-customer-exports\",",
+                "depth": 2
+              },
+              {
+                "id": "l8",
+                "text": "\"arn:aws:s3:::contoso-customer-exports/*\"",
+                "depth": 2
+              },
+              {
+                "id": "l9",
+                "text": "],",
+                "depth": 1
+              },
+              {
+                "id": "l10",
                 "text": "\"Condition\": {\"IpAddress\": {\"aws:SourceIp\": \"52.14.0.0/16\"}}",
                 "depth": 1
               },
               {
-                "id": "l8",
+                "id": "l11",
                 "text": "}"
               }
             ],
@@ -535,16 +550,31 @@
               },
               {
                 "id": "r6",
-                "text": "\"Resource\": \"arn:aws:s3:::contoso-customer-exports/*\",",
+                "text": "\"Resource\": [",
                 "depth": 1
               },
               {
                 "id": "r7",
+                "text": "\"arn:aws:s3:::contoso-customer-exports\",",
+                "depth": 2
+              },
+              {
+                "id": "r8",
+                "text": "\"arn:aws:s3:::contoso-customer-exports/*\"",
+                "depth": 2
+              },
+              {
+                "id": "r9",
+                "text": "],",
+                "depth": 1
+              },
+              {
+                "id": "r10",
                 "text": "\"Condition\": {\"IpAddress\": {\"aws:SourceIp\": \"52.14.0.0/16\"}}",
                 "depth": 1
               },
               {
-                "id": "r8",
+                "id": "r11",
                 "text": "}"
               }
             ],
@@ -612,7 +642,7 @@
               },
               {
                 "id": "l2",
-                "text": "/etc/nginx/nginx.conf | 3b7e19d0af52c6841e93b70d5fa2c8e60419bd73ae06f8f2c60d94ba17e35c1d2"
+                "text": "/etc/nginx/nginx.conf | 3b7e19d0af52c6841e93b70d5fa2c8e60419bd73ae06f8f2c60d94ba17e35c1d"
               },
               {
                 "id": "l3",
@@ -1056,6 +1086,1987 @@
             "The remaining validations do not compensate for it",
             "Tightening ClockSkew is a red herring — that change is stricter",
             "Authority is unchanged, so nothing else looks wrong"
+          ]
+        }
+      },
+      {
+        "id": "dh-009",
+        "interaction": "spot-diff",
+        "difficulty": "medium",
+        "tags": [
+          "ssh",
+          "authentication",
+          "hardening"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "ini",
+          "payload": {
+            "title": "bastion-01 · /etc/ssh/sshd_config",
+            "leftLabel": "Known good — 02 Oct",
+            "rightLabel": "Current — 30 Oct",
+            "left": [
+              {
+                "id": "l1",
+                "text": "# reviewed 2026-10-02"
+              },
+              {
+                "id": "l2",
+                "text": "Port 22"
+              },
+              {
+                "id": "l3",
+                "text": "PermitRootLogin prohibit-password"
+              },
+              {
+                "id": "l4",
+                "text": "PasswordAuthentication no"
+              },
+              {
+                "id": "l5",
+                "text": "PubkeyAuthentication yes"
+              },
+              {
+                "id": "l6",
+                "text": "LogLevel INFO"
+              },
+              {
+                "id": "l7",
+                "text": "AllowGroups ssh-users"
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "# reviewed 2026-10-30"
+              },
+              {
+                "id": "r2",
+                "text": "Port 2222"
+              },
+              {
+                "id": "r3",
+                "text": "PermitRootLogin prohibit-password"
+              },
+              {
+                "id": "r4",
+                "text": "PasswordAuthentication yes"
+              },
+              {
+                "id": "r5",
+                "text": "PubkeyAuthentication yes"
+              },
+              {
+                "id": "r6",
+                "text": "LogLevel VERBOSE"
+              },
+              {
+                "id": "r7",
+                "text": "AllowGroups ssh-users"
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r1",
+                "kind": "changed",
+                "risky": false,
+                "why": "Review date updated. Documentation only."
+              },
+              {
+                "lineId": "r2",
+                "kind": "changed",
+                "risky": false,
+                "why": "Moved off port 22. That cuts background scanning noise; it is not a control."
+              },
+              {
+                "lineId": "r4",
+                "kind": "changed",
+                "risky": true,
+                "severity": "critical",
+                "why": "Password authentication is on again, so every account with a password is brute-forceable over SSH."
+              },
+              {
+                "lineId": "r6",
+                "kind": "changed",
+                "risky": false,
+                "why": "Log level raised to VERBOSE. More detail, not less."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r4"
+            ]
+          },
+          "bonus": [
+            "r1",
+            "r2",
+            "r6"
+          ]
+        },
+        "explanation": {
+          "headline": "Password logins are back on the bastion",
+          "detail": "Key-only authentication is the thing that makes SSH brute force pointless. Turning passwords back on restores the attack the keys removed. The port change gives false comfort — 2222 stops the noise, not an attacker who scans every port anyway — and the raised log level means you will have an excellent record of the compromise.",
+          "indicators": [
+            "PasswordAuthentication no → yes reopens brute force and password spraying",
+            "A non-standard port reduces noise, not risk",
+            "VERBOSE logging is an improvement, not a weakness",
+            "Root login is unchanged — the line that draws the eye is not the risky one"
+          ]
+        }
+      },
+      {
+        "id": "dh-010",
+        "interaction": "spot-diff",
+        "difficulty": "easy",
+        "tags": [
+          "conditional-access",
+          "mfa",
+          "entra"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "json",
+          "payload": {
+            "title": "Entra ID · conditional access policy export",
+            "leftLabel": "Approved baseline",
+            "rightLabel": "Current",
+            "left": [
+              {
+                "id": "l1",
+                "text": "{"
+              },
+              {
+                "id": "l2",
+                "text": "\"displayName\": \"Require MFA — all users\",",
+                "depth": 1
+              },
+              {
+                "id": "l3",
+                "text": "\"state\": \"enabled\",",
+                "depth": 1
+              },
+              {
+                "id": "l4",
+                "text": "\"conditions\": {",
+                "depth": 1
+              },
+              {
+                "id": "l5",
+                "text": "\"users\": { \"include\": [\"All\"], \"exclude\": [\"break-glass\"] },",
+                "depth": 2
+              },
+              {
+                "id": "l6",
+                "text": "\"clientAppTypes\": [\"all\"]",
+                "depth": 2
+              },
+              {
+                "id": "l7",
+                "text": "},",
+                "depth": 1
+              },
+              {
+                "id": "l8",
+                "text": "\"grantControls\": { \"builtInControls\": [\"mfa\"] },",
+                "depth": 1
+              },
+              {
+                "id": "l9",
+                "text": "\"sessionControls\": { \"signInFrequency\": \"8h\" }",
+                "depth": 1
+              },
+              {
+                "id": "l10",
+                "text": "}"
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "{"
+              },
+              {
+                "id": "r2",
+                "text": "\"displayName\": \"Require MFA — all users (v3)\",",
+                "depth": 1
+              },
+              {
+                "id": "r3",
+                "text": "\"state\": \"enabled\",",
+                "depth": 1
+              },
+              {
+                "id": "r4",
+                "text": "\"conditions\": {",
+                "depth": 1
+              },
+              {
+                "id": "r5",
+                "text": "\"users\": { \"include\": [\"All\"], \"exclude\": [\"break-glass\", \"Contractors\"] },",
+                "depth": 2
+              },
+              {
+                "id": "r6",
+                "text": "\"clientAppTypes\": [\"all\"]",
+                "depth": 2
+              },
+              {
+                "id": "r7",
+                "text": "},",
+                "depth": 1
+              },
+              {
+                "id": "r8",
+                "text": "\"grantControls\": { \"builtInControls\": [\"mfa\"] },",
+                "depth": 1
+              },
+              {
+                "id": "r9",
+                "text": "\"sessionControls\": { \"signInFrequency\": \"12h\" }",
+                "depth": 1
+              },
+              {
+                "id": "r10",
+                "text": "}"
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r2",
+                "kind": "changed",
+                "risky": false,
+                "why": "Policy renamed. Documentation only."
+              },
+              {
+                "lineId": "r5",
+                "kind": "changed",
+                "risky": true,
+                "severity": "high",
+                "why": "The Contractors group is now exempt from MFA entirely, while the policy still reads as covering all users."
+              },
+              {
+                "lineId": "r9",
+                "kind": "changed",
+                "risky": false,
+                "why": "Sign-in frequency relaxed from 8 hours to 12. Weaker, but reauthentication is still enforced."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r5"
+            ]
+          },
+          "bonus": [
+            "r2",
+            "r9"
+          ]
+        },
+        "explanation": {
+          "headline": "A whole group quietly exempted from MFA",
+          "detail": "The include list still says All, the state is still enabled, and the name still says all users — so every dashboard and every report keeps showing this policy as full coverage. Coverage actually lives in the exclusion list, and contractor accounts are usually the least managed in the tenant.",
+          "indicators": [
+            "Exclusions decide coverage; the include list is still \"All\"",
+            "Policy name and state both still read as complete coverage",
+            "Contractor accounts are typically the least managed in a tenant",
+            "Sign-in frequency got weaker, but still forces reauthentication"
+          ]
+        }
+      },
+      {
+        "id": "dh-011",
+        "interaction": "spot-diff",
+        "difficulty": "medium",
+        "tags": [
+          "terraform",
+          "aws",
+          "database-exposure"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "plain",
+          "payload": {
+            "title": "infra/billing/main.tf",
+            "leftLabel": "Merged — 12 Oct",
+            "rightLabel": "Merged — 30 Oct",
+            "left": [
+              {
+                "id": "l1",
+                "text": "resource \"aws_db_instance\" \"billing\" {"
+              },
+              {
+                "id": "l2",
+                "text": "engine                  = \"postgres\"",
+                "depth": 1
+              },
+              {
+                "id": "l3",
+                "text": "instance_class          = \"db.m6g.large\"",
+                "depth": 1
+              },
+              {
+                "id": "l4",
+                "text": "publicly_accessible     = false",
+                "depth": 1
+              },
+              {
+                "id": "l5",
+                "text": "storage_encrypted       = true",
+                "depth": 1
+              },
+              {
+                "id": "l6",
+                "text": "backup_retention_period = 14",
+                "depth": 1
+              },
+              {
+                "id": "l7",
+                "text": "vpc_security_group_ids  = [aws_security_group.db.id]",
+                "depth": 1
+              },
+              {
+                "id": "l8",
+                "text": "}"
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "resource \"aws_db_instance\" \"billing\" {"
+              },
+              {
+                "id": "r2",
+                "text": "engine                  = \"postgres\"",
+                "depth": 1
+              },
+              {
+                "id": "r3",
+                "text": "instance_class          = \"db.r6g.xlarge\"",
+                "depth": 1
+              },
+              {
+                "id": "r4",
+                "text": "publicly_accessible     = true",
+                "depth": 1
+              },
+              {
+                "id": "r5",
+                "text": "storage_encrypted       = true",
+                "depth": 1
+              },
+              {
+                "id": "r6",
+                "text": "backup_retention_period = 30",
+                "depth": 1
+              },
+              {
+                "id": "r7",
+                "text": "vpc_security_group_ids  = [aws_security_group.db.id]",
+                "depth": 1
+              },
+              {
+                "id": "r8",
+                "text": "}"
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r3",
+                "kind": "changed",
+                "risky": false,
+                "why": "Instance resized for memory. Cost and performance, not exposure."
+              },
+              {
+                "lineId": "r4",
+                "kind": "changed",
+                "risky": true,
+                "severity": "critical",
+                "why": "The billing database now gets an internet-routable endpoint. Only the security group stands between Postgres and the world."
+              },
+              {
+                "lineId": "r6",
+                "kind": "changed",
+                "risky": false,
+                "why": "Backup retention doubled to 30 days. An improvement."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r4"
+            ]
+          },
+          "bonus": [
+            "r3",
+            "r6"
+          ]
+        },
+        "explanation": {
+          "headline": "The billing database now has a public endpoint",
+          "detail": "publicly_accessible attaches a routable address to the instance. From then on the security group is the only thing between Postgres and the internet — one over-broad rule added in a hurry and the database is reachable from anywhere. Nothing else in this change touches exposure at all.",
+          "indicators": [
+            "publicly_accessible false → true gives the instance an internet-routable address",
+            "The security group becomes the single remaining control",
+            "Resizing the instance changes cost, not exposure",
+            "Longer backup retention is a genuine improvement"
+          ]
+        }
+      },
+      {
+        "id": "dh-012",
+        "interaction": "spot-diff",
+        "difficulty": "hard",
+        "tags": [
+          "ci-cd",
+          "supply-chain",
+          "github-actions"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "yaml",
+          "payload": {
+            "title": ".github/workflows/release.yml",
+            "leftLabel": "Known good — v1.4",
+            "rightLabel": "Current — v1.5",
+            "left": [
+              {
+                "id": "l1",
+                "text": "name: release"
+              },
+              {
+                "id": "l2",
+                "text": "on:"
+              },
+              {
+                "id": "l3",
+                "text": "push: { tags: [\"v*\"] }",
+                "depth": 1
+              },
+              {
+                "id": "l4",
+                "text": "jobs:"
+              },
+              {
+                "id": "l5",
+                "text": "publish:",
+                "depth": 1
+              },
+              {
+                "id": "l6",
+                "text": "runs-on: ubuntu-22.04",
+                "depth": 2
+              },
+              {
+                "id": "l7",
+                "text": "steps:",
+                "depth": 2
+              },
+              {
+                "id": "l8",
+                "text": "- uses: actions/checkout@8f4b7f8  # v4.2.2",
+                "depth": 3
+              },
+              {
+                "id": "l9",
+                "text": "- uses: contoso/publish@3c1a9de   # v2.1.0",
+                "depth": 3
+              },
+              {
+                "id": "l10",
+                "text": "- run: npm publish --provenance",
+                "depth": 3
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "name: release"
+              },
+              {
+                "id": "r2",
+                "text": "on:"
+              },
+              {
+                "id": "r3",
+                "text": "push: { tags: [\"v*\"] }",
+                "depth": 1
+              },
+              {
+                "id": "r4",
+                "text": "jobs:"
+              },
+              {
+                "id": "r5",
+                "text": "publish:",
+                "depth": 1
+              },
+              {
+                "id": "r6",
+                "text": "runs-on: ubuntu-24.04",
+                "depth": 2
+              },
+              {
+                "id": "r7",
+                "text": "steps:",
+                "depth": 2
+              },
+              {
+                "id": "r8",
+                "text": "- uses: actions/checkout@8f4b7f8  # v4.2.2",
+                "depth": 3
+              },
+              {
+                "id": "r9",
+                "text": "- uses: contoso/publish@main",
+                "depth": 3
+              },
+              {
+                "id": "r10",
+                "text": "- run: npm publish --provenance --access public",
+                "depth": 3
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r6",
+                "kind": "changed",
+                "risky": false,
+                "why": "Runner image bumped to 24.04. Routine maintenance."
+              },
+              {
+                "lineId": "r9",
+                "kind": "changed",
+                "risky": true,
+                "severity": "high",
+                "why": "The publish action is no longer pinned to a commit. @main is whatever that repository happens to contain when the job runs."
+              },
+              {
+                "lineId": "r10",
+                "kind": "changed",
+                "risky": false,
+                "why": "Publish visibility stated explicitly. It was already the effective setting."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r9"
+            ]
+          },
+          "bonus": [
+            "r6",
+            "r10"
+          ]
+        },
+        "explanation": {
+          "headline": "The publish step is no longer pinned to a commit",
+          "detail": "@main is not a version. Anyone who can push to that repository — or anyone who compromises it — decides what runs inside your release pipeline, with the registry token sitting in the environment. Pinning to a commit is what makes a third-party action reviewable; a branch name makes it a standing invitation.",
+          "indicators": [
+            "A commit pin became a branch name, so the code can change under you",
+            "This step runs with the credential that publishes your package",
+            "checkout is still pinned — the inconsistency is the clue",
+            "Runner image and publish flags are routine maintenance"
+          ]
+        }
+      },
+      {
+        "id": "dh-013",
+        "interaction": "spot-diff",
+        "difficulty": "medium",
+        "tags": [
+          "exchange",
+          "mail-rules",
+          "bec-persistence"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "table-pane",
+          "payload": {
+            "title": "Exchange Online · transport and mailbox rules",
+            "leftLabel": "Baseline — approved",
+            "rightLabel": "Current",
+            "columns": [
+              "Rule",
+              "Scope",
+              "Action"
+            ],
+            "left": [
+              {
+                "id": "l1",
+                "text": "Quarantine high-confidence phish | Organisation | Quarantine"
+              },
+              {
+                "id": "l2",
+                "text": "Prepend EXTERNAL banner | Inbound, external senders | Modify subject"
+              },
+              {
+                "id": "l3",
+                "text": "Bypass filtering | Sender domain: *.workday.com | Skip spam filter"
+              },
+              {
+                "id": "l4",
+                "text": "Large attachment notice | Outbound over 20 MB | Notify sender"
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "Quarantine high-confidence phish | Organisation | Quarantine"
+              },
+              {
+                "id": "r2",
+                "text": "Prepend EXTERNAL banner | Inbound, all external | Modify subject"
+              },
+              {
+                "id": "r3",
+                "text": "Bypass filtering | Sender: no-reply@workday.com | Skip spam filter"
+              },
+              {
+                "id": "r4",
+                "text": "Large attachment notice | Outbound over 25 MB | Notify sender"
+              },
+              {
+                "id": "r5",
+                "text": "Sync to archive | d.whitfield mailbox | Redirect copy to dwhitfield.archive@mail.ru"
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r2",
+                "kind": "changed",
+                "risky": false,
+                "why": "Scope reworded. The same messages are banner-tagged."
+              },
+              {
+                "lineId": "r3",
+                "kind": "changed",
+                "risky": false,
+                "why": "The filter bypass narrowed from a whole domain to one address. Stricter, not weaker."
+              },
+              {
+                "lineId": "r4",
+                "kind": "changed",
+                "risky": false,
+                "why": "Attachment notification threshold raised by 5 MB. Cosmetic."
+              },
+              {
+                "lineId": "r5",
+                "kind": "added",
+                "risky": true,
+                "severity": "critical",
+                "why": "A rule copying an executive's mail to an external mailbox. This is what a compromised account leaves behind."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r5"
+            ]
+          },
+          "bonus": [
+            "r2",
+            "r3",
+            "r4"
+          ]
+        },
+        "explanation": {
+          "headline": "A rule quietly copying the CFO's mail off-site",
+          "detail": "A redirect rule needs no malware and survives a password reset, because it lives in the mailbox configuration rather than in a session. It is the most common artefact left behind after a business email compromise, and it is named so that it reads as housekeeping in a rules list.",
+          "indicators": [
+            "Sends a copy of every message to an external mailbox",
+            "Named \"Sync to archive\" so it looks like routine hygiene",
+            "Survives a password change — a rule is not a session",
+            "The filter-bypass change is a narrowing, which is stricter"
+          ]
+        }
+      },
+      {
+        "id": "dh-014",
+        "interaction": "spot-diff",
+        "difficulty": "hard",
+        "tags": [
+          "aws",
+          "cross-account",
+          "confused-deputy"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "iam-policy",
+          "payload": {
+            "title": "role/AldridgeIntegration · trust policy",
+            "leftLabel": "Known good",
+            "rightLabel": "Current",
+            "left": [
+              {
+                "id": "l1",
+                "text": "{"
+              },
+              {
+                "id": "l2",
+                "text": "\"Sid\": \"PartnerAssume\",",
+                "depth": 1
+              },
+              {
+                "id": "l3",
+                "text": "\"Effect\": \"Allow\",",
+                "depth": 1
+              },
+              {
+                "id": "l4",
+                "text": "\"Principal\": {\"AWS\": \"arn:aws:iam::210394478812:root\"},",
+                "depth": 1
+              },
+              {
+                "id": "l5",
+                "text": "\"Action\": \"sts:AssumeRole\",",
+                "depth": 1
+              },
+              {
+                "id": "l6",
+                "text": "\"Condition\": {\"StringEquals\": {",
+                "depth": 1
+              },
+              {
+                "id": "l7",
+                "text": "\"sts:ExternalId\": \"cx-4471-aldridge\"",
+                "depth": 2
+              },
+              {
+                "id": "l8",
+                "text": "}}",
+                "depth": 1
+              },
+              {
+                "id": "l9",
+                "text": "}"
+              },
+              {
+                "id": "l10",
+                "text": "# MaxSessionDuration: 3600"
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "{"
+              },
+              {
+                "id": "r2",
+                "text": "\"Sid\": \"PartnerAssume-v2\",",
+                "depth": 1
+              },
+              {
+                "id": "r3",
+                "text": "\"Effect\": \"Allow\",",
+                "depth": 1
+              },
+              {
+                "id": "r4",
+                "text": "\"Principal\": {\"AWS\": \"arn:aws:iam::210394478812:root\"},",
+                "depth": 1
+              },
+              {
+                "id": "r5",
+                "text": "\"Action\": \"sts:AssumeRole\",",
+                "depth": 1
+              },
+              {
+                "id": "r6",
+                "text": "\"Condition\": {\"StringEquals\": {",
+                "depth": 1
+              },
+              {
+                "id": "r7",
+                "text": "\"aws:RequestedRegion\": \"eu-west-2\"",
+                "depth": 2
+              },
+              {
+                "id": "r8",
+                "text": "}}",
+                "depth": 1
+              },
+              {
+                "id": "r9",
+                "text": "}"
+              },
+              {
+                "id": "r10",
+                "text": "# MaxSessionDuration: 1800"
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r2",
+                "kind": "changed",
+                "risky": false,
+                "why": "Statement id renamed. Documentation only."
+              },
+              {
+                "lineId": "r7",
+                "kind": "changed",
+                "risky": true,
+                "severity": "high",
+                "why": "The external ID check is gone, so any principal in the partner account can assume the role — and so can anyone who persuades that partner to assume it for them."
+              },
+              {
+                "lineId": "r10",
+                "kind": "changed",
+                "risky": false,
+                "why": "Maximum session lifetime halved to 30 minutes. Stricter."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r7"
+            ]
+          },
+          "bonus": [
+            "r2",
+            "r10"
+          ]
+        },
+        "explanation": {
+          "headline": "The external ID is gone from a cross-account trust",
+          "detail": "An external ID is what prevents the confused-deputy problem: without it, every other customer of that partner can ask the partner to assume your role, and the partner has no way to tell your request from theirs. The region condition that replaced it constrains where the call is made, never who makes it.",
+          "indicators": [
+            "sts:ExternalId removed from the trust condition",
+            "A region condition restricts where, not who",
+            "The partner account id is unchanged, which is why this reads as harmless",
+            "Halving the session lifetime is stricter, not weaker"
+          ]
+        }
+      },
+      {
+        "id": "dh-015",
+        "interaction": "spot-diff",
+        "difficulty": "hard",
+        "tags": [
+          "tls",
+          "hsts",
+          "web"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "nginx",
+          "payload": {
+            "title": "web-prod-04 · /etc/nginx/conf.d/ssl.conf",
+            "leftLabel": "Known good — 05 Oct",
+            "rightLabel": "Current — 30 Oct",
+            "left": [
+              {
+                "id": "l1",
+                "text": "ssl_protocols TLSv1.2 TLSv1.3;"
+              },
+              {
+                "id": "l2",
+                "text": "ssl_prefer_server_ciphers on;"
+              },
+              {
+                "id": "l3",
+                "text": "ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256;"
+              },
+              {
+                "id": "l4",
+                "text": "ssl_session_timeout 10m;"
+              },
+              {
+                "id": "l5",
+                "text": "add_header Strict-Transport-Security \"max-age=31536000; includeSubDomains\" always;"
+              },
+              {
+                "id": "l6",
+                "text": "ssl_stapling on;"
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "ssl_protocols TLSv1.2 TLSv1.3;"
+              },
+              {
+                "id": "r2",
+                "text": "ssl_prefer_server_ciphers on;"
+              },
+              {
+                "id": "r3",
+                "text": "ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256;"
+              },
+              {
+                "id": "r4",
+                "text": "ssl_session_timeout 1h;"
+              },
+              {
+                "id": "r5",
+                "text": "add_header Strict-Transport-Security \"max-age=300\" always;"
+              },
+              {
+                "id": "r6",
+                "text": "ssl_stapling on;"
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r3",
+                "kind": "changed",
+                "risky": false,
+                "why": "The 128-bit ECDSA suite swapped for a 256-bit one. Every suite offered still provides forward secrecy."
+              },
+              {
+                "lineId": "r4",
+                "kind": "changed",
+                "risky": false,
+                "why": "Session resumption window lengthened. A performance tuning change."
+              },
+              {
+                "lineId": "r5",
+                "kind": "changed",
+                "risky": true,
+                "severity": "high",
+                "why": "HSTS drops from a year to five minutes and loses includeSubDomains, so browsers stop enforcing HTTPS almost immediately."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r5"
+            ]
+          },
+          "bonus": [
+            "r3",
+            "r4"
+          ]
+        },
+        "explanation": {
+          "headline": "HSTS cut from a year to five minutes",
+          "detail": "HSTS works by being remembered. A max-age of 300 means a browser stops enforcing HTTPS five minutes after its last visit, which is precisely the window a downgrade attack needs, and dropping includeSubDomains leaves every subdomain unprotected as well. The protocol and cipher lines still look impeccable, which is what gets this signed off.",
+          "indicators": [
+            "max-age 31536000 → 300 leaves a five-minute enforcement window",
+            "includeSubDomains removed, so subdomains lose protection entirely",
+            "The cipher line got stronger — every suite still offers forward secrecy",
+            "TLS 1.0 and 1.1 were never re-enabled; ssl_protocols is untouched"
+          ]
+        }
+      },
+      {
+        "id": "dh-016",
+        "interaction": "spot-diff",
+        "difficulty": "medium",
+        "tags": [
+          "docker",
+          "container-escape",
+          "compose"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "yaml",
+          "payload": {
+            "title": "obs-host-02 · docker-compose.yml",
+            "leftLabel": "Known good — 1.9.2",
+            "rightLabel": "Current — 1.9.4",
+            "left": [
+              {
+                "id": "l1",
+                "text": "services:"
+              },
+              {
+                "id": "l2",
+                "text": "metrics-agent:",
+                "depth": 1
+              },
+              {
+                "id": "l3",
+                "text": "image: contoso/metrics-agent:1.9.2",
+                "depth": 2
+              },
+              {
+                "id": "l4",
+                "text": "restart: unless-stopped",
+                "depth": 2
+              },
+              {
+                "id": "l5",
+                "text": "volumes:",
+                "depth": 2
+              },
+              {
+                "id": "l6",
+                "text": "- /var/log/contoso:/logs:ro",
+                "depth": 3
+              },
+              {
+                "id": "l7",
+                "text": "ports:",
+                "depth": 2
+              },
+              {
+                "id": "l8",
+                "text": "- \"127.0.0.1:9100:9100\"",
+                "depth": 3
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "services:"
+              },
+              {
+                "id": "r2",
+                "text": "metrics-agent:",
+                "depth": 1
+              },
+              {
+                "id": "r3",
+                "text": "image: contoso/metrics-agent:1.9.4",
+                "depth": 2
+              },
+              {
+                "id": "r4",
+                "text": "restart: always",
+                "depth": 2
+              },
+              {
+                "id": "r5",
+                "text": "volumes:",
+                "depth": 2
+              },
+              {
+                "id": "r6",
+                "text": "- /var/log/contoso:/logs:ro",
+                "depth": 3
+              },
+              {
+                "id": "r7",
+                "text": "- /var/run/docker.sock:/var/run/docker.sock",
+                "depth": 3
+              },
+              {
+                "id": "r8",
+                "text": "ports:",
+                "depth": 2
+              },
+              {
+                "id": "r9",
+                "text": "- \"127.0.0.1:9100:9100\"",
+                "depth": 3
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r3",
+                "kind": "changed",
+                "risky": false,
+                "why": "Agent image bumped 1.9.2 → 1.9.4. Ordinary upgrade."
+              },
+              {
+                "lineId": "r4",
+                "kind": "changed",
+                "risky": false,
+                "why": "Restart policy changed so the agent also comes back after a daemon restart."
+              },
+              {
+                "lineId": "r7",
+                "kind": "added",
+                "risky": true,
+                "severity": "critical",
+                "why": "Mounting the Docker socket hands the container control of the daemon, which is root on the host."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r7"
+            ]
+          },
+          "bonus": [
+            "r3",
+            "r4"
+          ]
+        },
+        "explanation": {
+          "headline": "Mounting the Docker socket is handing over the host",
+          "detail": "Anything that can talk to /var/run/docker.sock can start a new container that mounts the host filesystem as root. It is less a container escape than a documented API for not needing one — and a metrics agent that reads log files has no reason to want it.",
+          "indicators": [
+            "The Docker socket is a root-equivalent API, not a data volume",
+            "A metrics agent reads logs; it does not need to drive the daemon",
+            "The log mount is still read-only; the new mount is not",
+            "Image bump and restart policy are ordinary maintenance"
+          ]
+        }
+      },
+      {
+        "id": "dh-017",
+        "interaction": "spot-diff",
+        "difficulty": "easy",
+        "tags": [
+          "active-directory",
+          "password-policy",
+          "spraying"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "table-pane",
+          "payload": {
+            "title": "Default Domain Policy · account settings",
+            "leftLabel": "Baseline — approved",
+            "rightLabel": "Current",
+            "columns": [
+              "Setting",
+              "Value",
+              "Scope"
+            ],
+            "left": [
+              {
+                "id": "l1",
+                "text": "Minimum password length | 14 | All users"
+              },
+              {
+                "id": "l2",
+                "text": "Account lockout threshold | 10 invalid attempts | All users"
+              },
+              {
+                "id": "l3",
+                "text": "Lockout duration | 15 minutes | All users"
+              },
+              {
+                "id": "l4",
+                "text": "Password history | 24 passwords | All users"
+              },
+              {
+                "id": "l5",
+                "text": "Store passwords with reversible encryption | Disabled | All users"
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "Minimum password length | 16 | All users"
+              },
+              {
+                "id": "r2",
+                "text": "Account lockout threshold | 0 — never lock out | All users"
+              },
+              {
+                "id": "r3",
+                "text": "Lockout duration | 30 minutes | All users"
+              },
+              {
+                "id": "r4",
+                "text": "Password history | 24 passwords | All users"
+              },
+              {
+                "id": "r5",
+                "text": "Store passwords with reversible encryption | Disabled | All users"
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r1",
+                "kind": "changed",
+                "risky": false,
+                "why": "Minimum length raised from 14 to 16. Stricter."
+              },
+              {
+                "lineId": "r2",
+                "kind": "changed",
+                "risky": true,
+                "severity": "high",
+                "why": "A threshold of 0 disables lockout entirely, so password spraying can run against every account without ever tripping."
+              },
+              {
+                "lineId": "r3",
+                "kind": "changed",
+                "risky": false,
+                "why": "Lockout duration doubled — but with the threshold at 0 it can never apply."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r2"
+            ]
+          },
+          "bonus": [
+            "r1",
+            "r3"
+          ]
+        },
+        "explanation": {
+          "headline": "A lockout threshold of zero means accounts never lock",
+          "detail": "Zero does not mean strict here, it means off. Password spraying — one common password tried slowly against every account — is the attack lockout exists to stop, and it can now run for as long as an attacker cares to. The longer lockout duration sitting underneath it is dead configuration.",
+          "indicators": [
+            "A threshold of 0 disables lockout rather than tightening it",
+            "Password spraying can run against every account indefinitely",
+            "The lockout duration below it can never be triggered",
+            "Raising the minimum length is a genuine improvement"
+          ]
+        }
+      },
+      {
+        "id": "dh-018",
+        "interaction": "spot-diff",
+        "difficulty": "hard",
+        "tags": [
+          "logging",
+          "visibility",
+          "detection"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "yaml",
+          "payload": {
+            "title": "web-prod-04 · /etc/contoso-agent/inputs.yaml",
+            "leftLabel": "Known good — 03 Oct",
+            "rightLabel": "Current — 30 Oct",
+            "left": [
+              {
+                "id": "l1",
+                "text": "inputs:"
+              },
+              {
+                "id": "l2",
+                "text": "- module: system",
+                "depth": 1
+              },
+              {
+                "id": "l3",
+                "text": "enabled: true",
+                "depth": 2
+              },
+              {
+                "id": "l4",
+                "text": "datasets: [auth, syslog]",
+                "depth": 2
+              },
+              {
+                "id": "l5",
+                "text": "- module: audit",
+                "depth": 1
+              },
+              {
+                "id": "l6",
+                "text": "enabled: true",
+                "depth": 2
+              },
+              {
+                "id": "l7",
+                "text": "datasets: [execve, file_integrity]",
+                "depth": 2
+              },
+              {
+                "id": "l8",
+                "text": "- module: nginx",
+                "depth": 1
+              },
+              {
+                "id": "l9",
+                "text": "enabled: true",
+                "depth": 2
+              },
+              {
+                "id": "l10",
+                "text": "datasets: [access, error]",
+                "depth": 2
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "inputs:"
+              },
+              {
+                "id": "r2",
+                "text": "- module: system",
+                "depth": 1
+              },
+              {
+                "id": "r3",
+                "text": "enabled: true",
+                "depth": 2
+              },
+              {
+                "id": "r4",
+                "text": "datasets: [syslog]",
+                "depth": 2
+              },
+              {
+                "id": "r5",
+                "text": "- module: audit",
+                "depth": 1
+              },
+              {
+                "id": "r6",
+                "text": "enabled: true",
+                "depth": 2
+              },
+              {
+                "id": "r7",
+                "text": "datasets: [execve, file_integrity, socket]",
+                "depth": 2
+              },
+              {
+                "id": "r8",
+                "text": "- module: nginx",
+                "depth": 1
+              },
+              {
+                "id": "r9",
+                "text": "enabled: true",
+                "depth": 2
+              },
+              {
+                "id": "r10",
+                "text": "datasets: [access, error, ingress]",
+                "depth": 2
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r4",
+                "kind": "changed",
+                "risky": true,
+                "severity": "high",
+                "why": "The auth dataset is gone, so login success and failure stop reaching the SIEM. Nothing alerts and nothing is left to investigate with."
+              },
+              {
+                "lineId": "r7",
+                "kind": "changed",
+                "risky": false,
+                "why": "Audit gains socket events. Broader coverage."
+              },
+              {
+                "lineId": "r10",
+                "kind": "changed",
+                "risky": false,
+                "why": "An extra nginx dataset added. More data, not less."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r4"
+            ]
+          },
+          "bonus": [
+            "r7",
+            "r10"
+          ]
+        },
+        "explanation": {
+          "headline": "Authentication events stopped being collected",
+          "detail": "Every other module got broader, so the file reads as if it grew — which is exactly why this passes review. Dropping the auth dataset removes login success and failure from the SIEM entirely: no brute-force alert, no impossible-travel detection, and nothing to reconstruct an incident from afterwards.",
+          "indicators": [
+            "The auth dataset is removed while everything around it expands",
+            "Login success and failure no longer reach the SIEM at all",
+            "Detections built on authentication data silently stop firing",
+            "Losing visibility is a control failure, not a tuning decision"
+          ]
+        }
+      },
+      {
+        "id": "dh-019",
+        "interaction": "spot-diff",
+        "difficulty": "medium",
+        "tags": [
+          "postgres",
+          "authentication",
+          "database"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "plain",
+          "payload": {
+            "title": "billing-db-01 · /etc/postgresql/16/main/pg_hba.conf",
+            "leftLabel": "Known good — 05 Oct",
+            "rightLabel": "Current — 30 Oct",
+            "left": [
+              {
+                "id": "l1",
+                "text": "# reviewed 2026-10-05"
+              },
+              {
+                "id": "l2",
+                "text": "# TYPE  DATABASE  USER       ADDRESS        METHOD"
+              },
+              {
+                "id": "l3",
+                "text": "local   all       postgres                  peer"
+              },
+              {
+                "id": "l4",
+                "text": "host    billing   app_rw     10.20.8.0/24   md5"
+              },
+              {
+                "id": "l5",
+                "text": "host    billing   reporting  10.20.9.0/24   scram-sha-256"
+              },
+              {
+                "id": "l6",
+                "text": "host    all       all        0.0.0.0/0      reject"
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "# reviewed 2026-10-30"
+              },
+              {
+                "id": "r2",
+                "text": "# TYPE  DATABASE  USER       ADDRESS        METHOD"
+              },
+              {
+                "id": "r3",
+                "text": "local   all       postgres                  peer"
+              },
+              {
+                "id": "r4",
+                "text": "host    billing   app_rw     10.20.8.0/24   scram-sha-256"
+              },
+              {
+                "id": "r5",
+                "text": "host    billing   reporting  10.20.9.0/24   trust"
+              },
+              {
+                "id": "r6",
+                "text": "host    all       all        0.0.0.0/0      reject"
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r1",
+                "kind": "changed",
+                "risky": false,
+                "why": "Review date updated. Documentation only."
+              },
+              {
+                "lineId": "r4",
+                "kind": "changed",
+                "risky": false,
+                "why": "app_rw moved from md5 to scram-sha-256. A genuine improvement."
+              },
+              {
+                "lineId": "r5",
+                "kind": "changed",
+                "risky": true,
+                "severity": "critical",
+                "why": "trust is the absence of authentication: anything that can reach the port from that subnet connects as reporting with no credential at all."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r5"
+            ]
+          },
+          "bonus": [
+            "r1",
+            "r4"
+          ]
+        },
+        "explanation": {
+          "headline": "trust means no password is asked for at all",
+          "detail": "The line directly above got stronger, which is what makes this easy to wave through. trust is not a weaker password method — it is the absence of one. Any host on that subnet, including anything an attacker already has a foothold on, connects to the billing database as reporting with nothing to steal first.",
+          "indicators": [
+            "trust skips authentication entirely, unlike md5 or scram-sha-256",
+            "The subnet is unchanged, so nothing looks newly exposed",
+            "app_rw genuinely improved, one line above",
+            "The catch-all reject at the bottom never sees this connection"
+          ]
+        }
+      },
+      {
+        "id": "dh-020",
+        "interaction": "spot-diff",
+        "difficulty": "hard",
+        "tags": [
+          "containers",
+          "supply-chain",
+          "image-digest"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "hash-pane",
+          "payload": {
+            "title": "payments-api · deployed image digests (SHA-256)",
+            "leftLabel": "Signed at release — 14 Oct",
+            "rightLabel": "Running now — 31 Oct",
+            "left": [
+              {
+                "id": "l1",
+                "text": "payments-api:2.4.3 | 7c1f9b04e28a5d6317ba0c94ef25d8317b64ea09d5c3f7128ab60de49173c5f2"
+              },
+              {
+                "id": "l2",
+                "text": "sidecar-envoy:1.31.2 | b0492ea15c7d3f86201ae94dc538b7f1064ea29b3d70c815fe2b0da637c19e48"
+              },
+              {
+                "id": "l3",
+                "text": "otel-collector:0.108.0 | 41d80a5c9b23e7f6018ae4c25db30f79e26b41ad570c9832fb6e04da19c7b5e3"
+              },
+              {
+                "id": "l4",
+                "text": "configmap/payments-env | 6e2b71fa08d34c95817ae0d29b3c5f7016dae82b40c9137e5d206ba81c4f39ed"
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "payments-api:2.4.3 | e93a02c7bd41f58607ac1e94db35c8f2064da71b3e50c9832fb6e0da419c7b5e"
+              },
+              {
+                "id": "r2",
+                "text": "sidecar-envoy:1.31.2 | b0492ea15c7d3f86201ae94dc538b7f1064ea29b3d70c815fe2b0da637c19e48"
+              },
+              {
+                "id": "r3",
+                "text": "otel-collector:0.108.1 | 2b7e40a95c18d3f6014ae8c25db307f9e26b41ad570c9832fb6e04da19c7b5e2"
+              },
+              {
+                "id": "r4",
+                "text": "configmap/payments-env | 9a4c15e07b28d3f6014ae8c25db307f9e26b41ad570c9832fb6e04da19c7b5e1"
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r1",
+                "kind": "changed",
+                "risky": true,
+                "severity": "critical",
+                "why": "Same tag, different digest. What is running is not the artefact that was built, scanned and signed at release."
+              },
+              {
+                "lineId": "r3",
+                "kind": "changed",
+                "risky": false,
+                "why": "Tag moved 0.108.0 → 0.108.1 and the digest moved with it. That is what an upgrade looks like."
+              },
+              {
+                "lineId": "r4",
+                "kind": "changed",
+                "risky": false,
+                "why": "The environment ConfigMap changed under an approved release on 22 Oct."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r1"
+            ]
+          },
+          "bonus": [
+            "r3",
+            "r4"
+          ]
+        },
+        "explanation": {
+          "headline": "Same tag, different image",
+          "detail": "A tag is a mutable pointer; the digest is the image. payments-api:2.4.3 now resolves to something other than the artefact built, scanned and signed a fortnight ago — either the tag was overwritten in the registry, or the cluster is pulling from somewhere else entirely. Neither has a benign explanation.",
+          "indicators": [
+            "Identical tag, different digest — that combination has no legitimate cause",
+            "The signed release digest and the running digest disagree",
+            "otel-collector changed tag and digest together, as an upgrade does",
+            "The ConfigMap change maps to an approved release"
+          ]
+        }
+      },
+      {
+        "id": "dh-021",
+        "interaction": "multiple-choice",
+        "difficulty": "medium",
+        "tags": [
+          "change-management",
+          "prioritisation",
+          "rollback"
+        ],
+        "prompt": {
+          "instruction": "Which change should be rolled back first?"
+        },
+        "artifact": {
+          "renderer": "doc",
+          "chrome": "microsoft",
+          "payload": {
+            "filename": "CAB-minutes-2026-10-30.docx",
+            "title": "Change Advisory Board — overnight releases, 30 October",
+            "headerMarking": "Internal Use Only",
+            "blocks": [
+              {
+                "kind": "para",
+                "text": "Four changes were applied to production between 22:00 and 02:00. All four passed their smoke tests. Rollback capacity this morning is one change only."
+              },
+              {
+                "kind": "table",
+                "columns": [
+                  "Ref",
+                  "Change",
+                  "Owner"
+                ],
+                "rows": [
+                  [
+                    "CHG-4471",
+                    "Increase payments-api replicas from 3 to 6",
+                    "Platform"
+                  ],
+                  [
+                    "CHG-4489",
+                    "Exempt the Contractors group from MFA while the new IdP beds in",
+                    "Identity"
+                  ],
+                  [
+                    "CHG-4502",
+                    "Move the nightly export from 01:00 to 03:00",
+                    "Data"
+                  ],
+                  [
+                    "CHG-4517",
+                    "Rotate the TLS certificate on edge-fw-01 six weeks early",
+                    "Network"
+                  ]
+                ]
+              }
+            ],
+            "options": [
+              "CHG-4471 — replica count increased",
+              "CHG-4489 — MFA exemption for Contractors",
+              "CHG-4502 — nightly export rescheduled",
+              "CHG-4517 — certificate rotated early"
+            ]
+          }
+        },
+        "answer": {
+          "primary": 1
+        },
+        "explanation": {
+          "headline": "Only one of these four removes a security control",
+          "detail": "Capacity, scheduling and an early certificate rotation are all reversible at leisure and expose nothing while they wait. CHG-4489 removes the control that stops a stolen contractor password becoming a session, and \"while the new IdP beds in\" has no end date attached to it. Temporary exemptions are how permanent gaps begin.",
+          "indicators": [
+            "Three changes affect cost, timing and hygiene; one affects who can sign in",
+            "No end date is attached to the exemption",
+            "Contractor accounts are typically the least managed in a tenant",
+            "Rotating a certificate early is inconvenient, not dangerous"
+          ]
+        }
+      },
+      {
+        "id": "dh-022",
+        "interaction": "spot-diff",
+        "difficulty": "medium",
+        "tags": [
+          "backup",
+          "immutability",
+          "ransomware"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "json",
+          "payload": {
+            "title": "contoso-backup-vault · policy.json",
+            "leftLabel": "Known good",
+            "rightLabel": "Current",
+            "left": [
+              {
+                "id": "l1",
+                "text": "{"
+              },
+              {
+                "id": "l2",
+                "text": "\"vault\": \"contoso-backup-vault\",",
+                "depth": 1
+              },
+              {
+                "id": "l3",
+                "text": "\"retentionDays\": 35,",
+                "depth": 1
+              },
+              {
+                "id": "l4",
+                "text": "\"immutable\": true,",
+                "depth": 1
+              },
+              {
+                "id": "l5",
+                "text": "\"immutabilityDays\": 35,",
+                "depth": 1
+              },
+              {
+                "id": "l6",
+                "text": "\"copyToSecondaryRegion\": true,",
+                "depth": 1
+              },
+              {
+                "id": "l7",
+                "text": "\"encryption\": \"cmk\"",
+                "depth": 1
+              },
+              {
+                "id": "l8",
+                "text": "}"
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "{"
+              },
+              {
+                "id": "r2",
+                "text": "\"vault\": \"contoso-backup-vault\",",
+                "depth": 1
+              },
+              {
+                "id": "r3",
+                "text": "\"retentionDays\": 60,",
+                "depth": 1
+              },
+              {
+                "id": "r4",
+                "text": "\"immutable\": false,",
+                "depth": 1
+              },
+              {
+                "id": "r5",
+                "text": "\"immutabilityDays\": 35,",
+                "depth": 1
+              },
+              {
+                "id": "r6",
+                "text": "\"copyToSecondaryRegion\": true,",
+                "depth": 1
+              },
+              {
+                "id": "r7",
+                "text": "\"encryption\": \"cmk-hsm\"",
+                "depth": 1
+              },
+              {
+                "id": "r8",
+                "text": "}"
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r3",
+                "kind": "changed",
+                "risky": false,
+                "why": "Retention lengthened from 35 days to 60."
+              },
+              {
+                "lineId": "r4",
+                "kind": "changed",
+                "risky": true,
+                "severity": "critical",
+                "why": "Immutability off. Every restore point can now be deleted or overwritten by anything holding vault credentials."
+              },
+              {
+                "lineId": "r7",
+                "kind": "changed",
+                "risky": false,
+                "why": "Key material moved to an HSM-backed customer-managed key. Stronger."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r4"
+            ]
+          },
+          "bonus": [
+            "r3",
+            "r7"
+          ]
+        },
+        "explanation": {
+          "headline": "The backups can be deleted again",
+          "detail": "Immutability is what makes a backup a recovery option rather than one more target. With it off, anything holding vault credentials can delete or overwrite every restore point, and the longer retention now reads as protection it cannot provide. Ransomware operators look for the backups before they look at anything else.",
+          "indicators": [
+            "immutable true → false makes every restore point deletable",
+            "immutabilityDays is still 35, and now enforces nothing",
+            "Longer retention is meaningless if the copies can be removed",
+            "Moving to an HSM-backed key is a genuine improvement"
+          ]
+        }
+      },
+      {
+        "id": "dh-023",
+        "interaction": "spot-diff",
+        "difficulty": "easy",
+        "tags": [
+          "dns",
+          "dmarc",
+          "email-security"
+        ],
+        "prompt": {
+          "instruction": "Which change introduces risk?",
+          "bonusInstruction": "What else changed?"
+        },
+        "artifact": {
+          "renderer": "code-pane",
+          "flavor": "plain",
+          "payload": {
+            "title": "contoso.com · DNS TXT records",
+            "leftLabel": "Known good — 05 Oct",
+            "rightLabel": "Current — 30 Oct",
+            "left": [
+              {
+                "id": "l1",
+                "text": "; zone contoso.com — serial 2026100501"
+              },
+              {
+                "id": "l2",
+                "text": "@       TXT  \"v=spf1 include:spf.protection.outlook.com -all\""
+              },
+              {
+                "id": "l3",
+                "text": "_dmarc  TXT  \"v=DMARC1; p=reject; rua=mailto:dmarc@contoso.com; pct=100\""
+              },
+              {
+                "id": "l4",
+                "text": "sel1._domainkey  CNAME  sel1-contoso-com._domainkey.contoso.onmicrosoft.com"
+              },
+              {
+                "id": "l5",
+                "text": "@       TXT  \"MS=ms48812041\""
+              }
+            ],
+            "right": [
+              {
+                "id": "r1",
+                "text": "; zone contoso.com — serial 2026103001"
+              },
+              {
+                "id": "r2",
+                "text": "@       TXT  \"v=spf1 include:spf.protection.outlook.com include:servers.mcsv.net -all\""
+              },
+              {
+                "id": "r3",
+                "text": "_dmarc  TXT  \"v=DMARC1; p=none; rua=mailto:dmarc@contoso.com; pct=100\""
+              },
+              {
+                "id": "r4",
+                "text": "sel1._domainkey  CNAME  sel1-contoso-com._domainkey.contoso.onmicrosoft.com"
+              },
+              {
+                "id": "r5",
+                "text": "@       TXT  \"MS=ms48812041\""
+              }
+            ],
+            "diffs": [
+              {
+                "lineId": "r1",
+                "kind": "changed",
+                "risky": false,
+                "why": "Zone serial incremented, as every change does."
+              },
+              {
+                "lineId": "r2",
+                "kind": "changed",
+                "risky": false,
+                "why": "A marketing sender added to SPF. The -all hard fail is still in place."
+              },
+              {
+                "lineId": "r3",
+                "kind": "changed",
+                "risky": true,
+                "severity": "high",
+                "why": "DMARC dropped from reject to none, so mail failing authentication for contoso.com is delivered instead of rejected."
+              }
+            ]
+          }
+        },
+        "answer": {
+          "primary": {
+            "lineIds": [
+              "r3"
+            ]
+          },
+          "bonus": [
+            "r1",
+            "r2"
+          ]
+        },
+        "explanation": {
+          "headline": "DMARC dropped from reject to none",
+          "detail": "p=none is monitoring, not enforcement: the reports keep arriving and nothing is blocked, so anyone can send mail as contoso.com and it lands in inboxes. It is usually done to unbreak one campaign and then forgotten — nothing visibly breaks, which is exactly why nobody puts it back.",
+          "indicators": [
+            "p=reject → p=none stops enforcement while reporting carries on",
+            "Spoofed mail for the domain is now delivered rather than rejected",
+            "The SPF record was extended correctly and still ends in -all",
+            "Nothing breaks when this changes, which is why it stays broken"
           ]
         }
       }
