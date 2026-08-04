@@ -11,7 +11,7 @@
   "game": {
     "id": "gone-phishing",
     "title": "Gone Phishing",
-    "tagline": "Real inbox. Fake senders. 15 seconds.",
+    "tagline": "Test your phishing detection skills.",
     "howToPlay": [
       "Read the message",
       "Call it: legitimate or suspicious",

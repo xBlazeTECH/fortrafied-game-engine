@@ -11,7 +11,7 @@
   "game": {
     "id": "sensitive-situation",
     "title": "Sensitive Situation",
-    "tagline": "Open the file. Call the classification.",
+    "tagline": "How fast can you identify the sensitivity of the file?",
     "howToPlay": [
       "Read the document — check Properties for labels and headers",
       "Pick the classification it should carry",

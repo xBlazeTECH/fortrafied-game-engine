@@ -11,7 +11,7 @@
   "game": {
     "id": "drift-happens",
     "title": "Drift Happens",
-    "tagline": "Several changes. One gets you owned.",
+    "tagline": "Can you spot the change that introduces risk?",
     "howToPlay": [
       "Compare the known-good baseline against what’s running now",
       "Tap the line that introduces risk — most changes are harmless",
