@@ -3,7 +3,7 @@
   "pack": {
     "id": "drift-happens",
     "name": "Drift Happens",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "author": "Fortrafied",
     "updated": "2026-07-31",
     "description": "Two configs. Several changes. One of them will get you owned."
@@ -18,7 +18,7 @@
       "Then tap every other line that changed, for extra credit"
     ],
     "icon": "🔍",
-    "accent": "#ffb74d",
+    "accent": "#5fd0d0",
     "rules": {
       "mode": "fixed-rounds",
       "roundCount": 5,

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Welcome to Fortra</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #17191c;
+    color: #e6e6e6;
+  }
+
+  /* ---------- Top Header Bar ---------- */
+  .topbar {
+    background: #1e4a4a;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; font-size: 18px; }
+  .logo { color: #5fd0d0; font-weight: bold; letter-spacing: 1px; font-size: 20px; }
+  .divider { width: 1px; height: 22px; background: #4a7373; }
+  .topbar-right { display: flex; align-items: center; gap: 18px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: #6a5acd;
+    display: flex; align-items: center; justify-content: center; }
+
+  /* ---------- Hero section ---------- */
+  .hero {
+    position: relative;
+    background: #14171a;
+    padding: 60px 40px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero-eyebrow { color: #b5b9c0; font-size: 15px; margin-bottom: 6px; }
+  .hero-title { font-size: 34px; font-weight: 400; margin: 0 0 20px; }
+  .hero-copy { max-width: 720px; margin: 0 auto 28px; color: #b5b9c0; line-height: 1.6; font-size: 15px; }
+  .hero-actions { display: flex; justify-content: center; gap: 14px; position: relative; z-index: 2; }
+  .btn-solid {
+    background: #6fe0c0; color: #0d1f1c; border: none; border-radius: 3px;
+    padding: 12px 20px; font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+  }
+  .btn-outline-green {
+    background: transparent; color: #6fe0c0; border: 1px solid #6fe0c0; border-radius: 3px;
+    padding: 12px 20px; font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+  }
+
+  /* decorative triangle graphics, positioned absolute at left/right of hero */
+  .triangles { position: absolute; top: 0; bottom: 0; width: 220px; opacity: 0.9; }
+  .triangles.left { left: 0; }
+  .triangles.right { right: 0; }
+
+  /* ---------- Three-column feature strip ---------- */
+  .feature-strip {
+    background: #1c1e22;
+    border-top: 1px solid #2a2d31;
+    border-bottom: 1px solid #2a2d31;
+    display: flex;
+    padding: 40px 20px;
+  }
+  .feature { flex: 1; text-align: center; padding: 0 20px; }
+  .feature-icon {
+    width: 56px; height: 56px; border-radius: 50%; background: #2a4a44;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+    color: #6fe0c0; font-size: 22px;
+  }
+  .feature h3 { font-size: 18px; font-weight: 600; margin: 0 0 10px; }
+  .feature p { color: #b5b9c0; font-size: 14px; line-height: 1.5; margin: 0; }
+
+  /* ---------- Solutions stats section ---------- */
+  .solutions { padding: 50px 40px; text-align: center; }
+  .solutions h2 { font-size: 26px; font-weight: 400; margin-bottom: 10px; }
+  .solutions-sub { color: #b5b9c0; max-width: 650px; margin: 0 auto 40px; font-size: 14px; line-height: 1.5; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; text-align: left; }
+  .stat-number { font-size: 30px; color: #6fe0c0; font-weight: 700; margin-bottom: 10px; }
+  .stat-desc { color: #b5b9c0; font-size: 13.5px; line-height: 1.5; margin-bottom: 18px; }
+  .stat-category { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+  .stat-links a { display: block; color: #6fe0c0; font-size: 14px; text-decoration: underline;
+    margin-bottom: 8px; }
+
+  /* ---------- CTA + footer ---------- */
+  .cta { text-align: center; padding: 50px 20px 40px; border-top: 1px solid #2a2d31; }
+  .cta h2 { font-size: 22px; font-weight: 400; margin-bottom: 20px; }
+
+  .footer { text-align: center; padding: 20px; color: #7a7f88; font-size: 12.5px;
+    border-top: 1px solid #2a2d31; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <span>&#9638;&#9638;&#9638;</span>
+    <span class="logo">FORTRA</span>
+    <div class="divider"></div>
+    <span>Welcome to Fortra</span>
+  </div>
+  <div class="topbar-right">
+    <span>&#128193; Trust Systems &rsaquo; TrustVaults &nbsp;&#9662;</span>
+    <span>&#128276;</span>
+    <div class="avatar">L</div>
+  </div>
+</div>
+
+<!-- Hero -->
+<div class="hero">
+  <!-- decorative triangle graphic clusters would go here as background SVG/images, left and right -->
+  <div class="hero-eyebrow">Fortra</div>
+  <div class="hero-title">Simplified defenses, Strengthened security</div>
+  <div class="hero-copy">
+    Short paragraph describing the platform's value proposition goes here.
+  </div>
+  <div class="hero-actions">
+    <button class="btn-solid">CONTACT FOR ACCESS &#8599;</button>
+    <button class="btn-outline-green">LEARN MORE &#8599;</button>
+  </div>
+</div>
+
+<!-- Three-column feature strip -->
+<div class="feature-strip">
+  <div class="feature">
+    <div class="feature-icon">&#9670;</div>
+    <h3>Integrated solutions</h3>
+    <p>Short supporting description of this feature.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">&#9776;</div>
+    <h3>Unified Data</h3>
+    <p>Short supporting description of this feature.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">&#9638;</div>
+    <h3>Simplified Experience</h3>
+    <p>Short supporting description of this feature.</p>
+  </div>
+</div>
+
+<!-- Solutions stats -->
+<div class="solutions">
+  <h2>Fortra Solutions</h2>
+  <div class="solutions-sub">
+    Short intro sentence describing the stats snapshot below.
+  </div>
+
+  <div class="stats-grid">
+    <div>
+      <div class="stat-number">3.65B+</div>
+      <div class="stat-desc">Short description of what this number represents.</div>
+      <div class="stat-category">Advance Email Protection</div>
+      <div class="stat-links">
+        <a href="#">Cloud Email Protection &#8599;</a>
+        <a href="#">Agari DMARC &#8599;</a>
+        <a href="#">Clearswift Nimbus &#8599;</a>
+        <a href="#">Phishlabs SEA &#8599;</a>
+      </div>
+    </div>
+    <div>
+      <div class="stat-number">3.5B+</div>
+      <div class="stat-desc">Short description of what this number represents.</div>
+      <div class="stat-category">Data Protection</div>
+      <div class="stat-links">
+        <a href="#">Digital Guardian &#8599;</a>
+      </div>
+    </div>
+    <div>
+      <div class="stat-number">65M+</div>
+      <div class="stat-desc">Short description of what this number represents.</div>
+      <div class="stat-category">Vulnerability management</div>
+      <div class="stat-links">
+        <a href="#">Digital Defense Frontline &#8599;</a>
+      </div>
+    </div>
+    <div>
+      <div class="stat-number">99%</div>
+      <div class="stat-desc">Short description of what this number represents.</div>
+      <div class="stat-category">XDR</div>
+      <div class="stat-links">
+        <a href="#">Alert Logic &#8599;</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta">
+  <h2>Ready to get started?</h2>
+  <button class="btn-solid">CONTACT US &#8599;</button>
+</div>
+
+<div class="footer">
+  &copy; Company name and its group of companies. Trademark/legal notice text goes here.
+</div>
+
+</body>
+</html>
+
+Notes on the layout: this is a marketing-style landing/dashboard-home page rather than a data table page like the previous two. It follows the same dark theme and top bar as the other pages, but the body is a full-width single column (no sidebar) with five stacked sections: a centered hero with two CTA buttons and decorative triangle graphics on either side, a three-column icon feature strip, a four-column stats section (big number, short description, category label, and a list of underlined solution links per column), a centered closing call-to-action, and a small muted footer line. The teal/mint accent color (
+#6fe0c0) is used consistently for stat numbers, icons, and buttons, which matches the branding on the other pages you had me recreate.
+
+I left the body copy as generic placeholders rather than reproducing the marketing paragraphs verbatim, since that text is Fortra's copyrighted marketing content — the goal here is just the layout/style scaffolding for you to drop your own content into.

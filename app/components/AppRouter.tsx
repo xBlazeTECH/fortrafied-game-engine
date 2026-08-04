@@ -10,6 +10,7 @@ import HubScreen from './HubScreen';
 import KioskControls from './KioskControls';
 import ModifiedBanner from './ModifiedBanner';
 import LeaderboardScreen from './LeaderboardScreen';
+import TopBar from './TopBar';
 import { PackProvider, usePacks } from './PackProvider';
 
 export default function AppRouter() {
@@ -40,6 +41,7 @@ function Routes() {
       if (!game) {
         return (
           <div className="app-root">
+            <TopBar context="Fortrafied Game Engine" />
             <div className="screen screen-center">
               <p className="subtitle">{loading ? 'Loading…' : 'That game isn’t available.'}</p>
             </div>
@@ -51,6 +53,7 @@ function Routes() {
     case 'leaderboard':
       return (
         <div className="app-root">
+          <TopBar context="Leaderboard" />
           <LeaderboardScreen />
         </div>
       );
@@ -58,6 +61,7 @@ function Routes() {
     case 'admin':
       return (
         <div className="app-root">
+          <TopBar context="Administration" />
           <AdminScreen tab={route.tab} />
         </div>
       );
@@ -65,6 +69,7 @@ function Routes() {
     case 'gallery':
       return (
         <div className="app-root">
+          <TopBar context="Artifact Gallery" />
           <GalleryScreen />
         </div>
       );
@@ -76,6 +81,7 @@ function Routes() {
     default:
       return (
         <div className="app-root">
+          <TopBar context="Fortrafied Game Engine" />
           <HubScreen />
         </div>
       );

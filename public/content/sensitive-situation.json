@@ -3,7 +3,7 @@
   "pack": {
     "id": "sensitive-situation",
     "name": "Sensitive Situation",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "author": "Fortrafied",
     "updated": "2026-07-31",
     "description": "Classify the file before the clock classifies you."
@@ -18,7 +18,7 @@
       "Under-classifying scores zero; over-classifying earns partial credit"
     ],
     "icon": "🗂️",
-    "accent": "#ba68c8",
+    "accent": "#e08a3c",
     "rules": {
       "mode": "fixed-rounds",
       "roundCount": 5,

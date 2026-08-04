@@ -21,7 +21,14 @@ interface Props {
 }
 
 /**
- * End of run: the score, what they missed, and the board.
+ * End of run, built as the product's message-detail page (DESIGNSPEC §5.2,
+ * §6): a filled trust banner carrying the verdict and the score, then the
+ * analysis card, then the recap.
+ *
+ * The joke is deliberate and it is the whole point of the theme. Cloud Email
+ * Protection scores a *message* and shows a trust banner; this scores the
+ * *analyst* and shows the same banner. A practitioner reads the layout before
+ * they read a word of it.
  *
  * The email field is opt-in, never pre-filled, and never required — a player
  * can submit a score, or skip entirely, without touching it (SPEC §3.1).
@@ -37,6 +44,7 @@ export default function SummaryScreen({ game, state, packVersion }: Props) {
   const bonusTotal = bonusPointsTotal(state);
   const correctCount = state.results.filter((r) => r.correct).length;
 
+  const tier = trustTier(acc, state.results.length);
   const canSave = isValidInitials(initials);
   const emailOk = !wantsEmail || email.trim() === '' || isPlausibleEmail(email);
 
@@ -70,11 +78,18 @@ export default function SummaryScreen({ game, state, packVersion }: Props) {
 
   return (
     <div className="screen summary">
-      <header className="summary-head">
-        <p className="summary-eyebrow">{game.title}</p>
-        <div className="summary-score">{state.score.toLocaleString()}</div>
-        <p className="summary-score-label">points</p>
-      </header>
+      <div className={`trust-banner is-${tier.key}`} role="status">
+        <div className="trust-status">
+          <span className="trust-shield" aria-hidden="true">
+            🛡
+          </span>
+          {tier.label}
+        </div>
+        <div className="trust-score">
+          <div className="trust-score-label">Session score</div>
+          <div className="trust-score-value">{state.score.toLocaleString()}</div>
+        </div>
+      </div>
 
       <div className="summary-stats">
         <Stat label="Correct" value={`${correctCount}/${state.results.length}`} />
@@ -160,6 +175,19 @@ export default function SummaryScreen({ game, state, packVersion }: Props) {
       </div>
     </div>
   );
+}
+
+/**
+ * The product bands a Trust Score into untrusted / suspicious / trusted and
+ * colours the banner from it. Accuracy is this game's equivalent, so the same
+ * three bands apply — and the labels stay in the product's voice while making
+ * clear it is the analyst being graded, not a message.
+ */
+function trustTier(accuracy: number, rounds: number): { key: string; label: string } {
+  if (rounds === 0) return { key: 'timeout', label: 'No rounds played' };
+  if (accuracy >= 0.8) return { key: 'trusted', label: 'Trusted analyst' };
+  if (accuracy >= 0.5) return { key: 'suspicious', label: 'Needs review' };
+  return { key: 'untrusted', label: 'Untrusted' };
 }
 
 function Stat({ label, value }: { label: string; value: string }) {

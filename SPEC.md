@@ -102,26 +102,50 @@ If unsure whether a Next.js feature survives static export, verify with `npm run
 
 ### 4.2 Design tokens
 
-Carried from `fortrafied.github.io/app/globals.css`:
+**Superseded — the authority is now [DESIGNSPEC.md](DESIGNSPEC.md).**
+
+This section originally carried the palette from `fortrafied.github.io`: a navy
+page (`#0a0e17`), a cyan accent (`#4fc3f7`), and 12–18px radii. That was the
+marketing site's theme, not the product's.
+
+The theme is now derived from three **Fortra product** pages captured in
+[templates/](templates/) — the Cloud Email Protection message detail, the
+Suspicious Email Analysis incident detail, and the platform landing page. Since
+this game exists to stand in for those products when a live demo fails, looking
+like them is the point, not a nicety:
 
 ```
---bg:          #0a0e17
---surface:     #111827  /* card background */
---border:      #1a2035
---text:        #e0e0e0
---text-muted:  #9e9e9e
---accent:      #4fc3f7  /* cyan */
---accent-hi:   #81d4fa
---success:     #4caf50
---danger:      #ef5350
---warning:     #ffb74d
+--bg:          #17191c   /* neutral charcoal, not navy */
+--surface:     #202225
+--border:      #2a2d31
+--brand-teal:  #1e4a4a   /* the topbar, on every reference page */
+--brand-cyan:  #5fd0d0   /* the FORTRA wordmark, and nothing else */
+--accent:      #2fd0a0   /* links, tabs, badges */
+--accent-hi:   #6fe0c0   /* solid buttons, stat numbers */
+--good/warn/bad: #2fae8f / #e2a83a / #c96a5c   /* the Trust Score bands */
+--radius:      4px       /* near-square; the references have no shadows at all */
 ```
 
-Booth-specific additions:
+DESIGNSPEC §2–5 lists every token with the reference line it came from, §6 maps
+each product component onto a game surface, and §7 records the six places the
+references are deliberately **not** followed — the type scale and touch targets
+stay booth-sized, and the trust banner's foreground is computed rather than the
+reference's hardcoded white, which fails AA on two of its three fills.
 
-- **Type scale is one step larger than the main site.** Body 18px, prompts 24–28px, timer 48px, score 64px on the summary.
-- Per-game `accent` color, supplied by the content pack, applied via a CSS custom property on the game root — the engine never hardcodes a game's color.
-- Motion: fast (120–200ms), used only for feedback and score changes. Respect `prefers-reduced-motion`.
+Booth-specific additions that survive unchanged:
+
+- **Type scale is one step larger than both the main site and the product
+  references.** Body 18px, prompts 24–28px, timer 48px, score 64px. The
+  references are a desk app at 13–15px; this is read from ~4 feet.
+- Per-game `accent` color, supplied by the content pack, applied via a CSS
+  custom property on the game root — the engine never hardcodes a game's
+  color. The three shipped accents were re-picked into the Fortra family
+  (DESIGNSPEC §7.5).
+- Motion: fast (120–200ms), used only for feedback and score changes. Respect
+  `prefers-reduced-motion`.
+
+`lib/engine/theme.test.ts` re-measures every contrast claim against the real
+stylesheet, so DESIGNSPEC §8's published ratios cannot go stale.
 
 ---
 

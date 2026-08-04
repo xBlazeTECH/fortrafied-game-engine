@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Incident Details</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #17191c;
+    color: #e6e6e6;
+  }
+
+  /* ---------- Top Header Bar ---------- */
+  .topbar {
+    background: #1e4a4a;           /* dark teal */
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; font-size: 18px; }
+  .logo { color: #5fd0d0; font-weight: bold; letter-spacing: 1px; font-size: 20px; }
+  .divider { width: 1px; height: 22px; background: #4a7373; }
+  .topbar-right { display: flex; align-items: center; gap: 18px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #6a5acd; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ---------- Layout Shell ---------- */
+  .shell { display: flex; min-height: 100vh; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    width: 220px;
+    background: #1c1e22;
+    border-right: 1px solid #2a2d31;
+    padding: 16px 0;
+  }
+  .sidebar-toggle { text-align: right; padding: 0 16px 16px; border-bottom: 1px solid #2a2d31; }
+  .nav-item {
+    padding: 14px 20px;
+    color: #d5d5d5;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .nav-item.active,
+  .nav-item:hover { background: #26292e; }
+
+  /* ---------- Main Content ---------- */
+  .main { flex: 1; padding: 20px 28px; }
+  .breadcrumb { color: #8a8f98; font-size: 13px; margin-bottom: 8px; }
+  .breadcrumb a { color: #8a8f98; text-decoration: none; }
+  .page-title {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 26px; font-weight: 400; margin: 4px 0 20px;
+  }
+  .back-arrow { font-size: 22px; color: #cfcfcf; }
+
+  /* ---------- Card ---------- */
+  .card {
+    background: #202225;
+    border: 1px solid #2a2d31;
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .card-title { font-size: 18px; font-weight: 600; margin-bottom: 18px; }
+
+  /* two-column field grid */
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: 18px;
+    column-gap: 40px;
+  }
+  .field-label {
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 700;
+    color: #9aa0a8;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .field-value { font-size: 14px; color: #f0f0f0; }
+  .field-value a { color: #e08a3c; text-decoration: none; }
+
+  /* ---------- Two-column top layout (Incident Details + Screenshot) ---------- */
+  .top-row { display: flex; gap: 24px; align-items: flex-start; }
+  .top-row .card:first-child { flex: 1.4; }
+  .top-row .card:last-child { flex: 1; }
+
+  .screenshot-frame {
+    border: 1px solid #333;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .screenshot-frame img { width: 100%; display: block; }
+  .thumbnail {
+    width: 100px;
+    border: 2px solid #2fd0a0;   /* teal highlight = selected */
+    border-radius: 4px;
+    padding: 4px;
+    text-align: center;
+    font-size: 11px;
+    color: #cfcfcf;
+  }
+  .thumbnail img { width: 100%; display: block; margin-bottom: 4px; }
+
+  /* ---------- Tabs ---------- */
+  .tabs {
+    display: flex;
+    gap: 32px;
+    border-bottom: 1px solid #33363b;
+    margin: 20px 0 0;
+  }
+  .tab {
+    padding-bottom: 10px;
+    font-size: 14px;
+    color: #b8bcc2;
+    cursor: pointer;
+  }
+  .tab.active {
+    color: #fff;
+    border-bottom: 2px solid #2fd0a0;
+  }
+
+  /* ---------- Table (URLs list) ---------- */
+  .subsection-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #cfd3d8;
+    margin: 18px 0 8px;
+  }
+  .url-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .url-table tr:nth-child(odd) td { background: #26292e; }
+  .url-table td {
+    padding: 10px 14px;
+    color: #d7dae0;
+  }
+
+  /* ---------- Footer nav ---------- */
+  .footer-nav {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    background: #1c1e22;
+    border-top: 1px solid #2a2d31;
+  }
+  .footer-nav div {
+    flex: 1;
+    text-align: center;
+    padding: 14px;
+    color: #8a8f98;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .footer-nav div.disabled { color: #55585d; cursor: default; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <span>&#9638;&#9638;&#9638;</span>
+    <span class="logo">FORTRA</span>
+    <div class="divider"></div>
+    <span>Suspicious Email Analysis</span>
+  </div>
+  <div class="topbar-right">
+    <div class="avatar"></div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-toggle">&#9776;</div>
+    <div class="nav-item">Dashboard</div>
+    <div class="nav-item active">Incidents</div>
+    <div class="nav-item">Indicators</div>
+    <div class="nav-item">Reports</div>
+    <div class="nav-item">Research</div>
+    <div class="nav-item">Manage &#9662;</div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main">
+    <div class="breadcrumb"><a href="#">Incidents</a> &gt; Incident Details</div>
+    <div class="page-title"><span class="back-arrow">&#8592;</span> Incident #INC1785153049321956518</div>
+
+    <div class="top-row">
+      <!-- Incident Details card -->
+      <div class="card">
+        <div class="card-title">Incident Details</div>
+        <div class="field-grid">
+          <div>
+            <div class="field-label">Status</div>
+            <div class="field-value">Closed</div>
+          </div>
+          <div>
+            <div class="field-label">Type</div>
+            <div class="field-value">Suspicious Email Analysis</div>
+          </div>
+
+          <div>
+            <div class="field-label">Classification</div>
+            <div class="field-value">No Threat Detected</div>
+          </div>
+          <div>
+            <div class="field-label">Sub-Classification</div>
+            <div class="field-value">No Threat Detected</div>
+          </div>
+
+          <div>
+            <div class="field-label">Threat Type</div>
+            <div class="field-value">Link</div>
+          </div>
+          <div></div>
+
+          <div>
+            <div class="field-label">Reported</div>
+            <div class="field-value">2026/07/27 07:50 AM</div>
+          </div>
+          <div></div>
+
+          <div>
+            <div class="field-label">Resolved</div>
+            <div class="field-value">2026/07/27 07:50 AM</div>
+          </div>
+          <div>
+            <div class="field-label">Reported By</div>
+            <div class="field-value">Corey Markell &lt;corey.markell@fortra.com&gt;</div>
+          </div>
+
+          <div></div>
+          <div>
+            <div class="field-label">Submission Method</div>
+            <div class="field-value">Attachment</div>
+          </div>
+
+          <div>
+            <div class="field-label">Age</div>
+            <div class="field-value">0 minute</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Screenshot card -->
+      <div class="card">
+        <div class="card-title">Screenshot</div>
+        <div class="screenshot-frame">
+          <img src="preview-full.png" alt="Email screenshot preview">
+        </div>
+        <div class="thumbnail">
+          <img src="preview-thumb.png" alt="Attachment thumbnail">
+          20260727115042081871559_1_6.png
+        </div>
+      </div>
+    </div>
+
+    <!-- Email Details card -->
+    <div class="card">
+      <div class="card-title">Email Details</div>
+      <div class="field-grid">
+        <div>
+          <div class="field-label">Email Subject</div>
+          <div class="field-value">You're Invited: VIP CIO/CISO Event in Chicago!</div>
+        </div>
+        <div>
+          <div class="field-label">Message ID</div>
+          <div class="field-value">&lt;message-id-string&gt; &#128203;</div>
+        </div>
+
+        <div>
+          <div class="field-label">Recipient</div>
+          <div class="field-value">Corey Markell &lt;corey.markell@fortra.com&gt;</div>
+        </div>
+        <div>
+          <div class="field-label">Sender</div>
+          <div class="field-value">Steve Speicher &lt;thomas.speicher@ncsmglobal.com&gt;</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <div class="tab active">URLs</div>
+        <div class="tab">Attachments</div>
+        <div class="tab">Email Addresses</div>
+        <div class="tab">Phone Numbers</div>
+      </div>
+
+      <div class="subsection-label">Non-Malicious</div>
+      <table class="url-table">
+        <tr><td>https://example.com/link-one</td></tr>
+        <tr><td>https://example.com/link-two</td></tr>
+        <tr><td>https://example.com/link-three</td></tr>
+        <tr><td>https://example.com/link-four</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="footer-nav">
+  <div class="disabled">&#8593; Previous</div>
+  <div>&#8595; Next</div>
+</div>
+
+</body>
+</html>

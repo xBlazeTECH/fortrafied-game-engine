@@ -2,39 +2,84 @@
    Fortrafied Game Engine — global stylesheet
    Single stylesheet, no CSS modules, no Tailwind. See SPEC.md §4.2.
 
-   Type scale is one step larger than fortrafied.com: this is read from
-   ~4 feet away on a booth monitor, not from a desk.
+   Theme derived from the Fortra product references in templates/ — see
+   DESIGNSPEC.md for where each value comes from and which six divergences
+   are deliberate. The short version: this game imitates Cloud Email
+   Protection's triage screens, so it should look like them.
+
+   Type scale is one step larger than both fortrafied.com and the product
+   references: this is read from ~4 feet away on a booth monitor, not from a
+   desk (DESIGNSPEC §7.1).
    ========================================================================== */
 
 :root {
-    /* Carried from fortrafied.com */
-    --bg: #0a0e17;
-    --surface: #111827;
-    --surface-2: #161f33;
-    --border: #1a2035;
-    --text: #e0e0e0;
-    --text-muted: #9e9e9e;
-    --accent: #4fc3f7;
-    --accent-hi: #81d4fa;
-    --success: #4caf50;
-    --danger: #ef5350;
-    --warning: #ffb74d;
+    /* --- Surfaces. Six near-identical greys inside a 12-unit lightness
+       range; depth comes from the 1px rules, never from tonal jumps. --- */
+    --bg: #17191c;
+    --bg-deep: #14171a;
+    --surface: #202225;
+    --surface-2: #26292e;
+    --surface-3: #1c1e22;
+    --border: #2a2d31;
+    --border-2: #3a3d42;
+
+    /* --- Brand. The cyan is the wordmark and nothing else, so "FORTRA"
+       never reads as a button (DESIGNSPEC §2). --- */
+    --brand-teal: #1e4a4a;
+    --brand-teal-line: #4a7373;
+    --brand-cyan: #5fd0d0;
+    --accent: #2fd0a0;
+    --accent-hi: #6fe0c0;
+    --accent-deep: #2a4a44;
+    --on-accent: #0d1f1c;
+
+    /* --- Status. Three tiers, matching the product's Trust Score bands. --- */
+    --bad: #c96a5c;
+    --warn: #e2a83a;
+    --good: #2fae8f;
+    --bad-fg: #e2a89e;
+    --good-fg: #6fd7bd;
+    --bad-bg: #2a1f22;
+    --bad-line: #7a3b3b;
+
+    /* Legacy aliases so status colours keep one name across the sheet. */
+    --success: var(--good);
+    --danger: var(--bad);
+    --warning: var(--warn);
+
+    /* --- Text. Hierarchy here is carried by colour, not size. --- */
+    --text: #e6e6e6;
+    --text-hi: #f0f0f0;
+    --text-muted: #b5b9c0;
+    --text-dim: #9aa0a8;
+    --text-faint: #8a8f98;
 
     /* Per-game accent. Overridden at the game root by the content pack;
        --game-fg is chosen by the contrast guard in lib/engine/contrast.ts. */
     --game-accent: var(--accent);
     --game-fg: #000000;
 
-    /* Booth type scale */
+    /* Booth type scale — larger than the references by design. */
     --fs-body: 1.125rem;
     --fs-lg: 1.375rem;
     --fs-prompt: 1.75rem;
     --fs-title: 2.5rem;
     --fs-timer: 3rem;
     --fs-score: 4rem;
+    /* The signature detail: 11px/700 uppercase with 0.5px tracking. */
+    --fs-label: 0.75rem;
 
-    --radius: 12px;
-    --radius-lg: 18px;
+    /* Near-square. The references carry no radius above 4px outside pills,
+       and not one box-shadow in any of the three files. */
+    /* One reading column, shared by every stacked block. Blocks that are
+       intrinsically narrower (a phone mock, a chat thread) stay centred
+       within it rather than picking their own edge. */
+    --col: 900px;
+
+    --radius: 4px;
+    --radius-sm: 3px;
+    --radius-lg: 4px;
+    --radius-pill: 20px;
     --touch: 64px; /* minimum interactive target, SPEC §12 */
 
     --speed: 160ms;
@@ -105,10 +150,24 @@ ul { list-style: none; }
 
 /* ===== Typography ======================================================== */
 
-.title { font-size: var(--fs-title); font-weight: 800; color: #fff; line-height: 1.15; }
+.title { font-size: var(--fs-title); font-weight: 400; color: #fff; line-height: 1.15; }
 .subtitle { font-size: var(--fs-lg); color: var(--text-muted); }
-.prompt { font-size: var(--fs-prompt); font-weight: 700; color: #fff; }
+.prompt { font-size: var(--fs-prompt); font-weight: 600; color: #fff; }
 .muted { color: var(--text-muted); }
+
+/* The one piece of uppercase in the system, and it is never a heading. */
+.label {
+    font-size: var(--fs-label);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+}
+.card-title { font-size: var(--fs-lg); font-weight: 600; color: var(--text-hi); }
+.card-title-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; margin-bottom: 16px;
+}
 .mono { font-family: 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace; }
 
 /* ===== Buttons =========================================================== */
@@ -120,16 +179,17 @@ ul { list-style: none; }
     gap: 10px;
     min-height: var(--touch);
     padding: 0 28px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-sm);
+    background: transparent;
     color: var(--text);
     font-size: var(--fs-lg);
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 0.5px;
     cursor: pointer;
-    transition: background var(--speed), border-color var(--speed), transform var(--speed);
+    transition: background var(--speed), border-color var(--speed), color var(--speed);
 }
-.btn:hover:not(:disabled) { border-color: var(--game-accent); background: var(--surface-2); }
+.btn:hover:not(:disabled) { border-color: var(--game-accent); color: var(--game-accent); background: var(--surface-2); }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled { opacity: 0.45; cursor: default; }
 
@@ -137,19 +197,44 @@ ul { list-style: none; }
     background: var(--game-accent);
     border-color: var(--game-accent);
     color: var(--game-fg);
+    text-transform: uppercase;
 }
-.btn-primary:hover:not(:disabled) { background: var(--game-accent); filter: brightness(1.12); }
+.btn-primary:hover:not(:disabled) {
+    background: var(--game-accent);
+    color: var(--game-fg);
+    filter: brightness(1.1);
+}
+
+/* The outline CTA that sits beside a solid one in the reference hero. */
+.btn-accent-outline {
+    border-color: var(--game-accent);
+    color: var(--game-accent);
+    text-transform: uppercase;
+}
+.btn-accent-outline:hover:not(:disabled) { background: var(--surface-2); }
 
 .btn-lg { min-height: 88px; font-size: 1.5rem; padding: 0 40px; }
-.btn-ghost { background: transparent; }
+.btn-ghost { background: transparent; border-color: var(--border); }
+
+/* Borderless mint action — the reference's .link-btn. */
+.link-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: none; border: none;
+    color: var(--accent);
+    font-size: 1rem; font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    padding: 6px 2px;
+}
+.link-btn:hover { color: var(--accent-hi); }
 
 /* ===== Cards ============================================================= */
 
 .card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 24px;
+    border-radius: var(--radius);
+    padding: 20px 24px;
 }
 
 /* ===== Utility =========================================================== */
@@ -175,16 +260,201 @@ ul { list-style: none; }
 }
 
 /* ==========================================================================
+   FORTRA PRODUCT COMPONENTS
+   Lifted from templates/. See DESIGNSPEC.md §5 for the source of each.
+   ========================================================================== */
+
+/* --- Topbar (DESIGNSPEC §5.1) -------------------------------------------
+   The one element identical across all three references, and the strongest
+   single signal of "same product family". Sizes are up from the reference's
+   12px/20px because this is read across a booth. */
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 24px;
+    background: var(--brand-teal);
+    color: #fff;
+    flex: none;
+}
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: 14px; }
+.topbar-glyph { color: var(--brand-cyan); letter-spacing: 2px; font-size: 1rem; }
+.topbar-logo {
+    color: var(--brand-cyan);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    font-size: 1.25rem;
+}
+.topbar-divider { width: 1px; height: 24px; background: var(--brand-teal-line); }
+/* The product name. In the references this is "Cloud Email Protection"; here
+   it is whichever game is open, which is the joke and the point. */
+.topbar-context { font-size: 1.0625rem; color: #fff; }
+.topbar-meta { font-size: 0.9rem; color: #cfe6e6; }
+
+/* --- Trust banner (DESIGNSPEC §5.2) --------------------------------------
+   The results page's centrepiece: status word left, score right, whole block
+   filled with the verdict colour. The foreground is computed rather than the
+   reference's hardcoded #fff — white on the suspicious orange is 2.12:1 and
+   fails AA (DESIGNSPEC §7.4). */
+.trust-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 20px 24px;
+    border-radius: var(--radius);
+}
+.trust-banner.is-trusted { background: var(--good); color: #000; }
+.trust-banner.is-suspicious { background: var(--warn); color: #000; }
+.trust-banner.is-untrusted { background: var(--bad); color: #000; }
+.trust-banner.is-timeout { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-2); }
+.trust-status { display: flex; align-items: center; gap: 14px; font-size: 1.75rem; font-weight: 400; }
+.trust-shield { font-size: 2rem; line-height: 1; }
+.trust-score { text-align: right; }
+.trust-score-label { font-size: 0.8125rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px; }
+.trust-score-value { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* --- Signal pills (DESIGNSPEC §5.3) --------------------------------------
+   Severity is outline-vs-fill, not hue alone: the solid variant is reserved
+   for the single most damning finding, exactly as the reference uses it for
+   "Brand Display Name Imposter". */
+.pill-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-pill);
+    padding: 6px 14px;
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+}
+.pill.is-pass { border-color: var(--good); color: var(--good-fg); }
+.pill.is-fail { border-color: var(--bad); color: var(--bad-fg); }
+.pill.is-warn { background: var(--bad-line); border-color: var(--bad-line); color: #fff; }
+.pill.is-neutral { border-color: var(--border-2); color: var(--text-muted); }
+
+/* --- Factor rows (DESIGNSPEC §5.4) ---------------------------------------
+   The product's "here is why we scored it that way" component. border-top
+   with :first-child exempt, so a group never ends on a dangling rule. */
+.factor-row {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-top: 1px solid var(--border);
+}
+.factor-row:first-child { border-top: none; }
+.factor-icon { flex: none; width: 26px; text-align: center; font-size: 1.05rem; margin-top: 2px; }
+.factor-icon.is-bad { color: var(--bad); }
+.factor-icon.is-warn { color: var(--warn); }
+.factor-icon.is-good { color: var(--good); }
+.factor-head { flex: none; width: 200px; }
+.factor-title { font-weight: 600; font-size: 1rem; color: var(--text-hi); }
+.factor-status { font-size: 0.9rem; color: var(--text-muted); margin-top: 2px; }
+.factor-desc { flex: 1; font-size: 1rem; color: var(--text-muted); line-height: 1.5; }
+
+@media (max-width: 768px) {
+    .factor-row { flex-wrap: wrap; }
+    .factor-head { width: auto; }
+    .factor-desc { flex-basis: 100%; }
+}
+
+/* --- Field grid (DESIGNSPEC §5.6) ---------------------------------------- */
+.field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    row-gap: 18px;
+    column-gap: 40px;
+}
+.field-label {
+    font-size: var(--fs-label);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+}
+.field-value { font-size: 1rem; color: var(--text-hi); }
+.field-value a, .field-value .is-link { color: var(--accent); text-decoration: none; }
+
+/* --- Tabs (DESIGNSPEC §5.7) ---------------------------------------------- */
+.tabs {
+    display: flex;
+    gap: 32px;
+    border-bottom: 1px solid var(--border);
+}
+.tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-size: 1rem;
+    padding: 0 2px 10px;
+    cursor: pointer;
+}
+.tab.is-on { color: #fff; border-bottom-color: var(--accent); }
+
+/* --- Error banner (DESIGNSPEC §5, conditional component) ------------------ */
+.error-banner {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bad-bg);
+    border: 1px solid var(--bad-line);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    color: #e08a8a;
+}
+.error-icon {
+    flex: none;
+    width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: #c96a6a; color: #fff;
+    font-size: 0.85rem;
+}
+
+/* --- Stat block (DESIGNSPEC §5.9) ---------------------------------------- */
+.stat-number {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--accent-hi);
+    font-variant-numeric: tabular-nums;
+}
+.stat-desc { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
+
+/* ==========================================================================
    HUB
    ========================================================================== */
 
-.hub { gap: 32px; }
-.hub-header { text-align: center; margin-bottom: 8px; }
-.hub-title-accent { color: var(--accent); }
+.hub { gap: 0; padding: 0; max-width: none; }
+
+/* --- Hero (DESIGNSPEC §5, welcome reference) -----------------------------
+   Centred, full-bleed, slightly darker than the page, light-weight title
+   over muted copy. No card, no shadow — the reference has neither. */
+.hub-hero {
+    background: var(--bg-deep);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 40px 48px;
+    text-align: center;
+}
+.hub-eyebrow {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-bottom: 8px;
+}
+.hub-title { margin-bottom: 18px; }
+.hub-copy {
+    max-width: 760px;
+    margin: 0 auto;
+    color: var(--text-muted);
+    line-height: 1.6;
+    font-size: 1.0625rem;
+}
+
+/* --- Feature strip: the game cards --------------------------------------- */
 .hub-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 24px;
+    gap: 0;
+    background: var(--surface-3);
+    border-bottom: 1px solid var(--border);
 }
 
 .game-card {
@@ -192,60 +462,73 @@ ul { list-style: none; }
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
-    padding: 28px;
-    min-height: 260px;
+    padding: 36px 32px;
+    min-height: 280px;
     text-align: left;
-    background: var(--surface);
-    border: 2px solid var(--border);
-    border-radius: var(--radius-lg);
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border);
     color: var(--text);
     cursor: pointer;
     position: relative;
-    overflow: hidden;
-    transition: border-color var(--speed), transform var(--speed), background var(--speed);
+    transition: background var(--speed);
 }
+.game-card:last-child { border-right: none; }
+/* The reference marks the active item with a 2px accent rule, not a lift. */
 .game-card::before {
     content: '';
     position: absolute;
-    inset: 0 0 auto 0;
-    height: 4px;
+    inset: auto 0 0 0;
+    height: 2px;
     background: var(--game-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--speed);
 }
-.game-card:hover { border-color: var(--game-accent); transform: translateY(-3px); background: var(--surface-2); }
-.game-card-icon { font-size: 3rem; line-height: 1; }
-.game-card-title { font-size: 1.75rem; font-weight: 800; color: #fff; }
-.game-card-tagline { color: var(--text-muted); }
+.game-card:hover { background: var(--surface-2); }
+.game-card:hover::before { transform: scaleX(1); }
+.game-card-icon {
+    width: 64px; height: 64px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--accent-deep);
+    font-size: 1.9rem;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+.game-card-title { font-size: 1.5rem; font-weight: 600; color: var(--text-hi); }
+.game-card-tagline { color: var(--text-muted); font-size: 1rem; line-height: 1.5; }
 .game-card-foot {
     margin-top: auto;
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
+    gap: 20px;
+    align-items: flex-end;
     font-size: 0.9rem;
     color: var(--text-muted);
 }
-.game-card-best {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 2px 10px;
+.game-card-best { display: flex; flex-direction: column; gap: 2px; }
+.game-card-best .stat-number { font-size: 1.375rem; color: var(--game-accent); }
+.game-card-cta {
     color: var(--game-accent);
-    font-weight: 600;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
-.game-card-cta { color: var(--game-accent); font-weight: 700; }
 
-.hub-empty { text-align: center; max-width: 620px; margin: 0 auto; }
+.hub-empty { text-align: center; max-width: 620px; margin: 40px auto; }
 .hub-problems { text-align: left; margin-top: 16px; font-size: 0.85rem; color: var(--danger); }
 .hub-problems li { padding: 4px 0; }
 .hub-footer {
     margin-top: auto;
-    padding-top: 32px;
+    padding: 40px 20px 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 8px;
 }
-.hub-privacy { font-size: 0.85rem; }
+.hub-privacy { font-size: 0.85rem; color: var(--text-faint); }
 
 /* ==========================================================================
    BRIEFING
@@ -306,12 +589,11 @@ ul { list-style: none; }
     align-items: center;
     gap: 16px;
     padding: 12px 24px;
-    background: rgba(10, 14, 23, 0.92);
+    background: var(--surface-3);
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 100;
-    backdrop-filter: blur(10px);
 }
 .hud-left { display: flex; align-items: center; gap: 12px; }
 .hud-quit {
@@ -324,6 +606,7 @@ ul { list-style: none; }
     cursor: pointer;
     font-size: 1.1rem;
 }
+.hud-quit { border-radius: var(--radius-sm); }
 .hud-quit:hover { color: var(--text); border-color: var(--danger); }
 .hud-game { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .hud-game-icon { font-size: 1.4rem; }
@@ -332,7 +615,7 @@ ul { list-style: none; }
 .hud-center { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .hud-timer {
     font-size: var(--fs-timer);
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1;
     color: #fff;
     font-variant-numeric: tabular-nums;
@@ -343,7 +626,6 @@ ul { list-style: none; }
 .hud-timer-bar {
     width: 200px; height: 6px;
     background: var(--border);
-    border-radius: 3px;
     overflow: hidden;
 }
 .hud-timer-fill {
@@ -357,23 +639,39 @@ ul { list-style: none; }
 @keyframes pulse { 50% { opacity: 0.55; } }
 
 .hud-right { display: flex; align-items: center; justify-content: flex-end; gap: 20px; }
-.hud-progress, .hud-score { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
-.hud-progress-label, .hud-score-label {
-    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);
+.hud-session {
+    display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2;
 }
-.hud-progress-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+/* A real slot for the pop, not an overlay: at narrow widths an absolutely
+   positioned +120 landed on the score it was announcing. */
+.hud-score { display: flex; align-items: center; gap: 10px; }
+.hud-score-pop-lane {
+    position: relative;
+    flex: none; width: 72px; height: 1.4em;
+}
+.hud-score-figures {
+    display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2;
+}
+.hud-stat-label {
+    font-size: var(--fs-label);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+}
 .hud-score-value {
-    font-size: 1.9rem; font-weight: 800; color: var(--game-accent);
+    font-size: 1.875rem; font-weight: 700; color: var(--game-accent);
     font-variant-numeric: tabular-nums;
 }
 .hud-streak {
     display: flex; align-items: center; gap: 4px;
-    padding: 6px 12px;
-    background: var(--surface-2);
-    border: 1px solid var(--warning);
-    border-radius: 999px;
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--warn);
+    border-radius: var(--radius-pill);
+    color: var(--warn);
 }
-.hud-streak-count { font-weight: 800; }
+.hud-streak-count { font-weight: 700; }
 .hud-streak-mult { color: var(--warning); font-weight: 700; font-size: 0.9rem; }
 
 /* The multiplier rising is the streak's payoff, so it gets the one flourish
@@ -383,22 +681,22 @@ ul { list-style: none; }
     animation: streak-swell 520ms ease-out;
 }
 .hud-streak-burst {
-    position: absolute; left: 50%; top: -4px;
-    transform: translateX(-50%);
+    position: absolute; right: calc(100% + 10px); top: 50%;
+    transform: translateY(-50%);
     color: var(--warning); font-weight: 800; font-size: 1.05rem;
     text-shadow: 0 1px 4px rgb(0 0 0 / 0.55);
     pointer-events: none;
     animation: streak-burst 900ms ease-out forwards;
 }
 @keyframes streak-swell {
-    0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgb(255 176 32 / 0.55); }
-    35%  { transform: scale(1.14); box-shadow: 0 0 0 8px rgb(255 176 32 / 0); }
-    100% { transform: scale(1);    box-shadow: 0 0 0 0 rgb(255 176 32 / 0); }
+    0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgb(226 168 58 / 0.55); }
+    35%  { transform: scale(1.14); box-shadow: 0 0 0 8px rgb(226 168 58 / 0); }
+    100% { transform: scale(1);    box-shadow: 0 0 0 0 rgb(226 168 58 / 0); }
 }
 @keyframes streak-burst {
-    0%   { opacity: 0; transform: translate(-50%, 4px) scale(0.8); }
-    25%  { opacity: 1; transform: translate(-50%, -14px) scale(1.1); }
-    100% { opacity: 0; transform: translate(-50%, -34px) scale(1); }
+    0%   { opacity: 0; transform: translate(10px, -50%) scale(0.8); }
+    25%  { opacity: 1; transform: translate(0, -50%) scale(1.1); }
+    100% { opacity: 0; transform: translate(-10px, -50%) scale(1); }
 }
 
 /* ==========================================================================
@@ -421,11 +719,27 @@ ul { list-style: none; }
    ROUND STAGE
    ========================================================================== */
 
-.game-screen { gap: 20px; padding-bottom: 40px; }
+.game-screen { gap: 20px; padding-bottom: 40px; align-items: center; }
+/* Every direct child of the stage is centred and capped at the column, so the
+   prompt, the artifact, the answer, the bonus and the feedback all share one
+   pair of edges instead of four. */
+.game-screen > * { width: 100%; max-width: var(--col); }
+.round-stage {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 20px; width: 100%;
+}
+.round-stage > * { width: 100%; }
 .round-prompt { text-align: center; }
 .round-subject { margin-top: 4px; }
-.round-artifact { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
-.round-error { color: var(--danger); text-align: center; }
+
+/* fit-content, so the properties drawer is exactly as wide as the artifact it
+   belongs to. Stretching it to the stage made a 420px phone mock sit under an
+   860px drawer, which read as two unrelated panels. */
+.round-artifact {
+    display: flex; flex-direction: column; gap: 10px; align-items: stretch;
+    width: fit-content; max-width: 100%; margin: 0 auto;
+}
+.round-error { color: var(--bad); text-align: center; }
 
 .artifact {
     background: #fdfdfd;
@@ -433,7 +747,7 @@ ul { list-style: none; }
     border-radius: var(--radius);
     overflow: hidden;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
-    max-width: 860px;
+    max-width: var(--col);
     width: 100%;
     margin: 0 auto;
     user-select: text;
@@ -564,11 +878,14 @@ ul { list-style: none; }
 .doc-chrome-app { font-weight: 700; }
 .doc-chrome-file { opacity: 0.85; }
 
-.doc-page { background: #fff; padding: 28px 34px; position: relative; min-height: 300px; }
+.doc-page {
+    background: #fff; padding: 28px 34px; position: relative; min-height: 300px;
+    width: 100%; max-width: 100%; overflow-wrap: anywhere;
+}
 .doc-watermark {
     position: absolute; inset: 0;
     display: grid; place-items: center;
-    font-size: 3.4rem; font-weight: 800; color: rgba(200, 0, 0, 0.08);
+    font-size: 3.4rem; font-weight: 800; color: color-mix(in srgb, var(--bad) 8%, transparent);
     transform: rotate(-24deg); pointer-events: none; letter-spacing: 0.1em;
 }
 .doc-marking {
@@ -602,7 +919,7 @@ ul { list-style: none; }
 }
 .sheet-rownum, .sheet-corner, .sheet-letter {
     flex: 0 0 42px; background: #f1f3f4; color: #777;
-    text-align: center; font-size: 0.72rem; font-weight: 600;
+    text-align: center; font-size: 0.75rem; font-weight: 600;
 }
 .sheet-letter { flex: 1 0 130px; }
 .sheet-row-letters { background: #f1f3f4; }
@@ -617,7 +934,7 @@ ul { list-style: none; }
    ========================================================================== */
 
 .meta-panel {
-    max-width: 860px; width: 100%; margin: 0 auto;
+    max-width: var(--col); width: 100%; margin: 0 auto;
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
     overflow: hidden;
 }
@@ -671,45 +988,47 @@ ul { list-style: none; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
     width: 100%;
-    max-width: 720px;
+    max-width: var(--col);
 }
 .verdict-btn {
     position: relative;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
     min-height: 116px; padding: 20px;
     background: var(--surface);
-    border: 3px solid var(--border);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius);
     color: var(--text);
     cursor: pointer;
     transition: border-color var(--speed), background var(--speed), transform var(--speed);
 }
-.verdict-btn:hover:not(:disabled) { transform: translateY(-2px); }
-.verdict-legitimate:hover:not(:disabled) { border-color: var(--success); }
-.verdict-suspicious:hover:not(:disabled) { border-color: var(--danger); }
+.verdict-legitimate:hover:not(:disabled) { border-color: var(--good); }
+.verdict-suspicious:hover:not(:disabled) { border-color: var(--bad); }
 .verdict-icon { font-size: 2.2rem; line-height: 1; }
-.verdict-label { font-size: 1.5rem; font-weight: 800; color: #fff; }
+.verdict-label { font-size: 1.5rem; font-weight: 600; color: var(--text-hi); }
 .verdict-key {
     position: absolute; top: 10px; left: 12px;
-    font-size: 0.75rem; color: var(--text-muted);
-    border: 1px solid var(--border); border-radius: 4px;
-    width: 22px; height: 22px; display: grid; place-items: center;
+    font-size: 0.8rem; color: var(--text-faint);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    width: 24px; height: 24px; display: grid; place-items: center;
 }
 .verdict-btn.is-chosen { border-color: var(--game-accent); background: var(--surface-2); }
-.verdict-btn.is-answer { border-color: var(--success); background: rgba(76, 175, 80, 0.14); }
-.verdict-btn.is-wrong { border-color: var(--danger); background: rgba(239, 83, 80, 0.14); }
+.verdict-btn.is-answer { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.verdict-btn.is-wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
 .verdict-btn.is-dimmed { opacity: 0.4; }
+/* In the flow, not absolute: at 116px tall the label's descender reached
+   into a bottom-anchored tag at every viewport. Both buttons are grid cells
+   of equal height, so a tag on one does not unbalance the pair. */
 .verdict-tag {
-    position: absolute; bottom: 8px;
-    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--text-muted);
+    font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.5px;
+    font-weight: 700;
+    color: var(--text-dim);
 }
 
 /* ==========================================================================
    INTERACTION — CLASSIFY
    ========================================================================== */
 
-.classify { width: 100%; max-width: 900px; }
+.classify { width: 100%; max-width: var(--col); }
 .classify-scale {
     display: flex; align-items: center; gap: 12px;
     font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;
@@ -727,7 +1046,7 @@ ul { list-style: none; }
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
     padding: 14px 12px;
     background: var(--surface);
-    border: 3px solid var(--border);
+    border: 1px solid var(--border-2);
     border-radius: var(--radius);
     color: var(--text); cursor: pointer;
     transition: border-color var(--speed), background var(--speed);
@@ -735,21 +1054,25 @@ ul { list-style: none; }
 .classify-btn:hover:not(:disabled) { border-color: var(--game-accent); }
 .classify-rank {
     position: absolute; top: 8px; left: 10px;
-    font-size: 0.72rem; color: var(--text-muted);
+    font-size: var(--fs-label); font-weight: 700; color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
 }
-.classify-label { font-size: 1.2rem; font-weight: 700; color: #fff; }
+.classify-label { font-size: 1.2rem; font-weight: 600; color: var(--text-hi); }
 .classify-option.is-chosen .classify-btn { border-color: var(--game-accent); background: var(--surface-2); }
-.classify-option.is-answer .classify-btn { border-color: var(--success); background: rgba(76, 175, 80, 0.14); }
-.classify-option.is-wrong .classify-btn { border-color: var(--warning); background: rgba(255, 183, 77, 0.12); }
+.classify-option.is-answer .classify-btn { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.classify-option.is-wrong .classify-btn { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
 .classify-option.is-dimmed { opacity: 0.4; }
 .classify-tag { font-size: 0.75rem; color: var(--text-muted); }
+/* 44px, because it is a real control a finger has to hit on a kiosk. The
+   glyph stays small; the hit area does not. */
 .classify-info {
-    position: absolute; top: 8px; right: 10px;
-    width: 26px; height: 26px; border-radius: 50%;
-    background: var(--surface-2); border: 1px solid var(--border);
-    color: var(--text-muted); cursor: pointer; font-size: 0.8rem;
+    position: absolute; top: 4px; right: 4px;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: transparent; border: none;
+    color: var(--text-faint); cursor: pointer; font-size: 0.95rem;
     display: grid; place-items: center;
 }
+.classify-info:hover { color: var(--accent); }
 .classify-desc {
     margin-top: 6px; padding: 10px 12px;
     background: var(--surface-2); border-radius: var(--radius);
@@ -776,8 +1099,8 @@ ul { list-style: none; }
 }
 .mc-label { flex: 1; }
 .mc-btn.is-chosen { border-color: var(--game-accent); }
-.mc-btn.is-answer { border-color: var(--success); background: rgba(76, 175, 80, 0.12); }
-.mc-btn.is-wrong { border-color: var(--danger); background: rgba(239, 83, 80, 0.12); }
+.mc-btn.is-answer { border-color: var(--success); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.mc-btn.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--bad) 12%, transparent); }
 .mc-btn.is-dimmed { opacity: 0.4; }
 
 /* ==========================================================================
@@ -785,110 +1108,142 @@ ul { list-style: none; }
    ========================================================================== */
 
 .bonus {
-    width: 100%; max-width: 900px;
-    background: var(--surface); border: 2px solid var(--game-accent);
-    border-radius: var(--radius-lg); padding: 20px;
+    width: 100%; max-width: var(--col);
+    background: var(--surface); border: 1px solid var(--border);
+    border-top: 2px solid var(--game-accent);
+    border-radius: var(--radius); padding: 20px 24px;
     display: flex; flex-direction: column; gap: 14px;
     animation: bonusIn 200ms ease-out;
 }
 @keyframes bonusIn { from { opacity: 0; transform: translateY(10px); } }
 .bonus-header { display: flex; align-items: center; gap: 12px; }
+/* The reference's outlined "1 ADJUSTMENT" badge, same metrics. */
 .bonus-badge {
-    background: var(--game-accent); color: var(--game-fg);
-    font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
-    padding: 4px 10px; border-radius: 999px;
+    background: transparent; color: var(--game-accent);
+    border: 1px solid var(--game-accent);
+    font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    padding: 5px 10px; border-radius: var(--radius-sm);
 }
-.bonus-heading { font-size: 1.25rem; color: #fff; }
+.bonus-heading { font-size: var(--fs-lg); font-weight: 600; color: var(--text-hi); }
 .bonus-clock {
-    margin-left: auto; font-size: 1.4rem; font-weight: 800;
+    margin-left: auto; font-size: 1.4rem; font-weight: 600;
     color: var(--game-accent); font-variant-numeric: tabular-nums;
 }
-.bonus-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.bonus-bar { height: 4px; background: var(--border); overflow: hidden; }
 .bonus-bar-fill {
     height: 100%; background: var(--game-accent);
     transform-origin: left; transition: transform 100ms linear;
 }
 .bonus-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+/* A signal pill you can press. Outline for unselected, fill for selected —
+   the reference's own outline-vs-fill severity grammar (DESIGNSPEC §5.3). */
 .chip {
     position: relative;
     display: inline-flex; align-items: center; gap: 8px;
-    min-height: 52px; padding: 8px 16px;
-    background: var(--surface-2); border: 2px solid var(--border);
-    border-radius: 999px; color: var(--text); cursor: pointer;
+    min-height: 52px; padding: 8px 18px;
+    background: transparent; border: 1px solid var(--border-2);
+    border-radius: var(--radius-pill); color: var(--text-muted); cursor: pointer;
     font-size: 1rem;
 }
-.chip:hover { border-color: var(--accent-hi); }
-.chip.is-on { border-color: var(--game-accent); background: var(--game-accent); color: var(--game-fg); font-weight: 700; }
-.chip-key { font-size: 0.72rem; opacity: 0.6; }
-.chip-mark { font-weight: 800; }
+.chip:hover { border-color: var(--game-accent); color: var(--text); }
+.chip.is-on {
+    border-color: var(--game-accent); background: var(--game-accent);
+    color: var(--game-fg); font-weight: 600;
+}
+.chip-key { font-size: var(--fs-label); opacity: 0.6; }
+.chip-mark { font-weight: 700; }
 .bonus-actions { display: flex; gap: 12px; justify-content: flex-end; }
-.bonus-note { font-size: 0.82rem; text-align: right; }
+.bonus-note { font-size: 0.85rem; text-align: right; color: var(--text-faint); }
 
 /* ==========================================================================
    FEEDBACK
    ========================================================================== */
 
+/* The results page's analysis card. The verdict is carried by a 4px top rule
+   in the status colour rather than a left rail, matching how the reference
+   marks a card's state (DESIGNSPEC §5.5). */
 .feedback {
-    width: 100%; max-width: 900px; margin: 0 auto;
+    width: 100%; max-width: var(--col); margin: 0 auto;
     background: var(--surface);
-    border: 2px solid var(--border);
-    border-left-width: 6px;
-    border-radius: var(--radius-lg);
-    padding: 20px;
-    display: flex; flex-direction: column; gap: 12px;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--border-2);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    display: flex; flex-direction: column; gap: 14px;
     animation: bonusIn 180ms ease-out;
 }
-.feedback-correct { border-left-color: var(--success); }
-.feedback-wrong { border-left-color: var(--danger); }
-.feedback-partial { border-left-color: var(--warning); }
-.feedback-timeout { border-left-color: var(--text-muted); }
+.feedback-correct { border-top-color: var(--good); }
+.feedback-wrong { border-top-color: var(--bad); }
+.feedback-partial { border-top-color: var(--warn); }
+.feedback-timeout { border-top-color: var(--border-2); }
 
 .feedback-head { display: flex; align-items: flex-start; gap: 14px; }
 .feedback-icon { font-size: 2rem; line-height: 1.2; }
-.feedback-correct .feedback-icon { color: var(--success); }
-.feedback-wrong .feedback-icon { color: var(--danger); }
-.feedback-partial .feedback-icon { color: var(--warning); }
+.feedback-correct .feedback-icon { color: var(--good); }
+.feedback-wrong .feedback-icon { color: var(--bad); }
+.feedback-partial .feedback-icon { color: var(--warn); }
 .feedback-head-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .feedback-verdict {
-    font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--text-muted);
+    font-size: var(--fs-label); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-dim);
 }
-.feedback-correct .feedback-verdict { color: var(--success); }
-.feedback-wrong .feedback-verdict { color: var(--danger); }
-.feedback-partial .feedback-verdict { color: var(--warning); }
-.feedback-headline { font-size: 1.3rem; color: #fff; }
+.feedback-correct .feedback-verdict { color: var(--good-fg); }
+.feedback-wrong .feedback-verdict { color: var(--bad-fg); }
+.feedback-partial .feedback-verdict { color: var(--warn); }
+.feedback-headline { font-size: var(--fs-lg); font-weight: 600; color: var(--text-hi); }
 .feedback-points {
-    font-size: 1.9rem; font-weight: 800; color: var(--game-accent);
+    font-size: 1.875rem; font-weight: 700; color: var(--game-accent);
     font-variant-numeric: tabular-nums;
 }
-.feedback-detail { color: var(--text); }
-.feedback-bonus { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.9rem; }
-.feedback-bonus-group.is-hit { color: var(--success); }
-.feedback-bonus-group.is-miss { color: var(--text-muted); }
-.feedback-bonus-group.is-fp { color: var(--danger); }
-.feedback-bonus-skipped { font-size: 0.9rem; }
-.feedback-indicators { display: flex; flex-direction: column; gap: 4px; font-size: 0.92rem; }
-.feedback-indicators li { padding-left: 18px; position: relative; color: var(--text-muted); }
-.feedback-indicators li::before { content: '▸'; position: absolute; left: 0; color: var(--game-accent); }
-.feedback-reference { font-size: 0.82rem; }
+.feedback-detail { color: var(--text-muted); line-height: 1.5; }
+.feedback-bonus { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.9rem; }
+.feedback-bonus-skipped { font-size: 0.9rem; color: var(--text-faint); }
+
+/* Indicator bullets become the reference's factor rows: a severity glyph, a
+   fixed-width head, then the explanation (DESIGNSPEC §5.4). */
+.feedback-indicators { display: flex; flex-direction: column; }
+.feedback-indicators li {
+    display: flex; gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+    font-size: 1rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+.feedback-indicators li:first-child { border-top: none; }
+.feedback-indicators li::before {
+    content: '▲';
+    flex: none; width: 26px; text-align: center;
+    color: var(--game-accent);
+}
+.feedback-reference { font-size: 0.85rem; color: var(--text-faint); }
 .feedback-next { align-self: flex-end; }
 
 /* ==========================================================================
    DIFF (Drift Happens)
    ========================================================================== */
 
+/* The one deliberate full-bleed: two config panes have to be wide enough to
+   scan across, which is the entire task in this game. */
 .diff-stage { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.game-screen > .round-stage:has(.diff-stage) { max-width: none; }
+.round-stage:has(.diff-stage) > .round-prompt,
+.round-stage:has(.diff-stage) > .round-interaction > .diff-expert { max-width: var(--col); margin: 0 auto; }
 .diff-panes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.diff-expert { max-width: 900px; margin: 0 auto; width: 100%; }
+.diff-expert { max-width: var(--col); margin: 0 auto; width: 100%; }
 .diff-pane-wrap { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+/* Fixed height on both sides. The LIVE badge is 6px taller than a bare label,
+   which pushed the whole right-hand pane down and put every row out of step
+   with its counterpart — in a game whose entire task is scanning across. */
 .diff-pane-label {
     display: flex; align-items: center; gap: 8px;
-    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--text-muted); font-weight: 700;
+    height: 30px;
+    font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-dim); font-weight: 700;
 }
 .diff-badge {
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px;
-    padding: 1px 8px; font-size: 0.68rem; letter-spacing: 0.04em;
+    background: transparent; border: 1px solid var(--border-2); border-radius: var(--radius-pill);
+    padding: 2px 10px; font-size: var(--fs-label); letter-spacing: 0.5px;
 }
 .diff-badge.is-live { border-color: var(--game-accent); color: var(--game-accent); }
 .diff-hint { text-align: center; font-size: 0.95rem; }
@@ -906,11 +1261,17 @@ ul { list-style: none; }
     border-bottom: 1px solid var(--border);
     font-size: 0.82rem; color: var(--text-muted);
 }
-.code-pane-body, .table-body, .hash-body { max-height: 420px; overflow-y: auto; }
+.code-pane-body, .table-body, .hash-body { max-height: 460px; overflow-y: auto; }
+/* The panes are the task, so they are never clipped: a half-cut row reads as
+   broken, and the answer may be the row below the fold. Rounds are authored
+   short enough that this stays on one screen. */
+.diff-panes .code-pane-body,
+.diff-panes .table-body,
+.diff-panes .hash-body { max-height: none; overflow-y: visible; }
 
 .code-line, .table-row, .hash-row {
     display: flex; align-items: center; gap: 10px;
-    width: 100%; min-height: 44px; padding: 6px 12px;
+    width: 100%; min-height: 44px; padding: 10px 12px;
     background: transparent; border: none; border-left: 3px solid transparent;
     color: var(--text); text-align: left; font-size: 0.92rem;
 }
@@ -923,21 +1284,32 @@ ul { list-style: none; }
     background: var(--surface-2); border-left-color: var(--game-accent);
 }
 .code-line.is-selected, .table-row.is-selected, .hash-row.is-selected {
-    background: rgba(79, 195, 247, 0.12); border-left-color: var(--game-accent);
+    background: color-mix(in srgb, var(--game-accent) 14%, transparent);
+    border-left-color: var(--game-accent);
 }
 .code-line.is-risky, .table-row.is-risky, .hash-row.is-risky {
-    background: rgba(239, 83, 80, 0.16); border-left-color: var(--danger);
+    background: color-mix(in srgb, var(--bad) 20%, transparent);
+    border-left-color: var(--bad);
 }
 .code-line.is-benign, .table-row.is-benign, .hash-row.is-benign {
-    background: rgba(158, 158, 158, 0.07); border-left-color: var(--text-muted);
+    background: color-mix(in srgb, var(--text-muted) 8%, transparent);
+    border-left-color: var(--text-muted);
 }
-.code-gutter { flex: none; width: 26px; text-align: right; color: #4a5568; font-size: 0.78rem; }
-.code-text { flex: 1; white-space: pre-wrap; word-break: break-word; }
+.code-gutter {
+    flex: none; width: 26px; text-align: right;
+    color: var(--text-faint); font-size: 0.78rem;
+    align-self: flex-start; line-height: 1.7;
+}
+.code-text { flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-word; }
 .code-flag {
-    flex: none; font-size: 0.72rem; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 8px; border-radius: 4px;
+    flex: none; align-self: flex-start;
+    font-size: var(--fs-label); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px; padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    margin-left: auto;
 }
-.code-flag-risky { background: var(--danger); color: #fff; }
+.code-flag-risky { background: var(--bad-line); color: #fff; }
 .code-flag-benign { background: var(--border); color: var(--text-muted); }
 
 /* Purely syntactic. Nothing here encodes risk — see the note in
@@ -951,15 +1323,18 @@ ul { list-style: none; }
 
 /* Both diff panes must share a row height, or the eye can't scan across —
    which is the entire task in Drift Happens. */
+/* Both panes share a row height, or the eye cannot scan across — which is
+   the entire task in Drift Happens. align-items keeps a wrapped value from
+   spilling over its neighbour. */
 .diff-panes .code-line,
 .diff-panes .table-row,
-.diff-panes .hash-row { min-height: var(--touch); }
+.diff-panes .hash-row { min-height: var(--touch); align-items: flex-start; }
 
 .table-head { display: flex; gap: 10px; padding: 8px 12px; background: var(--surface-2); }
 .table-cell { flex: 1; min-width: 0; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; }
 .table-cell-head {
-    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
-    color: var(--text-muted); font-weight: 700;
+    font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-dim); font-weight: 700;
 }
 .hash-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.88rem; }
 .hash-value { flex: none; color: var(--text-muted); font-size: 0.82rem; }
@@ -968,7 +1343,7 @@ ul { list-style: none; }
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 16px;
 }
-.diff-explainer-title { font-size: 1rem; color: #fff; margin-bottom: 10px; }
+.diff-explainer-title { font-size: var(--fs-lg); font-weight: 600; color: var(--text-hi); margin-bottom: 10px; }
 .diff-explainer-list { display: flex; flex-direction: column; gap: 10px; }
 .diff-explainer-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.9rem; }
 .diff-explainer-list li.is-risky .diff-explainer-mark { color: var(--danger); }
@@ -978,13 +1353,16 @@ ul { list-style: none; }
 .diff-explainer-body code { color: var(--text); font-size: 0.85rem; }
 .diff-explainer-why { color: var(--text-muted); }
 .sev {
-    flex: none; font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
-    letter-spacing: 0.06em; padding: 2px 9px; border-radius: 999px;
+    flex: none; font-size: var(--fs-label); font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 3px 11px; border-radius: var(--radius-pill);
+    border: 1px solid var(--border-2); background: transparent;
 }
-.sev-low { background: rgba(158,158,158,0.2); color: var(--text-muted); }
-.sev-medium { background: rgba(255,183,77,0.2); color: var(--warning); }
-.sev-high { background: rgba(255,112,67,0.22); color: #ff8a65; }
-.sev-critical { background: var(--danger); color: #fff; }
+.sev-low { color: var(--text-muted); }
+.sev-medium { border-color: var(--warn); color: var(--warn); }
+.sev-high { border-color: var(--bad); color: var(--bad-fg); }
+/* Solid fill is reserved for the single most damning finding — the
+   reference's own rule for its .pill.warn variant. */
+.sev-critical { background: var(--bad-line); border-color: var(--bad-line); color: #fff; }
 
 .fallback-view { background: var(--surface); color: var(--text); padding: 16px; }
 .fallback-line { padding: 4px 0; font-size: 0.9rem; }
@@ -994,37 +1372,45 @@ ul { list-style: none; }
    SUMMARY
    ========================================================================== */
 
-.summary { align-items: center; gap: 20px; text-align: center; }
-.summary-head { display: flex; flex-direction: column; align-items: center; }
-.summary-eyebrow {
-    font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.12em;
-    color: var(--text-muted);
+.summary { align-items: center; gap: 20px; text-align: center; max-width: var(--col); }
+.summary > * { width: 100%; }
+/* The banner is the page header here, exactly as it is on the results page. */
+.summary .trust-banner { width: 100%; text-align: left; }
+
+/* Stat blocks in the marketing page's rhythm: big mint number over an
+   uppercase label (DESIGNSPEC §5.9). */
+.summary-stats {
+    display: flex; flex-wrap: wrap; gap: 40px; justify-content: center;
+    width: 100%;
+    padding: 4px 0 20px;
+    border-bottom: 1px solid var(--border);
 }
-.summary-score {
-    font-size: var(--fs-score); font-weight: 900; line-height: 1;
-    color: var(--game-accent); font-variant-numeric: tabular-nums;
+.stat { display: flex; flex-direction: column; gap: 4px; }
+.stat-value {
+    font-size: 1.875rem; font-weight: 700; color: var(--game-accent);
+    font-variant-numeric: tabular-nums;
 }
-.summary-score-label { color: var(--text-muted); }
-.summary-stats { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
-.stat { display: flex; flex-direction: column; gap: 2px; }
-.stat-value { font-size: 1.6rem; font-weight: 800; color: #fff; }
-.stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+.stat-label {
+    font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-dim); font-weight: 700;
+}
 
 .summary-recap { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .recap-dot {
-    width: 40px; height: 40px; border-radius: 10px;
-    display: grid; place-items: center; font-weight: 800;
-    background: var(--surface); border: 2px solid var(--border);
+    width: 40px; height: 40px; border-radius: var(--radius-sm);
+    display: grid; place-items: center; font-weight: 700;
+    background: transparent; border: 1px solid var(--border-2);
+    color: var(--text-muted);
 }
-.recap-dot.is-correct { border-color: var(--success); color: var(--success); }
-.recap-dot.is-wrong { border-color: var(--danger); color: var(--danger); }
-.recap-dot.is-partial { border-color: var(--warning); color: var(--warning); }
-.recap-dot.is-timeout { color: var(--text-muted); }
+.recap-dot.is-correct { border-color: var(--good); color: var(--good-fg); }
+.recap-dot.is-wrong { border-color: var(--bad); color: var(--bad-fg); }
+.recap-dot.is-partial { border-color: var(--warn); color: var(--warn); }
+.recap-dot.is-timeout { color: var(--text-faint); }
 
 /* "What you missed" — a definition per term, left-aligned because this is
    the one block on the summary meant to be read rather than glanced at. E5.5. */
 .missed {
-    width: 100%; max-width: 560px;
+    width: 100%;
     text-align: left;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -1032,35 +1418,46 @@ ul { list-style: none; }
     padding: 16px 18px;
 }
 .missed-title {
-    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em;
-    color: var(--text-muted); margin-bottom: 10px;
+    font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.5px;
+    font-weight: 700;
+    color: var(--text-dim); margin-bottom: 10px;
 }
 .missed-title-fp { margin-top: 18px; }
-.missed-list { display: flex; flex-direction: column; gap: 12px; list-style: none; }
-.missed-item { display: flex; gap: 10px; align-items: flex-start; }
-.missed-mark {
-    flex: none; width: 20px; line-height: 1.45;
-    color: var(--warning); font-weight: 700;
+.missed-list { display: flex; flex-direction: column; list-style: none; }
+.missed-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
 }
-.missed-item.is-fp .missed-mark { color: var(--danger); }
+.missed-item:first-child { border-top: none; }
+.missed-mark {
+    flex: none; width: 26px; text-align: center; line-height: 1.45;
+    color: var(--warn); font-weight: 700;
+}
+.missed-item.is-fp .missed-mark { color: var(--bad); }
 .missed-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.missed-label { font-weight: 700; font-size: 0.98rem; }
-.missed-count { color: var(--text-muted); font-weight: 600; }
-.missed-desc { color: var(--text-muted); font-size: 0.9rem; line-height: 1.45; }
+.missed-label { font-weight: 600; font-size: 1rem; color: var(--text-hi); }
+.missed-count { color: var(--text-faint); font-weight: 600; }
+.missed-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
 
-.summary-entry { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 14px; }
+.summary-entry { width: 100%; display: flex; flex-direction: column; gap: 14px; }
 .summary-label { font-size: 0.95rem; color: var(--text-muted); }
 .initials-input {
     width: 100%; text-align: center;
-    font-size: 3rem; font-weight: 800; letter-spacing: 0.35em; text-indent: 0.35em;
+    font-size: 3rem; font-weight: 700; letter-spacing: 0.35em; text-indent: 0.35em;
     padding: 12px; background: var(--bg);
-    border: 2px solid var(--border); border-radius: var(--radius);
+    border: 1px solid var(--border-2); border-radius: var(--radius);
     color: #fff; text-transform: uppercase;
 }
 .initials-input:focus { border-color: var(--game-accent); outline: none; }
 .summary-optin { display: flex; flex-direction: column; gap: 8px; text-align: left; }
-.checkbox { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.95rem; }
-.checkbox input { width: 22px; height: 22px; accent-color: var(--game-accent); cursor: pointer; }
+/* The label is the target, not just the 22px box — a kiosk finger needs the
+   whole row. */
+.checkbox {
+    display: flex; align-items: center; gap: 12px; cursor: pointer;
+    font-size: 0.95rem; min-height: 44px;
+}
+.checkbox input { width: 24px; height: 24px; accent-color: var(--game-accent); cursor: pointer; }
 .email-input {
     width: 100%; min-height: 52px; padding: 10px 14px;
     background: var(--bg); border: 2px solid var(--border);
@@ -1079,46 +1476,61 @@ ul { list-style: none; }
 .leaderboard-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .leaderboard-filters { display: flex; flex-direction: column; gap: 10px; }
 .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Filters are the reference's pill row, outline-only. */
 .filter-btn {
-    min-height: 46px; padding: 8px 16px;
-    background: var(--surface); border: 2px solid var(--border);
-    border-radius: 999px; color: var(--text-muted); cursor: pointer; font-size: 0.9rem;
+    min-height: 46px; padding: 8px 18px;
+    background: transparent; border: 1px solid var(--border-2);
+    border-radius: var(--radius-pill); color: var(--text-muted); cursor: pointer; font-size: 0.9rem;
 }
-.filter-btn.is-on { border-color: var(--accent); color: var(--accent); background: var(--surface-2); }
+.filter-btn.is-on { border-color: var(--accent); color: var(--accent); background: transparent; }
 
-.leaderboard-list { display: flex; flex-direction: column; gap: 8px; }
+/* The board is the reference's data table: one hairline rule per row, no
+   card per row, no radius (DESIGNSPEC §4). */
+.leaderboard-list {
+    display: flex; flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
 .leaderboard-row {
     display: grid;
     grid-template-columns: 52px 90px 1fr auto auto auto;
     align-items: center; gap: 14px;
     padding: 14px 18px;
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
 }
-.leaderboard-row.is-podium { border-color: var(--accent); }
+.leaderboard-row:last-child { border-bottom: none; }
+.leaderboard-row.is-podium { background: var(--surface-2); }
 .leaderboard-row.is-new {
     border-color: var(--success);
-    background: rgba(76, 175, 80, 0.08);
+    background: color-mix(in srgb, var(--good) 8%, transparent);
     animation: newRow 900ms ease-out;
 }
 @keyframes newRow { from { transform: scale(1.02); } }
-.lb-rank { font-size: 1.4rem; font-weight: 800; color: var(--text-muted); text-align: center; }
+.lb-rank { font-size: 1.4rem; font-weight: 600; color: var(--text-faint); text-align: center; }
 .leaderboard-row.is-podium .lb-rank { color: var(--accent); }
-.lb-initials { font-size: 1.5rem; font-weight: 800; color: #fff; letter-spacing: 0.12em; }
+.lb-initials { font-size: 1.5rem; font-weight: 600; color: var(--text-hi); letter-spacing: 0.12em; }
 .lb-game { color: var(--text-muted); display: flex; align-items: center; gap: 8px; min-width: 0; }
 .lb-mode {
-    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em;
-    background: var(--surface-2); border: 1px solid var(--warning);
-    color: var(--warning); border-radius: 999px; padding: 1px 8px;
+    font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;
+    background: transparent; border: 1px solid var(--warn);
+    color: var(--warn); border-radius: var(--radius-pill); padding: 2px 10px;
 }
-.lb-accuracy { font-size: 0.9rem; }
-.lb-score { font-size: 1.5rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.lb-accuracy { font-size: 0.9rem; color: var(--text-muted); }
+.lb-score {
+    font-size: 1.5rem; font-weight: 700; color: var(--accent-hi);
+    font-variant-numeric: tabular-nums;
+}
 .lb-you {
-    font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
-    background: var(--success); color: #05070c; border-radius: 999px; padding: 2px 9px;
+    font-size: var(--fs-label); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    background: var(--good); color: #000; border-radius: var(--radius-pill); padding: 3px 11px;
 }
 .leaderboard-empty { text-align: center; }
-.leaderboard-foot { margin-top: auto; text-align: center; font-size: 0.85rem; padding-top: 20px; }
+.leaderboard-foot {
+    margin-top: auto; text-align: center; font-size: 0.85rem;
+    padding-top: 20px; color: var(--text-faint);
+}
 
 /* ==========================================================================
    RESPONSIVE
@@ -1129,7 +1541,7 @@ ul { list-style: none; }
     .hud { grid-template-columns: auto 1fr auto; gap: 10px; padding: 10px 14px; }
     .hud-game-title { display: none; }
     .hud-timer-bar { width: 120px; }
-    .hud-progress { display: none; }
+    .hud-score-pop-lane { display: none; }
 }
 
 @media (max-width: 640px) {
@@ -1164,7 +1576,7 @@ ul { list-style: none; }
 .modbanner {
     display: flex; align-items: center; gap: 12px;
     padding: 8px 20px;
-    background: rgba(255, 183, 77, 0.14);
+    background: color-mix(in srgb, var(--warn) 14%, transparent);
     border-bottom: 1px solid var(--warning);
     color: var(--warning);
     font-size: 0.9rem;
@@ -1175,7 +1587,7 @@ ul { list-style: none; }
     background: transparent; border: 1px solid currentColor; border-radius: 6px;
     color: inherit; padding: 4px 12px; cursor: pointer; font-size: 0.85rem;
 }
-.modbanner-link:hover { background: rgba(255, 183, 77, 0.18); }
+.modbanner-link:hover { background: color-mix(in srgb, var(--warn) 18%, transparent); }
 
 .admin { gap: 20px; max-width: 1500px; }
 .admin-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -1185,7 +1597,7 @@ ul { list-style: none; }
 .admin-modified {
     display: flex; align-items: center; gap: 14px;
     padding: 14px 18px;
-    background: rgba(255, 183, 77, 0.1);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
     border: 1px solid var(--warning);
     border-radius: var(--radius);
 }
@@ -1193,42 +1605,50 @@ ul { list-style: none; }
 .admin-modified-text { flex: 1; font-size: 0.95rem; }
 .admin-modified-revert { min-height: 44px; }
 
-.admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+.admin-tabs {
+    display: flex; gap: 32px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+}
 .admin-tab {
     display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
-    padding: 10px 18px; min-height: 56px;
-    background: var(--surface); border: 2px solid var(--border);
-    border-radius: var(--radius); color: var(--text-muted); cursor: pointer; text-align: left;
+    padding: 4px 2px 12px; min-height: 56px;
+    background: none; border: none; border-bottom: 2px solid transparent;
+    color: var(--text-muted); cursor: pointer; text-align: left;
 }
-.admin-tab.is-on { border-color: var(--accent); color: var(--text); background: var(--surface-2); }
-.admin-tab-label { font-weight: 700; font-size: 1rem; }
-.admin-tab-hint { font-size: 0.75rem; opacity: 0.75; }
+.admin-tab.is-on { color: #fff; border-bottom-color: var(--accent); }
+.admin-tab-label { font-weight: 600; font-size: 1rem; }
+.admin-tab-hint { font-size: 0.8rem; color: var(--text-faint); }
 
 .admin-body { padding-top: 4px; }
 .admin-stack { display: flex; flex-direction: column; gap: 20px; }
 
-.admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; }
+.admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; }
 .admin-card-danger { border-color: var(--danger); }
 .admin-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.admin-h2 { font-size: 1.15rem; color: #fff; }
-.admin-count { background: var(--surface-2); border-radius: 999px; padding: 2px 10px; font-size: 0.78rem; color: var(--text-muted); }
+.admin-h2 { font-size: var(--fs-lg); font-weight: 600; color: var(--text-hi); }
+.admin-count {
+    background: transparent; border: 1px solid var(--border-2);
+    border-radius: var(--radius-pill); padding: 2px 10px;
+    font-size: 0.8rem; color: var(--text-muted);
+}
 .admin-note { font-size: 0.85rem; margin: 8px 0; max-width: 70ch; }
 .admin-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .admin-actions .btn { min-height: 48px; font-size: 1rem; padding: 0 18px; }
 .admin-actions-danger { border-top: 1px solid var(--border); padding-top: 14px; }
 
 .admin-danger { border-color: var(--danger); color: var(--danger); }
-.admin-danger:hover:not(:disabled) { background: rgba(239, 83, 80, 0.12); border-color: var(--danger); }
+.admin-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--bad) 12%, transparent); border-color: var(--danger); }
 .admin-danger.is-armed { background: var(--danger); color: #fff; border-color: var(--danger); }
 .admin-danger.is-severe.is-armed { animation: pulse 1.2s ease-in-out infinite; }
 
 .admin-table-wrap { overflow-x: auto; margin-top: 6px; }
 .admin-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .admin-table th {
-    text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
-    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);
+    text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border);
+    font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.5px;
+    font-weight: 700; color: var(--text-dim);
 }
-.admin-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.admin-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); }
 .admin-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .admin-filter { margin-top: 12px; }
 
@@ -1236,11 +1656,15 @@ ul { list-style: none; }
 .admin-dl-row { display: flex; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
 .admin-dl-row dt { color: var(--text-muted); min-width: 180px; flex: none; }
 
-.admin-src { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 9px; border-radius: 999px; }
-.admin-src-bundled { background: var(--surface-2); color: var(--text-muted); }
-.admin-src-runtime { background: rgba(79,195,247,0.16); color: var(--accent); }
-.admin-src-override { background: rgba(255,183,77,0.18); color: var(--warning); }
-.admin-src-sideload { background: rgba(186,104,200,0.2); color: #ce93d8; }
+.admin-src {
+    font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;
+    padding: 3px 11px; border-radius: var(--radius-pill);
+    border: 1px solid var(--border-2); background: transparent; color: var(--text-muted);
+}
+.admin-src-bundled { color: var(--text-muted); }
+.admin-src-runtime { border-color: var(--accent); color: var(--accent); }
+.admin-src-override { border-color: var(--warn); color: var(--warn); }
+.admin-src-sideload { border-color: var(--brand-cyan); color: var(--brand-cyan); }
 .admin-stale { color: var(--warning); }
 
 .admin-problem { border-left: 3px solid var(--border); padding: 8px 0 8px 12px; margin-bottom: 10px; }
@@ -1254,7 +1678,7 @@ ul { list-style: none; }
 
 .admin-packbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .admin-source { font-size: 0.82rem; }
-.admin-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--warning); margin-left: 6px; }
+.admin-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); margin-left: 6px; }
 
 .admin-savebar {
     display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
@@ -1277,7 +1701,7 @@ ul { list-style: none; }
 
 .admin-inline-note {
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    background: rgba(255,183,77,0.08); border: 1px solid var(--warning);
+    background: color-mix(in srgb, var(--warn) 8%, transparent); border: 1px solid var(--warning);
     border-radius: var(--radius); padding: 12px 16px; font-size: 0.9rem;
 }
 
@@ -1304,7 +1728,7 @@ ul { list-style: none; }
     cursor: pointer; text-align: left;
 }
 .admin-rounditem-id { font-size: 0.82rem; color: var(--accent); }
-.admin-rounditem-meta { font-size: 0.72rem; }
+.admin-rounditem-meta { font-size: 0.75rem; }
 .admin-rounditem-prompt { font-size: 0.82rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .admin-rounditem-tools { display: flex; flex-direction: column; border-left: 1px solid var(--border); }
 .admin-rounditem-tools button {
@@ -1328,7 +1752,7 @@ ul { list-style: none; }
 .afield-label { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: var(--text); }
 .afield-hint { font-size: 0.78rem; color: var(--text-muted); }
 .afield-hint-bad { color: var(--danger); }
-.afield-count { font-size: 0.72rem; color: var(--text-muted); font-weight: 400; }
+.afield-count { font-size: 0.75rem; color: var(--text-muted); font-weight: 400; }
 .afield-count.is-over { color: var(--warning); }
 .afield-input {
     width: 100%; min-height: 44px; padding: 9px 12px;
@@ -1354,8 +1778,8 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 
 .afield-json { font-size: 0.82rem; line-height: 1.5; tab-size: 2; }
 .afield-json.is-bad { border-color: var(--danger); }
-.afield-json-ok { font-size: 0.7rem; color: var(--success); font-weight: 400; }
-.afield-json-bad { font-size: 0.7rem; color: var(--danger); font-weight: 700; }
+.afield-json-ok { font-size: 0.75rem; color: var(--success); font-weight: 400; }
+.afield-json-bad { font-size: 0.75rem; color: var(--danger); font-weight: 700; }
 
 @media (max-width: 1000px) {
     .admin-rounds { grid-template-columns: 1fr; }
@@ -1389,7 +1813,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 .chat-author { font-weight: 700; color: #1a1a1a; font-size: 0.9rem; }
 .chat-external {
     background: #fff4ce; color: #6b5300; border: 1px solid #e8d98a;
-    font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em;
+    font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em;
     padding: 1px 6px; border-radius: 3px;
 }
 .chat-time { color: #888; font-size: 0.75rem; }
@@ -1457,7 +1881,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 
 .qr-view { background: transparent; box-shadow: none; max-width: 460px; text-align: center; }
 .qr-medium {
-    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em;
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em;
     color: var(--text-muted); margin-bottom: 8px;
 }
 .qr-card {
@@ -1505,7 +1929,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 .vm-bar { flex: 1; background: var(--accent); opacity: 0.5; border-radius: 1px; min-width: 2px; }
 .vm-transcript { padding: 12px 16px 16px; border-top: 1px solid var(--border); }
 .vm-transcript-label {
-    display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+    display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;
     color: var(--text-muted); margin-bottom: 6px;
 }
 .vm-confidence { text-transform: none; letter-spacing: 0; }
@@ -1524,7 +1948,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 .db-chrome { background: #2d3b52; color: #fff; }
 .pdf-badge, .csv-badge, .db-badge {
     background: rgba(255,255,255,0.22); padding: 1px 8px; border-radius: 3px;
-    font-weight: 800; font-size: 0.68rem; letter-spacing: 0.06em;
+    font-weight: 800; font-size: 0.75rem; letter-spacing: 0.06em;
 }
 .pdf-pager { margin-left: auto; opacity: 0.9; }
 .pdf-zoom { opacity: 0.7; letter-spacing: 0.1em; }
@@ -1553,7 +1977,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 .db-head { background: #eef1f6; }
 .db-cell { flex: 1 0 130px; padding: 7px 10px; font-size: 0.82rem; color: #222; border-right: 1px solid #eee; }
 .db-col-name { display: block; font-weight: 700; color: #2d3b52; font-size: 0.8rem; }
-.db-col-type { display: block; font-size: 0.68rem; color: #888; }
+.db-col-type { display: block; font-size: 0.75rem; color: #888; }
 .db-foot { padding: 7px 14px; background: #f3f3f3; font-size: 0.76rem; color: #777 !important; }
 
 /* ==========================================================================
@@ -1570,7 +1994,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 .record-id { opacity: 0.85; }
 .record-status {
     margin-left: auto; background: rgba(255,255,255,0.2);
-    padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
 }
 .record-subject {
     display: flex; align-items: center; gap: 12px;
@@ -1585,7 +2009,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 .record-section { padding: 12px 0; border-bottom: 1px solid #eee; }
 .record-section:last-child { border-bottom: none; }
 .record-section-title {
-    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;
     color: #1f4e79; font-weight: 800; margin-bottom: 8px;
 }
 .flavor-ehr .record-section-title { color: #0b6b5e; }
@@ -1624,7 +2048,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 .slides-sorter { flex: none; width: 118px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: #e4e4e4; max-height: 420px; overflow-y: auto; }
 .slides-thumb {
     display: flex; gap: 6px; padding: 6px; background: #fff; border: 2px solid transparent;
-    border-radius: 3px; font-size: 0.62rem; color: #555; min-height: 46px;
+    border-radius: 3px; font-size: 0.75rem; color: #555; min-height: 46px;
 }
 .slides-thumb.is-on { border-color: #b7472a; }
 .slides-thumb-num { color: #999; flex: none; }
@@ -1636,12 +2060,12 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 .slides-table { margin-top: 14px; }
 .slides-footer {
     position: absolute; bottom: 10px; left: 30px; right: 30px;
-    text-align: center; font-size: 0.7rem; font-weight: 700;
+    text-align: center; font-size: 0.75rem; font-weight: 700;
     letter-spacing: 0.1em; text-transform: uppercase; color: #b00;
     border-top: 1px dashed #d99; padding-top: 6px;
 }
 .slides-notes { padding: 10px 16px; background: #fafafa; border-top: 1px solid #e0e0e0; font-size: 0.82rem; color: #444; }
-.slides-notes-label { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #888; margin-bottom: 3px; }
+.slides-notes-label { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #888; margin-bottom: 3px; }
 
 /* ==========================================================================
    ARTIFACT — CAD
@@ -1666,9 +2090,9 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
     display: flex; flex-direction: column; gap: 2px;
     padding: 8px 12px; border-right: 1px solid #2a3550; border-bottom: 1px solid #2a3550;
 }
-.cad-tb-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; color: #7d8ba5; }
+.cad-tb-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #7d8ba5; }
 .cad-tb-value { font-size: 0.84rem; color: #cfe3ff; }
-.cad-tb-field.is-flagged { background: rgba(255,183,77,0.1); }
+.cad-tb-field.is-flagged { background: color-mix(in srgb, var(--warn) 10%, transparent); }
 .cad-tb-field.is-flagged .cad-tb-value { color: var(--warning); font-weight: 700; }
 .cad-notes { padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
 .cad-notes li { font-size: 0.76rem; color: #8fa3bf; }
@@ -1695,7 +2119,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
     border-radius: 6px; padding: 3px 10px; font-size: 0.82rem; color: var(--accent);
 }
 .gallery-tag {
-    font-size: 0.72rem; color: var(--text-muted);
+    font-size: 0.75rem; color: var(--text-muted);
     border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px;
 }
 .gallery-caption { font-size: 0.85rem; }
@@ -1754,16 +2178,15 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
    E2 — session clock, lives, hints, pause
    ========================================================================== */
 
-.hud-session { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
 .hud-session-value {
     font-size: 1.5rem; font-weight: 800; color: #fff;
     font-variant-numeric: tabular-nums;
 }
-.hud-session.is-warning .hud-session-value { color: var(--warning); animation: pulse 1s ease-in-out infinite; }
+.hud-session.is-warning .hud-session-value { color: var(--warn); animation: pulse 1s ease-in-out infinite; }
 
-.hud-lives { display: flex; gap: 3px; font-size: 1.3rem; line-height: 1; }
-.hud-life { color: var(--danger); }
-.hud-life.is-spent { color: var(--border); }
+.hud-lives { display: flex; gap: 4px; font-size: 1.3rem; line-height: 1; }
+.hud-life { color: var(--bad); }
+.hud-life.is-spent { color: var(--border-2); }
 
 /* ---- hint ---- */
 
@@ -1780,7 +2203,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 .hint-button:hover:not(:disabled) { border-color: var(--warning); color: var(--text); }
 .hint-button:disabled { opacity: 0.4; cursor: default; }
 .hint-panel.is-open {
-    background: rgba(255, 183, 77, 0.1);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
     border: 1px solid var(--warning);
     color: var(--text);
 }
@@ -1798,7 +2221,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
     position: fixed; inset: 0; z-index: 400;
     display: grid; place-items: center;
     /* Opaque on purpose: a paused round must not stay readable. */
-    background: rgba(10, 14, 23, 0.97);
+    background: color-mix(in srgb, var(--bg) 97%, transparent);
     backdrop-filter: blur(8px);
 }
 .pause-card {
@@ -1828,7 +2251,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
     border-radius: var(--radius); padding: 12px 14px;
 }
 .admin-metric-value { font-size: 1.6rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
-.admin-metric-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); }
+.admin-metric-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); }
 .admin-subhead {
     font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.09em;
     color: var(--text-muted); font-weight: 700; margin: 18px 0 6px;
@@ -1845,40 +2268,37 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
    the information appears, the movement does not.
    ========================================================================== */
 
+/* The verdict flash borrows the trust banner's fill-and-glyph grammar, so the
+   momentary answer and the product's own verdict block read as one idea.
+   Foreground is black on every status fill — white fails AA on two of the
+   three (DESIGNSPEC §7.4). */
 .verdict-flash {
-    position: fixed; top: 50%; left: 50%; z-index: 250;
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-    padding: 26px 44px; border-radius: var(--radius-lg);
-    background: rgba(10, 14, 23, 0.94);
-    border: 3px solid var(--border);
+    position: fixed; top: 168px; left: 50%; z-index: 250;
+    display: flex; align-items: center; gap: 16px;
+    padding: 22px 40px; border-radius: var(--radius);
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    color: var(--text);
     pointer-events: none;
-    transform: translate(-50%, -50%);
-    animation: verdictFlash 1100ms ease-out forwards;
+    animation: verdictFlash 900ms ease-out forwards;
 }
 .verdict-flash.is-static { animation: none; opacity: 0; }
-.verdict-flash-icon { font-size: 3.2rem; line-height: 1; }
+.verdict-flash-icon { font-size: 2.6rem; line-height: 1; }
 .verdict-flash-word {
-    font-size: 1.15rem; font-weight: 800;
-    text-transform: uppercase; letter-spacing: 0.08em;
+    font-size: 1.5rem; font-weight: 400;
+    letter-spacing: 0.5px;
 }
-.verdict-flash.is-correct { border-color: var(--success); }
-.verdict-flash.is-correct .verdict-flash-icon,
-.verdict-flash.is-correct .verdict-flash-word { color: var(--success); }
-.verdict-flash.is-partial { border-color: var(--warning); }
-.verdict-flash.is-partial .verdict-flash-icon,
-.verdict-flash.is-partial .verdict-flash-word { color: var(--warning); }
-.verdict-flash.is-wrong { border-color: var(--danger); }
-.verdict-flash.is-wrong .verdict-flash-icon,
-.verdict-flash.is-wrong .verdict-flash-word { color: var(--danger); }
-.verdict-flash.is-timeout .verdict-flash-icon,
-.verdict-flash.is-timeout .verdict-flash-word { color: var(--text-muted); }
+.verdict-flash.is-correct { background: var(--good); border-color: var(--good); color: #000; }
+.verdict-flash.is-partial { background: var(--warn); border-color: var(--warn); color: #000; }
+.verdict-flash.is-wrong { background: var(--bad); border-color: var(--bad); color: #000; }
+.verdict-flash.is-timeout { background: var(--surface-2); color: var(--text); }
 
 @keyframes verdictFlash {
-    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
-    18%  { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
-    30%  { transform: translate(-50%, -50%) scale(1); }
+    0%   { opacity: 0; transform: translate(-50%, 8px) scale(0.7); }
+    18%  { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+    30%  { transform: translate(-50%, 0) scale(1); }
     75%  { opacity: 1; }
-    100% { opacity: 0; transform: translate(-50%, -62%) scale(0.98); }
+    100% { opacity: 0; transform: translate(-50%, -14px) scale(0.98); }
 }
 
 /* ---- score ---- */
@@ -1892,21 +2312,21 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 }
 
 .score-pop {
-    position: absolute; right: 0; top: -4px;
+    position: absolute; right: 0; top: 0;
     display: flex; align-items: baseline; gap: 6px;
-    font-size: 1.15rem; font-weight: 800;
+    font-size: 1.15rem; font-weight: 700;
     pointer-events: none; white-space: nowrap;
     animation: scorePop 1000ms ease-out forwards;
 }
 .score-pop.is-static { animation: none; opacity: 0; }
-.score-pop.is-gain { color: var(--success); }
-.score-pop.is-loss { color: var(--danger); }
-.score-pop-label { font-size: 0.7rem; font-weight: 600; opacity: 0.8; }
+.score-pop.is-gain { color: var(--good-fg); }
+.score-pop.is-loss { color: var(--bad-fg); }
+.score-pop-label { font-size: 0.75rem; font-weight: 600; opacity: 0.8; }
 
 @keyframes scorePop {
-    0%   { opacity: 0; transform: translateY(6px); }
+    0%   { opacity: 0; transform: translateY(8px); }
     20%  { opacity: 1; transform: translateY(0); }
-    100% { opacity: 0; transform: translateY(-26px); }
+    100% { opacity: 0; transform: translateY(-18px); }
 }
 
 /* ---- per-chip bonus recap ---- */
@@ -1955,13 +2375,13 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
 .label-chip-icon { color: var(--label-accent); font-size: 0.95rem; line-height: 1; }
 .label-chip-text { display: flex; flex-direction: column; line-height: 1.25; }
 .label-chip-source {
-    font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.07em;
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em;
     color: var(--text-muted);
 }
 .label-chip-value { font-size: 0.88rem; font-weight: 700; color: var(--text); }
 .label-chip-sub { font-weight: 400; color: var(--text-muted); }
 .label-chip-flag { color: var(--warning); font-weight: 800; }
-.label-chip.is-suspect { border-color: var(--warning); background: rgba(255, 183, 77, 0.1); }
+.label-chip.is-suspect { border-color: var(--warning); background: color-mix(in srgb, var(--warn) 10%, transparent); }
 .label-chip.is-suspect .label-chip-value { color: var(--warning); }
 
 /* ---- admin label editor ---- */
@@ -1976,7 +2396,7 @@ textarea.afield-input { min-height: auto; resize: vertical; line-height: 1.5; }
     background: var(--surface); border-radius: 8px;
 }
 .label-derived-title {
-    display: block; font-size: 0.68rem; text-transform: uppercase;
+    display: block; font-size: 0.75rem; text-transform: uppercase;
     letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 6px;
 }
 .label-derived-props { display: flex; flex-direction: column; gap: 3px; }

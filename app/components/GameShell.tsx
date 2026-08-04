@@ -13,8 +13,6 @@ interface Props {
   msLimit: number;
   warning: boolean;
   clockRunning: boolean;
-  current: number;
-  total: number;
   /** time-attack only. E2.1. */
   sessionSecondsLeft: number | null;
   /** Fail-out mode. null when the game has no lives. E2.2. */
@@ -39,8 +37,6 @@ export default function GameShell({
   msLimit,
   warning,
   clockRunning,
-  current,
-  total,
   sessionSecondsLeft,
   lives,
   livesAllowed,
@@ -70,12 +66,25 @@ export default function GameShell({
         <button className="hud-quit" onClick={onQuit} aria-label="Quit to menu">
           ✕
         </button>
-        <span className="hud-game">
-          <span className="hud-game-icon" aria-hidden="true">
-            {game.icon}
-          </span>
-          <span className="hud-game-title">{game.title}</span>
-        </span>
+        {lives !== null && livesAllowed !== null && (
+          <div className="hud-lives" aria-label={`${lives} of ${livesAllowed} lives remaining`}>
+            {Array.from({ length: livesAllowed }, (_, i) => (
+              <span key={i} className={`hud-life${i < lives ? '' : ' is-spent'}`} aria-hidden="true">
+                {i < lives ? '♥' : '♡'}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {sessionSecondsLeft !== null && (
+          <div className={`hud-session${sessionSecondsLeft <= 15 ? ' is-warning' : ''}`}>
+            <span className="hud-stat-label">Session</span>
+            <span className="hud-session-value">
+              {Math.floor(sessionSecondsLeft / 60)}:
+              {String(sessionSecondsLeft % 60).padStart(2, '0')}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="hud-center">
@@ -103,33 +112,6 @@ export default function GameShell({
       </div>
 
       <div className="hud-right">
-        {sessionSecondsLeft !== null && (
-          <div className={`hud-session${sessionSecondsLeft <= 15 ? ' is-warning' : ''}`}>
-            <span className="hud-progress-label">Session</span>
-            <span className="hud-session-value">
-              {Math.floor(sessionSecondsLeft / 60)}:
-              {String(sessionSecondsLeft % 60).padStart(2, '0')}
-            </span>
-          </div>
-        )}
-
-        {lives !== null && livesAllowed !== null && (
-          <div className="hud-lives" aria-label={`${lives} of ${livesAllowed} lives left`}>
-            {Array.from({ length: livesAllowed }, (_, i) => (
-              <span key={i} className={`hud-life${i < lives ? '' : ' is-spent'}`} aria-hidden="true">
-                {i < lives ? '♥' : '♡'}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className="hud-progress">
-          <span className="hud-progress-label">Round</span>
-          <span className="hud-progress-value">
-            {sessionSecondsLeft !== null ? current : `${current}/${total}`}
-          </span>
-        </div>
-
         {streak > 0 && (
           <div
             key={flourish ? multiplierStep.key : undefined}
@@ -151,12 +133,19 @@ export default function GameShell({
           </div>
         )}
 
+        {/* The pop gets a real flex slot rather than floating over the
+            figure. Absolute positioning kept landing on the score itself once
+            the HUD got tight. */}
         <div className="hud-score">
-          <span className="hud-score-label">Score</span>
-          <span className={`hud-score-value${gain.active ? ' is-gaining' : ''}`}>
-            {shownScore.toLocaleString()}
+          <span className="hud-score-pop-lane" aria-hidden="true">
+            {gain.active && delta > 0 && <ScorePop points={delta} cue={gain.key} />}
           </span>
-          {gain.active && delta > 0 && <ScorePop points={delta} cue={gain.key} />}
+          <span className="hud-score-figures">
+            <span className="hud-stat-label">Score</span>
+            <span className={`hud-score-value${gain.active ? ' is-gaining' : ''}`}>
+              {shownScore.toLocaleString()}
+            </span>
+          </span>
         </div>
       </div>
     </header>

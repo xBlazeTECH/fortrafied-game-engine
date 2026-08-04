@@ -3,7 +3,7 @@
   "pack": {
     "id": "sensitive-situation",
     "name": "Sensitive Situation",
-    "version": "1.3.0-classify-only",
+    "version": "1.4.0-classify-only",
     "author": "Fortrafied",
     "updated": "2026-07-31",
     "description": "Classification only — the data-type bonus step is switched off."
@@ -18,7 +18,7 @@
       "Under-classifying scores zero; over-classifying earns partial credit"
     ],
     "icon": "🗂️",
-    "accent": "#ba68c8",
+    "accent": "#e08a3c",
     "rules": {
       "mode": "fixed-rounds",
       "roundCount": 5,

@@ -7,8 +7,13 @@ import { bestScore, readLeaderboard } from '@/lib/engine/leaderboard';
 import { usePacks } from './PackProvider';
 
 /**
- * The game picker. Full-bleed kiosk layout, no site chrome — booth chrome
- * competes with the game and wastes the vertical space the artifacts need.
+ * The game picker, built as the reference platform's landing page:
+ * eyebrow + light-weight hero title + supporting copy, then the game cards as
+ * the three-column feature strip (DESIGNSPEC §5, §6).
+ *
+ * The reference hero is centred, full width, and carries no card chrome — so
+ * neither does this. Booth chrome competes with the game and wastes the
+ * vertical space the artifacts need.
  */
 export default function HubScreen() {
   const { games, loading, problems, runtimeAvailable } = usePacks();
@@ -33,11 +38,13 @@ export default function HubScreen() {
 
   return (
     <div className="screen hub">
-      <header className="hub-header">
-        <h1 className="title hub-title">
-          Fortrafied <span className="hub-title-accent">Game Engine</span>
-        </h1>
-        <p className="subtitle">Pick a challenge. Beat the clock. Top the board.</p>
+      <header className="hub-hero">
+        <h1 className="title hub-title">Play a Defensive Security Minigame</h1>
+        <p className="hub-copy">
+          Three timed challenges drawn from the real work: triaging reported mail, calling a
+          document&rsquo;s classification, and finding the one config change that matters. Pick one
+          and beat the clock.
+        </p>
       </header>
 
       {games.length === 0 ? (
@@ -87,11 +94,16 @@ export default function HubScreen() {
                     {game.rules.roundCount ?? game.rounds.length} rounds
                     {game.timing.perRoundSeconds > 0 && ` · ${game.timing.perRoundSeconds}s`}
                   </span>
-                  {best > 0 && <span className="game-card-best">Best {best.toLocaleString()}</span>}
+                  {best > 0 && (
+                    <span className="game-card-best">
+                      <span className="field-label">Best</span>
+                      <span className="stat-number">{best.toLocaleString()}</span>
+                    </span>
+                  )}
                 </span>
 
                 <span className="game-card-cta" aria-hidden="true">
-                  Play →
+                  Start challenge ↗
                 </span>
               </button>
             );

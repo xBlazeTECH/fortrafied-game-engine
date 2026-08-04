@@ -31,6 +31,7 @@ import FeedbackBar from './FeedbackBar';
 import GameShell from './GameShell';
 import RoundStage from './RoundStage';
 import SummaryScreen from './SummaryScreen';
+import TopBar from './TopBar';
 
 interface Props {
   game: GameDef;
@@ -183,6 +184,7 @@ export default function GameScreen({ game, packVersion }: Props) {
   if (state.phase === 'briefing') {
     return (
       <div className="app-root game-root" style={style}>
+        <TopBar context={game.title} />
         <BriefingScreen
           game={game}
           presentation={state.presentation}
@@ -200,6 +202,7 @@ export default function GameScreen({ game, packVersion }: Props) {
   if (state.phase === 'summary') {
     return (
       <div className="app-root game-root" style={style}>
+        <TopBar context={game.title} meta="Session Report" />
         <SummaryScreen game={game} state={state} packVersion={packVersion} />
       </div>
     );
@@ -207,6 +210,16 @@ export default function GameScreen({ game, packVersion }: Props) {
 
   return (
     <div className="app-root game-root" style={style}>
+      {/* The round counter lives here and only here. It used to appear in the
+          TopBar and again in the HUD forty pixels below it. */}
+      <TopBar
+        context={game.title}
+        meta={
+          sessionSecondsLeft(state) !== null
+            ? `Round ${current}`
+            : `Round ${current} of ${total}`
+        }
+      />
       <GameShell
         game={game}
         score={state.score}
@@ -216,8 +229,6 @@ export default function GameScreen({ game, packVersion }: Props) {
         msLimit={state.msLimit}
         warning={isTimeWarning(state, game)}
         clockRunning={clockRunning}
-        current={current}
-        total={total}
         sessionSecondsLeft={sessionSecondsLeft(state)}
         lives={state.lives}
         livesAllowed={game.rules.livesAllowed ?? null}

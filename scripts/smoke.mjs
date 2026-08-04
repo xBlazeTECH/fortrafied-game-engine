@@ -202,6 +202,7 @@ async function playGame(session, gameId, title) {
 
   await session.eval(`location.hash = '#/play/${gameId}'`);
   check(await waitFor(session, '.briefing'), 'briefing screen renders');
+  await session.shot(`${gameId}-briefing`);
 
   const isDrift = gameId === 'drift-happens';
   if (isDrift) {
@@ -213,6 +214,7 @@ async function playGame(session, gameId, title) {
 
   // Clear the 3-2-1 countdown.
   check(await waitFor(session, '.round-stage', 9000), 'first round renders');
+  await session.shot(`${gameId}-round`);
 
   let rounds = 0;
   let sawBonus = false;
@@ -248,6 +250,7 @@ async function playGame(session, gameId, title) {
     }
 
     if (await exists(session, '.bonus')) {
+      if (!sawBonus) await session.shot(`${gameId}-bonus`);
       sawBonus = true;
       // Two shapes: chips, or (Drift's diff-lines) the artifact panes
       // themselves. Try a chip, else tap a still-selectable line.
@@ -286,9 +289,17 @@ async function playGame(session, gameId, title) {
   check(reachedSummary, 'reached the summary screen');
 
   if (reachedSummary) {
+    // The initials field autofocuses, which scrolls the trust banner out of
+    // frame; screenshots are for reviewing the design, so start at the top.
+    await session.eval(`window.scrollTo(0, 0)`);
+    await wait(120);
     await session.shot(`${gameId}-summary`);
-    const score = await text(session, '.summary-score');
+    // The summary header is the product's trust banner: verdict left, score
+    // right (DESIGNSPEC §5.2).
+    const score = await text(session, '.trust-score-value');
     check(/\d/.test(score), `final score rendered (${score.trim()})`);
+    const tier = (await text(session, '.trust-status')).trim();
+    check(tier.length > 0, `trust banner states a verdict ("${tier}")`);
     check((await countOf(session, '.recap-dot')) >= 3, 'per-round recap rendered');
 
     // E5.5 — the recap must agree with what the run actually recorded. A run
